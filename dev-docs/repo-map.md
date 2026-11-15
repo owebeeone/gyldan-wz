@@ -29,15 +29,15 @@ No model and no files.
 
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
-| **gyldan-base** | Typed numbers, errors, UUIDs, bytes and checksums | Nothing | gyldan-shared, gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-generations, gyldan-store, gyldan-testing |
+| **gyldan-base** | Typed numbers, errors, UUIDs, bytes and checksums | Nothing | gyldan-shared, gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-generations, gyldan-store, gyldan-testing, gyldan-bplus-tree, gyldan-grow-list, gyldan-radix-map, gyldan-object-table, gyldan-memory |
 | **gyldan-bigint** | Signed integers of any size | Nothing | gyldan-core |
 | **gyldan-key-encoding** | Byte forms of values whose byte order is the values' order | Nothing | gyldan-engine |
 | **gyldan-store** | The definition a data structure is written against: a pointer, a reader and a commit. Also a store in plain memory and a store for tests | gyldan-base | gyldan-engine, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map |
-| **gyldan-generations** | One store: segment pointers, allocation, immutable generations, snapshots and the writer, over any segment space; and a segment space in ordinary memory | gyldan-store, gyldan-base | gyldan-memory, gyldan-engine, gyldan-mapped |
-| **gyldan-bplus-tree** | A copy-on-write B+ tree over any store | gyldan-store | gyldan-engine |
-| **gyldan-grow-list** | Grow-only lists and keyed histories over any store | gyldan-store | gyldan-engine |
-| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store | gyldan-engine, gyldan-object-table |
-| **gyldan-object-table** | The table from an object id to where the object is, and the pointer that resolves through it | gyldan-store, gyldan-radix-map | gyldan-engine |
+| **gyldan-generations** | One store: segment pointers, allocation, immutable generations, snapshots and the writer, over any segment space; and a segment space in ordinary memory | gyldan-store, gyldan-base | gyldan-memory, gyldan-engine, gyldan-mapped, gyldan-shared |
+| **gyldan-bplus-tree** | A copy-on-write B+ tree over any store | gyldan-store, gyldan-base | gyldan-engine |
+| **gyldan-grow-list** | Grow-only lists and keyed histories over any store | gyldan-store, gyldan-base | gyldan-engine |
+| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store, gyldan-base | gyldan-engine, gyldan-object-table |
+| **gyldan-object-table** | The table from an object id to where the object is, and the pointer that resolves through it | gyldan-store, gyldan-radix-map, gyldan-base | gyldan-engine |
 
 ### Files and shared memory
 
@@ -56,10 +56,10 @@ These know the model.
 
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
-| **gyldan-core** | The model's C++ interface, value types, errors, record encoding and conformance tests | gyldan-bigint, gyldan-base | gyldan-python, gyldan-shared, gyldan-memory, gyldan-engine |
+| **gyldan-core** | The model's C++ interface, value types, errors, record encoding and conformance tests | gyldan-bigint, gyldan-base, `taut` | gyldan-python, gyldan-shared, gyldan-memory, gyldan-engine |
 | **gyldan-engine** | The model's operations, written against a store: reading a generation, building a transaction, applying a record | gyldan-core, gyldan-store, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map, gyldan-key-encoding, gyldan-base | gyldan-shared, gyldan-memory |
-| **gyldan-memory** | The database with nothing on disk: the engine on heap segments | gyldan-engine, gyldan-core, gyldan-generations | gyldan-python |
-| **gyldan-shared** | The database on files, shared by processes: the engine on segment files, with the journal, recovery, rebuild and readers | gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-base | gyldan-python |
+| **gyldan-memory** | The database with nothing on disk: the engine on heap segments | gyldan-engine, gyldan-core, gyldan-generations, gyldan-base | gyldan-python |
+| **gyldan-shared** | The database on files, shared by processes: the engine on segment files, with the journal, recovery, rebuild and readers | gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-base, gyldan-generations | gyldan-python |
 
 ### Python
 
@@ -83,8 +83,9 @@ These know the model.
 - **One engine, two databases.** gyldan-memory and gyldan-shared are the same
   engine on the same store. They differ only in where the segments are: in
   ordinary memory, or in files that several processes map.
-- **Every data structure stands alone.** Each uses gyldan-store and nothing
-  else of gyldan, so each is tested with a plain in-memory pointer.
+- **Every data structure stands alone.** Each uses gyldan-store and
+  gyldan-base and nothing else of gyldan, so each is tested with a plain
+  in-memory pointer.
 - **gyldan-key-encoding and gyldan-bigint use nothing.**
 - **The Python tests need no C++.** gyldan-test-py and gyldan-core-py have no
   path to any C++ repository.

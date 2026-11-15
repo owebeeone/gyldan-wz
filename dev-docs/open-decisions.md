@@ -7,8 +7,6 @@ build, and what is still open.
 A requirements file is the authority for its own wording; this document only
 gathers and orders. Each entry links to where it is stated.
 
-Nothing here has to be decided before work starts.
-
 ## Decided
 
 | Decision | What was decided | Now stated in |
@@ -26,11 +24,11 @@ Nothing here has to be decided before work starts.
 | Which files make a database | The files in one folder, named `.gyldan`, whose headers carry the database's UUID. | [gyldan-catalog](../gyldan-catalog/dev-docs/REQUIREMENTS.md) CAT-35, CAT-36 |
 | Kinds of child handle | Two: an overlay, and a copy-on-write child. | [gyldan-engine](../gyldan-engine/dev-docs/REQUIREMENTS.md) ENG-45; [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md) `HandleMode` |
 | When a migration is needed | A change to a definition is compared with the old one. If existing instances already satisfy it, nothing more is needed; if not, a migration is required. A migration is declared by a call on the class that says how each missing property is found from the old instance. | [gyldan-engine](../gyldan-engine/dev-docs/REQUIREMENTS.md) ENG-51; [gyldan-python](../gyldan-python/dev-docs/REQUIREMENTS.md) PY-35, PY-36 |
+| Change numbers | Each handle numbers its own changes, independently of every other. A view takes the change number of every layer it reads when it starts; that set, one number per layer from the handle to the root, is its version. Every change records the change numbers of the layers it read. A merge is one new change in the parent, at the parent's own number. | [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md) CORE-130 to CORE-138; [gyldan-engine](../gyldan-engine/dev-docs/REQUIREMENTS.md) |
 
 ## Settled choices
 
-Choices where what already works was taken. Each is recorded in its
-requirements file under "Settled choices".
+Choices recorded in a requirements file under "Settled choices". They are defaults, not rulings: an earlier or later decision overrides them.
 
 | Repository | Choice |
 | --- | --- |
@@ -41,12 +39,17 @@ requirements file under "Settled choices".
 | [gyldan-catalog](../gyldan-catalog/dev-docs/REQUIREMENTS.md#settled-choices) | A file in the folder that is not gyldan's is ignored |
 | [gyldan-catalog](../gyldan-catalog/dev-docs/REQUIREMENTS.md#settled-choices) | A missing file that no header names |
 | [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | A handle is a value |
-| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | Records are encoded by hand |
 | [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | A concept is made with the ordinary calls |
+| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | The database applies neither `required` nor `default` |
+| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | A merge overwrites |
+| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | A closed handle still reads |
+| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | Concept names are unique |
+| [gyldan-core](../gyldan-core/dev-docs/REQUIREMENTS.md#settled-choices) | A store property may be keyed |
 | [gyldan-files](../gyldan-files/dev-docs/REQUIREMENTS.md#settled-choices) | A lock is taken on a lock file |
 | [gyldan-files](../gyldan-files/dev-docs/REQUIREMENTS.md#settled-choices) | Mapping has no implementation in memory |
 | [gyldan-journal](../gyldan-journal/dev-docs/REQUIREMENTS.md#settled-choices) | A journal is one file |
 | [gyldan-journal](../gyldan-journal/dev-docs/REQUIREMENTS.md#settled-choices) | The largest payload is 64 MiB |
+| [gyldan-mapped](../gyldan-mapped/dev-docs/REQUIREMENTS.md#settled-choices) | A slice of the address table is 4 MiB |
 | [gyldan-object-table](../gyldan-object-table/dev-docs/REQUIREMENTS.md#settled-choices) | An id is resolved through a table that is itself copied on write |
 | [gyldan-object-table](../gyldan-object-table/dev-docs/REQUIREMENTS.md#settled-choices) | Ids are never given up |
 | [gyldan-python](../gyldan-python/dev-docs/REQUIREMENTS.md#settled-choices) | One package |
@@ -81,22 +84,50 @@ gyldan-key-encoding, and erase in gyldan-bplus-tree.
 
 ## Still open
 
-Four questions, each inside one repository. Each exists because something
-decided above is new, so there is no working answer to take. None holds up
-another repository; each is settled when its repository is designed.
+Every item under "Open decisions" in a requirements file. Each is stated, with its options, in the file named.
 
-| Repository | Question | Why it is new | Stated in |
-| --- | --- | --- | --- |
-| gyldan-bplus-tree | What happens to an underfull leaf | Erase is new; a tree that only grows never met the question | [gyldan-bplus-tree 1](../gyldan-bplus-tree/dev-docs/REQUIREMENTS.md#open-decisions) |
-| gyldan-generations | The form of the one link between tiers | Tiers that are independent are new | [gyldan-generations 1](../gyldan-generations/dev-docs/REQUIREMENTS.md#open-decisions) |
-| gyldan-grow-list | How an append meets GROW-19 | Sealing rules out appending into a chunk a published transaction can reach | [gyldan-grow-list 1](../gyldan-grow-list/dev-docs/REQUIREMENTS.md#open-decisions) |
-| gyldan-journal | How the end is recorded | Opening a journal without reading all of it is new | [gyldan-journal 1](../gyldan-journal/dev-docs/REQUIREMENTS.md#open-decisions) |
-
-## What can start now
-
-Everything, bottom-up in the order of [the repository map](repo-map.md):
-
-- first gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-testing and
-  gyldan-files, which wait on nothing;
-- then gyldan-store, and with it the plain store and the test store;
-- then the structures and gyldan-generations, which are written against it.
+| Repository | Question | Stated in |
+| --- | --- | --- |
+| gyldan-bplus-tree | What happens to an underfull leaf | [gyldan-bplus-tree 1](../gyldan-bplus-tree/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-catalog | How the catalogue learns what only a kind's own header says | [gyldan-catalog 1](../gyldan-catalog/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-catalog | What database UUID a database made from a copy has | [gyldan-catalog 2](../gyldan-catalog/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-catalog | What a name is made from | [gyldan-catalog 3](../gyldan-catalog/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core-py | Whether `get_concept_instance` accepts an instance of a concept that extends the named one | [gyldan-core-py 1](../gyldan-core-py/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | How the history calls order the changes of a child against those of its parents | [gyldan-core 1](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | A property's name is held in two places | [gyldan-core 2](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | What a merge does with a definition the child added to a concept the parent already sees | [gyldan-core 3](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Whether a merge checks what it writes as an ordinary write is checked | [gyldan-core 4](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | The change number of the transaction that creates the built-in concepts and definitions | [gyldan-core 5](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Whether an instance can be deleted | [gyldan-core 6](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Which calls on a handle and a storage may be made from several threads at once | [gyldan-core 7](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Whether a child handle can be made while its parent has a transaction open | [gyldan-core 8](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Three calls a layer above may need | [gyldan-core 9](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Where a listing puts instances of a child and of its parents | [gyldan-core 10](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Which versions a handle can be fixed at | [gyldan-core 11](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-core | Whether a reference is held to its definition's target concept | [gyldan-core 12](../gyldan-core/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-engine | Keeping instance UUIDs apart across units | [gyldan-engine 1](../gyldan-engine/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-engine | Whether a merge is checked | [gyldan-engine 2](../gyldan-engine/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-engine | Creation order across handles | [gyldan-engine 3](../gyldan-engine/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-engine | Whether the engine holds a reference to the definition's target concept | [gyldan-engine 4](../gyldan-engine/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-files | Which operation rewrites a small record that is already in a file | [gyldan-files 1](../gyldan-files/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-generations | How a tier names the tiers it is built on | [gyldan-generations 1](../gyldan-generations/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-generations | A segment that already exists at another size than is needed | [gyldan-generations 2](../gyldan-generations/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-generations | Whether a segment space holds one tier or several | [gyldan-generations 3](../gyldan-generations/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-generations | How a stored pointer finds its table when one process has segment spaces of more than one kind | [gyldan-generations 4](../gyldan-generations/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-grow-list | How an append meets GROW-19 | [gyldan-grow-list 1](../gyldan-grow-list/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-journal | How the end is recorded | [gyldan-journal 1](../gyldan-journal/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-journal | A last frame that was made durable and damaged afterwards | [gyldan-journal 2](../gyldan-journal/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-mapped | Which checksum a seal record holds of its segment's contents | [gyldan-mapped 1](../gyldan-mapped/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-memory | How it comes by the two things only gyldan-files supplies | [gyldan-memory 1](../gyldan-memory/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | An object kept from before its concept's definition changed | [gyldan-python 1](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | Repeated views of one change | [gyldan-python 2](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | Objects after a commit whose outcome is not known | [gyldan-python 3](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | A stored reference that no longer fits its property | [gyldan-python 4](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | How a property declares the kind of its map's keys | [gyldan-python 5](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | A required property with no value | [gyldan-python 6](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | A reference to an object of another handle | [gyldan-python 7](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | Threads | [gyldan-python 8](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | Folders | [gyldan-python 9](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-python | Whether generated code is kept between processes | [gyldan-python 10](../gyldan-python/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-shared | How a caller learns what became of a commit whose outcome was not known | [gyldan-shared 1](../gyldan-shared/dev-docs/REQUIREMENTS.md#open-decisions) |
+| gyldan-shared | Whether a rebuild is refused while another open to read and write exists that holds no lock | [gyldan-shared 2](../gyldan-shared/dev-docs/REQUIREMENTS.md#open-decisions) |

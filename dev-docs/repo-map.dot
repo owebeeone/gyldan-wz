@@ -66,6 +66,7 @@ digraph gyldan_repos {
     // Outside gyldan
     yidl     [label = "yidl\n(released package)", style = "rounded,dashed", color = "#888888"];
     pybind11 [label = "pybind11\n(third party)", style = "rounded,dashed", color = "#888888"];
+    taut     [label = "taut\n(schema tool)", style = "rounded,dashed", color = "#888888"];
 
     // Python
     python -> corepy;
@@ -83,6 +84,7 @@ digraph gyldan_repos {
     shared -> journal;
     shared -> catalog;
     shared -> files;
+    shared -> gens;
 
     memory -> engine;
     memory -> core;
@@ -98,6 +100,7 @@ digraph gyldan_repos {
     engine -> keyenc;
 
     core -> bigint;
+    core -> taut [style = dashed, color = "#888888"];
 
     // Files and shared memory
     mapped  -> gens;
@@ -126,6 +129,11 @@ digraph gyldan_repos {
     files   -> base;
     gens    -> base;
     store   -> base;
+    bplus   -> base;
+    grow    -> base;
+    radix   -> base;
+    table   -> base;
+    memory  -> base;
     testing -> base;
 
     { rank = same; shared; memory; }
