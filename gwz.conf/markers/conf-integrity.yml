@@ -1,0 +1,6 @@
+# Machine-managed by gwz: SHA-256 of the conf files as gwz last wrote them.
+# Commit this together with gwz.yml and gwz.lock.yml — git must move all three.
+schema: gwz.conf-integrity/v0
+files:
+  gwz.conf/gwz.lock.yml: sha256:131632712db5ceb885de31b87eeb2622cc63ea673611b463d4d0325ada6c531e
+  gwz.conf/gwz.yml: sha256:495f721ecedcfd858cd633ce890ee27fa8003790eabe26173d41f14e2eff50ba
