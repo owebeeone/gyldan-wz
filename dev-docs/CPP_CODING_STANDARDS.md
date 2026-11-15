@@ -4,9 +4,9 @@ Status: written 14 November 2026. The rules marked **stated** are ones the
 project owner gave as standing instructions. The rules marked **proposed**
 are how I would complete them; they are not agreed.
 
-The examples are fragments of an earlier study of a transactional pointer.
-They are quoted for how the code is written, not for what it does. That code
-is not part of gyldan.
+The examples illustrate coding techniques and their limitations. They are
+not implementation templates; the notes below identify the rules each
+example still needs to satisfy.
 
 Two further rules apply to all code and are stated here so that they are in
 one place:
