@@ -1,0 +1,134 @@
+// The gyldan repositories and their dependencies.
+// An arrow from A to B means A uses B directly. A dependency reached only
+// through another repository is not drawn. Grey arrows go to gyldan-base.
+// gyldan-testing is used by the tests of every C++ repository; those arrows
+// are not drawn.
+digraph gyldan_repos {
+    rankdir = TB;
+    newrank = true;
+    nodesep = 0.35;
+    ranksep = 0.75;
+    fontname = "Helvetica";
+    fontsize = 12;
+    labelloc = "t";
+    label = "The gyldan repositories\nA → B: A uses B directly (grey: uses gyldan-base)";
+
+    node [shape = box, style = "rounded,filled", fontname = "Helvetica", fontsize = 11,
+          fillcolor = "#ffffff", color = "#555555", margin = "0.14,0.08"];
+    edge [color = "#555555", arrowsize = 0.7];
+
+    subgraph cluster_python {
+        label = "Python";
+        style = "rounded,filled"; color = "#d9c3dc"; fillcolor = "#f8f0f9";
+        python  [label = "gyldan-python\nnative module: the Python\ninterface over the C++ code"];
+        testpy  [label = "gyldan-test-py\npure-Python in-memory store\nand catalogue, for tests"];
+        corepy  [label = "gyldan-core-py\nPython base class, values, errors,\nconformance tests"];
+    }
+
+    subgraph cluster_model {
+        label = "The database in C++ (knows the model)";
+        style = "rounded,filled"; color = "#b9c7e0"; fillcolor = "#eef2fa";
+        shared [label = "gyldan-shared\nengine on segment files:\nrecovery, rebuild, readers"];
+        memory [label = "gyldan-memory\nengine on heap segments:\nnothing on disk"];
+        engine [label = "gyldan-engine\nthe model's operations\nagainst a store"];
+        core   [label = "gyldan-core\nC++ interface, values, record encoding,\nconformance tests"];
+    }
+
+    subgraph cluster_filelayer {
+        label = "Files and shared memory (no model)";
+        style = "rounded,filled"; color = "#c9dcc0"; fillcolor = "#f1f7ee";
+        mapped  [label = "gyldan-mapped\nsegment files, collections, tiers"];
+        journal [label = "gyldan-journal\nappend-only record log"];
+        catalog [label = "gyldan-catalog\ncommon file header; which files\nmake a database, and what is missing"];
+        files   [label = "gyldan-files\nthe operating-system layer: files, mapping,\nlocks, sync; in-memory files for tests"];
+    }
+
+    subgraph cluster_blocks {
+        label = "Building blocks (no model, no files)";
+        style = "rounded,filled"; color = "#e3d2a8"; fillcolor = "#fbf6e8";
+        gens   [label = "gyldan-generations\nsegment pointers, allocation, generations,\nsnapshots, the writer; heap segments"];
+        bplus  [label = "gyldan-bplus-tree\ncopy-on-write B+ tree"];
+        grow   [label = "gyldan-grow-list\ngrow-only lists"];
+        table  [label = "gyldan-object-table\nobject id to location"];
+        radix  [label = "gyldan-radix-map\ncopy-on-write map keyed\nby a dense number"];
+        store  [label = "gyldan-store\nwhat a store supplies;\nplain and test stores"];
+        keyenc [label = "gyldan-key-encoding\nbyte-comparable keys"];
+        bigint [label = "gyldan-bigint\nintegers of any size"];
+        base   [label = "gyldan-base\ntyped numbers, errors, UUIDs,\nbytes and checksums"];
+    }
+
+    subgraph cluster_testing {
+        label = "Test support";
+        style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
+        testing [label = "gyldan-testing\ntest harness, temporary folders,\nhelper processes\n(used by every C++ repo's tests)"];
+    }
+
+    // Outside gyldan
+    yidl     [label = "yidl\n(released package)", style = "rounded,dashed", color = "#888888"];
+    pybind11 [label = "pybind11\n(third party)", style = "rounded,dashed", color = "#888888"];
+
+    // Python
+    python -> corepy;
+    python -> shared;
+    python -> memory;
+    python -> core;
+    python -> yidl     [style = dashed, color = "#888888"];
+    python -> pybind11 [style = dashed, color = "#888888"];
+    testpy -> corepy;
+
+    // The database in C++
+    shared -> engine;
+    shared -> core;
+    shared -> mapped;
+    shared -> journal;
+    shared -> catalog;
+    shared -> files;
+
+    memory -> engine;
+    memory -> core;
+    memory -> gens;
+
+    engine -> core;
+    engine -> store;
+    engine -> gens;
+    engine -> bplus;
+    engine -> grow;
+    engine -> table;
+    engine -> radix;
+    engine -> keyenc;
+
+    core -> bigint;
+
+    // Files and shared memory
+    mapped  -> gens;
+    mapped  -> catalog;
+    mapped  -> files;
+    journal -> catalog;
+    journal -> files;
+    catalog -> files;
+
+    // Building blocks
+    gens  -> store;
+    bplus -> store;
+    grow  -> store;
+    table -> store;
+    table -> radix;
+    radix -> store;
+
+    // Uses of gyldan-base
+    edge [color = "#b0b0b0", arrowsize = 0.6];
+    shared  -> base;
+    engine  -> base;
+    core    -> base;
+    mapped  -> base;
+    journal -> base;
+    catalog -> base;
+    files   -> base;
+    gens    -> base;
+    store   -> base;
+    testing -> base;
+
+    { rank = same; shared; memory; }
+    { rank = same; bplus; grow; table; gens; }
+    { rank = same; keyenc; bigint; base; }
+}

@@ -17,3 +17,171 @@ members:
     url: /Volumes/projects/limbo/gyldan-wz
     fetch: true
     push: true
+- id: mem_gyldan_base
+  path: gyldan-base
+  type: git
+  source_id: src_gyldan_base
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_bigint
+  path: gyldan-bigint
+  type: git
+  source_id: src_gyldan_bigint
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_key_encoding
+  path: gyldan-key-encoding
+  type: git
+  source_id: src_gyldan_key_encoding
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_store
+  path: gyldan-store
+  type: git
+  source_id: src_gyldan_store
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_generations
+  path: gyldan-generations
+  type: git
+  source_id: src_gyldan_generations
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_bplus_tree
+  path: gyldan-bplus-tree
+  type: git
+  source_id: src_gyldan_bplus_tree
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_grow_list
+  path: gyldan-grow-list
+  type: git
+  source_id: src_gyldan_grow_list
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_object_table
+  path: gyldan-object-table
+  type: git
+  source_id: src_gyldan_object_table
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_files
+  path: gyldan-files
+  type: git
+  source_id: src_gyldan_files
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_catalog
+  path: gyldan-catalog
+  type: git
+  source_id: src_gyldan_catalog
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_journal
+  path: gyldan-journal
+  type: git
+  source_id: src_gyldan_journal
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_mapped
+  path: gyldan-mapped
+  type: git
+  source_id: src_gyldan_mapped
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_core
+  path: gyldan-core
+  type: git
+  source_id: src_gyldan_core
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_engine
+  path: gyldan-engine
+  type: git
+  source_id: src_gyldan_engine
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_memory
+  path: gyldan-memory
+  type: git
+  source_id: src_gyldan_memory
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_shared
+  path: gyldan-shared
+  type: git
+  source_id: src_gyldan_shared
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_core_py
+  path: gyldan-core-py
+  type: git
+  source_id: src_gyldan_core_py
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_test_py
+  path: gyldan-test-py
+  type: git
+  source_id: src_gyldan_test_py
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_python
+  path: gyldan-python
+  type: git
+  source_id: src_gyldan_python
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_radix_map
+  path: gyldan-radix-map
+  type: git
+  source_id: src_gyldan_radix_map
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_testing
+  path: gyldan-testing
+  type: git
+  source_id: src_gyldan_testing
+  active: true
+  desired:
+    local_only: true
+  remotes: []
