@@ -78,7 +78,7 @@ members:
     path: gyldan-gci
     source_id: src_gyldan_gci
     source_kind: git
-    commit: 9de6f44738bdee533905e9817a54b5f04d4c74a6
+    commit: 94143ba7b730211e3da9d277963febbecc4a8cca
     branch: main
     detached: false
     dirty: false
