@@ -282,3 +282,11 @@ members:
     url: git@github.com:owebeeone/gyldan-gci.git
     fetch: true
     push: true
+- id: mem_gyldan_query
+  path: gyldan-query
+  type: git
+  source_id: src_gyldan_query
+  active: true
+  desired:
+    branch: main
+  remotes: []

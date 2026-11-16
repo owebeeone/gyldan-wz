@@ -78,7 +78,7 @@ members:
     path: gyldan-gci
     source_id: src_gyldan_gci
     source_kind: git
-    commit: 94143ba7b730211e3da9d277963febbecc4a8cca
+    commit: 9348cfc3be407e0b966b08223d8446374027f63b
     branch: main
     detached: false
     dirty: false
@@ -155,6 +155,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_query:
+    path: gyldan-query
+    source_id: src_gyldan_query
+    source_kind: git
+    commit: 788fcea0b625d79cb9390b0ba30b193a29c88d34
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_radix_map:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
@@ -180,7 +189,7 @@ members:
     commit: ce096af87e1c74a4e89bbfe37c62fe0c01438be4
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_test_py:
     path: gyldan-test-py
@@ -198,5 +207,5 @@ members:
     commit: 01aa42e339799c972b85d93965c2dd1822e12b89
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
