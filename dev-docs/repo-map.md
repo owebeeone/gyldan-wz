@@ -5,7 +5,9 @@ below. Each is a member of this workspace and has its requirements in its own
 `dev-docs/REQUIREMENTS.md`.
 
 - Picture: [repo-map.svg](repo-map.svg), drawn from [repo-map.dot](repo-map.dot).
+- Repository and dev-docs inventory: [workspace-inventory.md](workspace-inventory.md).
 - C++ rules: [CPP_CODING_STANDARDS.md](CPP_CODING_STANDARDS.md).
+- C++ build environments and layout: [CPP_ENVIRONMENTS_AND_REPO_LAYOUT_STANDARD.md](CPP_ENVIRONMENTS_AND_REPO_LAYOUT_STANDARD.md).
 - What is still undecided: [open-decisions.md](open-decisions.md).
 - Systems: macOS, Linux and Windows, from the first build.
 - Tests: `pytest` for Python, GoogleTest for C++.
@@ -75,7 +77,24 @@ These know the model.
 | --- | --- | --- | --- |
 | **gyldan-testing** | Test support for the C++ repositories: the harness, temporary folders, helper processes | gyldan-base | The tests of every C++ repository |
 
+### Development tooling
+
+| Repository | What it is | Uses | Used by |
+| --- | --- | --- | --- |
+| **gyldan-gci** | Installable Python CLI: snapshot current source, run CMake/CTest on local/SSH/WSL hosts in parallel, collect logs | No Gyldan member; Python, PyYAML, Git and host build/SSH tools | Developers and local validation; not a database production dependency |
+
 ## What the shape guarantees
+
+**Independent** means no production dependency on another Gyldan repository.
+The four independent libraries are **gyldan-base**, **gyldan-bigint**,
+**gyldan-key-encoding** and **gyldan-core-py**. Each uses only its language's
+standard library. **gyldan-gci** is also independent of Gyldan members, but uses
+external Python/build tooling. These five are green in the graph. Test tooling is a separate
+dependency: the C++ test plan uses gyldan-testing and GoogleTest.
+
+This graph records the architecture specified by the member requirements,
+not a verified inventory of implemented build targets. The workspace root,
+gyldan-wz, coordinates the members and is not a library node.
 
 - **The engine has no path to a file.** Nothing gyldan-engine uses reaches
   gyldan-files, gyldan-catalog, gyldan-journal or gyldan-mapped. So the whole
@@ -83,9 +102,9 @@ These know the model.
 - **One engine, two databases.** gyldan-memory and gyldan-shared are the same
   engine on the same store. They differ only in where the segments are: in
   ordinary memory, or in files that several processes map.
-- **Every data structure stands alone.** Each uses gyldan-store and
-  gyldan-base and nothing else of gyldan, so each is tested with a plain
-  in-memory pointer.
+- **Data structures need no database or file layer.** They use gyldan-store
+  and gyldan-base; gyldan-object-table also uses gyldan-radix-map. They can
+  be tested over a plain in-memory store, but are not dependency-free.
 - **gyldan-key-encoding and gyldan-bigint use nothing.**
 - **The Python tests need no C++.** gyldan-test-py and gyldan-core-py have no
   path to any C++ repository.

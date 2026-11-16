@@ -11,7 +11,7 @@ digraph gyldan_repos {
     fontname = "Helvetica";
     fontsize = 12;
     labelloc = "t";
-    label = "The gyldan repositories\nA → B: A uses B directly (grey: uses gyldan-base)";
+    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nGreen nodes: no Gyldan production dependencies. Test-consumer arrows omitted.";
 
     node [shape = box, style = "rounded,filled", fontname = "Helvetica", fontsize = 11,
           fillcolor = "#ffffff", color = "#555555", margin = "0.14,0.08"];
@@ -61,12 +61,15 @@ digraph gyldan_repos {
         label = "Test support";
         style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
         testing [label = "gyldan-testing\ntest harness, temporary folders,\nhelper processes\n(used by every C++ repo's tests)"];
+        gci [label = "gyldan-gci\nPython CLI: snapshot source;\nparallel CMake/CTest over SSH/WSL"];
     }
 
     // Outside gyldan
     yidl     [label = "yidl\n(released package)", style = "rounded,dashed", color = "#888888"];
     pybind11 [label = "pybind11\n(third party)", style = "rounded,dashed", color = "#888888"];
     taut     [label = "taut\n(schema tool)", style = "rounded,dashed", color = "#888888"];
+    gcitools [label = "PyYAML, Git, SSH,\nCMake/CTest and toolchains\n(external development tools)", style = "rounded,dashed", color = "#888888"];
+    gci -> gcitools [style = dashed, color = "#888888"];
 
     // Python
     python -> corepy;
@@ -135,6 +138,13 @@ digraph gyldan_repos {
     table   -> base;
     memory  -> base;
     testing -> base;
+
+    // Independent production libraries (standard library only).
+    base   [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
+    bigint [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
+    keyenc [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
+    corepy [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
+    gci    [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
 
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }

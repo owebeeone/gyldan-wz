@@ -74,6 +74,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_gci:
+    path: gyldan-gci
+    source_id: src_gyldan_gci
+    source_kind: git
+    commit: 9de6f44738bdee533905e9817a54b5f04d4c74a6
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_generations:
     path: gyldan-generations
     source_id: src_gyldan_generations

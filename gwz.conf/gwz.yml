@@ -269,3 +269,16 @@ members:
     url: git@github.com:owebeeone/gyldan-testing.git
     fetch: true
     push: true
+- private: true
+  id: mem_gyldan_gci
+  path: gyldan-gci
+  type: git
+  source_id: src_gyldan_gci
+  active: true
+  desired:
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-gci.git
+    fetch: true
+    push: true
