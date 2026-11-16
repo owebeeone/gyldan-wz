@@ -96,7 +96,7 @@ members:
     path: gyldan-grow-list
     source_id: src_gyldan_grow_list
     source_kind: git
-    commit: 40fc488e42f61c0e297ffdb976e341d44be3c2a6
+    commit: 22a1fef738da4e183f84f68f9985d141e8cf06de
     branch: main
     detached: false
     dirty: false
@@ -168,10 +168,10 @@ members:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
     source_kind: git
-    commit: 1cc69f4339fb34fe187b12a8c7e1a65cfc3c048b
+    commit: 53c448801203638a710d0d1ce4d8761bf9214e42
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_shared:
     path: gyldan-shared
@@ -186,7 +186,7 @@ members:
     path: gyldan-store
     source_id: src_gyldan_store
     source_kind: git
-    commit: bcf4588d6aa1f8d6b897664c06591e95a206e8d7
+    commit: 86f5173e947e711add2bc92b8e7b849a9410217a
     branch: main
     detached: false
     dirty: false

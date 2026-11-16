@@ -17,7 +17,7 @@ provider's design is the single detailed definition of its contract.
 | Transaction-aware allocation and copying store concepts | gyldan-store | Generations and data structures; plain/checking stores and store conformance live here. |
 | Segment-space contract, fixed allocation, generations and roots | gyldan-generations | Heap space here; mapped implements space; engine uses roots directly in the first build. |
 | B+ tree | gyldan-bplus-tree | Engine; stable copied references via CopyingStore. |
-| Immutable list/history structure | gyldan-grow-list | Engine; published reachable bytes cannot be appended into. |
+| Immutable list/history structure | gyldan-grow-list | Engine; explicit shared slot domain, immutable branches/reserved child IDs; published reachable bytes cannot be appended into. |
 | Dense numeric map | gyldan-radix-map | Object table and engine; use AllocationStore to avoid recursion. |
 | Stable object IDs and copying-store adapter | gyldan-object-table | Engine; radix map over fixed allocations beneath the copying adapter. |
 | Files, locks, mappings, durable sync, staged creation, boot identity | gyldan-files | Catalog/journal/mapped/shared; no model knowledge. |
@@ -44,6 +44,16 @@ provider's design is the single detailed definition of its contract.
   this is not a reason to add an unauthorized store API or invert dependencies.
 - **Object-table layering:** the adapter consumes an allocation-only store and
   radix-map; the radix-map cannot consume the adapter it implements.
+- **Grow-list slot binding (17 November):** the implemented list/history API
+  takes an explicit shared slot-domain reference and a substitutable binding.
+  Its default standalone binding uses radix-map over the supplied store's fixed
+  allocations; it does not consume object-table or generations. A production
+  object-table provider should bind its existing directory rather than stack
+  another directory on top. Immutable first-entry IDs support partition/history
+  search, and stored physical leaf locators provide constant-access newest
+  reads. Radix adds atomic multi-set preparation, prepared stored-root assignment
+  and physical leaf access; Store adds validated nested field selection only,
+  not a new publication/root API. See [the implemented API](../gyldan-grow-list/dev-docs/API.md).
 - **Visibility:** CORE-4 and CORE-5 require one pinned state for a fixed handle
   and a fresh state per live-handle operation. PYC/PY additions must expose a
   practical fixed-handle/snapshot path through Python too.
