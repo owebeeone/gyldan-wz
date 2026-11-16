@@ -3,6 +3,13 @@
 Status: deferred beyond the first build. This document preserves the design
 constraints for future work; it does not add implementation prerequisites.
 
+## Model UUID interning
+
+See [UUID interning and object identity](UUID_INTERNING_FUTURE.md). Future work
+can map canonical UUID keys to their model objects without duplicating UUID
+bytes in each object's payload, while preserving explicit UUID recovery,
+transactions and retained-snapshot lifetimes. This is not a first-build task.
+
 ## First-build behavior
 
 Each handle's segment space uses its configured fixed segment capacity.

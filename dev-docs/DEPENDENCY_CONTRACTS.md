@@ -14,10 +14,10 @@ provider's design is the single detailed definition of its contract.
 | Semantic quantities, UUIDs, errors, stored fields, StoreObject | gyldan-base | Base has no Gyldan dependency; quantities cross boundaries with named meaning. |
 | Arbitrary signed integers | gyldan-bigint | gyldan-core; key encoding uses its own dependency-free input representation. |
 | Ordered key bytes, tuples and bounds | gyldan-key-encoding | gyldan-engine adapts core values; no core/bigint dependency in the encoder. |
-| What a condition means; index specs, plans and index search | gyldan-query | Engine turns core's condition into query's and binds its indexes through `IndexTraits`; query uses only key-encoding and base, not core (QRY-1, QRY-2). |
+| What a condition means; index specs, plans and index search | gyldan-query | Core depends on Query and directly exposes its configurable condition/operator API; Engine consumes that same AST and binds indexes through `IndexTraits`. Query uses only key-encoding and base, never Core (QRY-1, QRY-2). |
 | Transaction-aware allocation and copying store concepts | gyldan-store | Generations and data structures; plain/checking stores and store conformance live here. |
 | Segment-space contract, fixed allocation, generations and roots | gyldan-generations | Heap space here; mapped implements space; engine uses roots directly in the first build. |
-| B+ tree | gyldan-bplus-tree | Engine; stable copied references via CopyingStore. |
+| B+ tree and canonical key pool | gyldan-bplus-tree | Engine; immutable descriptors with versioned field slots, direct/adopt byte-key policies and a shared preparation boundary. |
 | Immutable list/history structure | gyldan-grow-list | Engine; explicit shared slot domain, immutable branches/reserved child IDs; published reachable bytes cannot be appended into. |
 | Dense numeric map | gyldan-radix-map | Object table and engine; use AllocationStore to avoid recursion. |
 | Stable object IDs and copying-store adapter | gyldan-object-table | Engine; radix map over fixed allocations beneath the copying adapter. |
@@ -36,6 +36,13 @@ provider's design is the single detailed definition of its contract.
 
 ## Semantics fixed for this design pass
 
+- **Shared condition API (17 November):** Core -> Query is an approved direct
+  production dependency. Query owns Condition/Look/Test/Bound and their tags;
+  Core re-exports/configures them rather than duplicating or translating an AST.
+  Query supports model-independent value/key traits so Core retains its Value/Key
+  ownership without a cycle. The precise template API and full value/keyed-look
+  implementation remain work, with no claim the current probe already covers them.
+
 - **Publication and references:** STORE-6 through STORE-27 require transaction
   arguments for object access/assignment, immutable published states, one copy
   per copied object per open transaction, and invisible abandoned work. GEN
@@ -45,6 +52,16 @@ provider's design is the single detailed definition of its contract.
   this is not a reason to add an unauthorized store API or invert dependencies.
 - **Object-table layering:** the adapter consumes an allocation-only store and
   radix-map; the radix-map cannot consume the adapter it implements.
+- **B+ tree redesign (17 November):** one engine supports transactional key
+  interning and canonical-reference adoption. Nodes reserve stable IDs for all
+  mutable fields; ordinary edits change slot bindings, not descriptor bytes.
+  Splits/merges redistribute references without copying canonical key bytes.
+  Pool and target updates share one preparation/session and publish together.
+  Reads accept borrowed byte probes without interning; query receives complete
+  keys and owns field-aware traversal. The generic core consumes allocator/slot
+  traits, not a mandatory copied-node object-table facade. Radix and shared_ptr
+  adapters must implement that same protocol before compatibility is claimed.
+  See [the consolidated design](../gyldan-bplus-tree/dev-docs/DESIGN.md).
 - **Grow-list slot binding (17 November):** the implemented list/history API
   takes an explicit shared slot-domain reference and a substitutable binding.
   Its default standalone binding uses radix-map over the supplied store's fixed

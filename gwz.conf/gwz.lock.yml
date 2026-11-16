@@ -42,7 +42,7 @@ members:
     path: gyldan-core
     source_id: src_gyldan_core
     source_kind: git
-    commit: b3b20579328ca47b41a4a46fd146e9c4415e25b1
+    commit: 2449940a51879e7e68f8848d6c0600f300689368
     branch: main
     detached: false
     dirty: false
