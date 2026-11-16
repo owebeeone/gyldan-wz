@@ -104,7 +104,7 @@ document does not claim any workflow has already run.
 
 ## Real-machine compatibility checks
 
-Maintain checks on WSL, `zt-macbook` and `zt-rpi` in addition to hosted CI when
+Maintain checks on WSL, `macOS` and `zt-rpi` in addition to hosted CI when
 access is available. Use the same CMake configure/build/CTest entry points.
 Record the OS, architecture, compiler and CMake versions with each result.
 
@@ -119,7 +119,7 @@ suite, package installation and consumer examples.
 | --- | --- |
 | WSL | Ubuntu x86-64 GCC and Clang jobs, including sanitizers |
 | `zt-rpi` | ARM Linux GCC job; match compiler major version and 64-bit target |
-| `zt-macbook` | Apple Silicon Apple Clang job; match Xcode/Command Line Tools generation where available |
+| `macOS` | Apple Silicon Apple Clang job; match Xcode/Command Line Tools generation where available |
 | Windows development machine | Windows MSVC job; match Visual Studio toolset generation |
 
 Installing additional compatible toolchains and build tools on these machines
@@ -153,7 +153,7 @@ Do not claim a host passed until its build and tests actually completed.
 
 [gyldan-gci](../gyldan-gci/README.md) is the installable Python CLI for dispatching
 the same working-source snapshot to configured hosts. Select named platforms
-with `--platforms rpi,win-x86,macos-arm,macos-x86`, followed by `--parallel` or
+with `--platforms rpi,win11-x64-ntfs,macos-arm,macos-x86`, followed by `--parallel` or
 `--sequential`. Host/login/toolchain details belong in each controller's private
 `~/.gci/config.yml`, never in a repository. Each platform explicitly identifies
 its compiler executable and version, architecture, generator and build settings.

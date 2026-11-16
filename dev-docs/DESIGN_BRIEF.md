@@ -50,7 +50,8 @@ Query indexes, including an optional per-concept instance index, are not an
 alpha requirement. They are a near-term post-alpha priority, expected to be
 needed before production release; exact release criteria remain to be set.
 Required ordered storage structures are unaffected, and adding indexes must
-preserve the query/result contract. This is documentation and planning scope,
+preserve the query/result contract. What a condition means, and the search of
+an index for it, are gyldan-query's; engine keeps the indexes up to date. This is documentation and planning scope,
 not authorization to implement indexing or change external dependencies.
 
 The segment-sealing decision authorizes documentation changes in files,

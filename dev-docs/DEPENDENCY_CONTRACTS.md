@@ -14,6 +14,7 @@ provider's design is the single detailed definition of its contract.
 | Semantic quantities, UUIDs, errors, stored fields, StoreObject | gyldan-base | Base has no Gyldan dependency; quantities cross boundaries with named meaning. |
 | Arbitrary signed integers | gyldan-bigint | gyldan-core; key encoding uses its own dependency-free input representation. |
 | Ordered key bytes, tuples and bounds | gyldan-key-encoding | gyldan-engine adapts core values; no core/bigint dependency in the encoder. |
+| What a condition means; index specs, plans and index search | gyldan-query | Engine turns core's condition into query's and binds its indexes through `IndexTraits`; query uses only key-encoding and base, not core (QRY-1, QRY-2). |
 | Transaction-aware allocation and copying store concepts | gyldan-store | Generations and data structures; plain/checking stores and store conformance live here. |
 | Segment-space contract, fixed allocation, generations and roots | gyldan-generations | Heap space here; mapped implements space; engine uses roots directly in the first build. |
 | B+ tree | gyldan-bplus-tree | Engine; stable copied references via CopyingStore. |

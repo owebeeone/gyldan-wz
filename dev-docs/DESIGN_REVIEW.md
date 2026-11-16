@@ -25,6 +25,7 @@ No uncommitted reference material is needed.
 | [bplus-tree](../gyldan-bplus-tree/dev-docs/DESIGN.md) | Ordered copy-on-write tree, updates, erase and scans. |
 | [grow-list](../gyldan-grow-list/dev-docs/DESIGN.md) | Immutable published lists and keyed history lookup. |
 | [radix-map](../gyldan-radix-map/dev-docs/DESIGN.md) | Dense numeric map over fixed allocations. |
+| [query](../gyldan-query/dev-docs/DESIGN.md) | What a condition means; index specs, plans and the zig-zag index search. |
 | [object-table](../gyldan-object-table/dev-docs/DESIGN.md) | Stable object identity and the copying-store adapter. |
 | [files](../gyldan-files/dev-docs/DESIGN.md) | OS files, mapping, locks, durable operations and test stand-ins. |
 | [catalog](../gyldan-catalog/dev-docs/DESIGN.md) | Common headers, membership, relationships, creation and independent copies. |
