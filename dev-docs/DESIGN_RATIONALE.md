@@ -72,9 +72,10 @@ publication.
 
 Prepare the complete candidate generation and its exact journal position
 before making the record durable. Publish only after successful durability.
-An unknown commit outcome poisons the writing session until recovery determines
-the authoritative history. A subsequent successful sync alone cannot establish
-the outcome of an earlier failed sync.
+A commit I/O failure or unknown outcome permanently stales that session.
+Existing objects retain readable captured state and pending edits; a fresh
+session performs recovery and never revives them. A subsequent successful sync
+alone cannot establish the outcome of an earlier failed sync.
 
 Cleanup after failed appends occurs under the same writer lock. Proved durable
 truncation can establish abort; uncertain cleanup cannot. Every error path
@@ -106,11 +107,11 @@ abandon the unpublished generation before retrying. Otherwise unreachable
 allocations left by failed operations could enter a successful generation
 without corresponding journal inputs and make replay differ.
 
-Logical journal positions must remain usable when mutable physical file IDs
-change during independent copying. Persistent positions identify a logical
-stream and validated prefix; runtime capabilities also bind the actual open
-file. This preserves immutable segment bytes while rejecting mismatched local
-streams or diverged prefixes.
+Logical journal positions remain usable across ordinary directory copying,
+which preserves stored file UUIDs. Runtime capabilities additionally bind the
+actual open file and cannot be transferred between copies. This preserves
+immutable segment bytes while rejecting mismatched local streams or diverged
+prefixes.
 
 ## Sealing and recovery
 
@@ -120,42 +121,80 @@ sync. Only a valid seal and matching body checksum justify trusting the segment
 after restart. A torn seal is incomplete. Publication state lives outside
 permanently sealed bytes.
 
+The data mapping stays read-only while the worker writes only the kind-header
+seal through the file handle. After the seal is durable, filesystem read-only
+protection adds a guard against later writes. That protection neither revokes
+already-open writable capabilities nor establishes a body's integrity. A
+permission flag can be changed or copied independently of file contents, so it
+cannot serve as a cached checksum result. Required verification still uses the
+seal and body; a failure to apply permissions leaves a valid durable seal
+intact and is reported as a protection failure.
+
+The first build uses fixed configured segment capacity and rejects a single
+allocation above its advertised usable limit before changing state. Multi-segment
+transactions remain supported. Sealing records the exact retained content
+extent, including required metadata and padding, but the physical file stays
+at full capacity. Ordinary rollback retains files for reuse. Automatic larger
+segments and physical tail trimming are deferred; their complete future
+constraints are kept in [deferred storage features](DEFERRED_STORAGE_FEATURES.md).
+They introduce no first-build mapping-exclusion or resizing prerequisite.
+
 Boot identity limits a trust assumption; it does not detect same-boot volume
 loss or prove that arbitrary data is undamaged. A sealed body's verification
 cost belongs to first-use integrity checking, not to a claimed constant-cost
 metadata lookup.
 
-Allocation rollover, continued mutation of transaction-owned objects and
-irreversible sealing need compatible lifetimes. A transaction may revisit an
-object after allocating into a later segment. The proposed separation between
-allocation closure, transaction finalization and durable sealing is S-01;
-the literal conflicting requirements are not claimed satisfied.
+Allocation rollover does not seal a segment. A transaction may revisit an
+object after allocating into a later segment, or rewind and abandon its work.
+Publication seals segments wholly below the published allocation mark;
+durable sealing may follow. GEN-90 through GEN-96 establish these lifetimes.
 
 An asynchronous sealer can accumulate completed but not durably sealed
 segments. Recovery work depends on that span and on transaction boundaries.
-A one-segment recovery bound needs an explicit protocol that establishes it;
-it cannot be inferred from having one current allocation segment.
+SHR-47 bounds recovery by journal work since the newest durable seal, rather
+than promising that at most one segment needs reconstruction.
 
-Rebuild prepares replacement files separately and marks the old control state
-as superseded before activation. Readers holding old mappings receive a named
-reopen signal. They are never silently moved between physical file sets.
+Rebuild prepares replacement files separately. While a unit is rebuilding,
+new current reads and transactions requiring that state refuse by name; only
+the completed state with its final change number becomes available. Healthy
+writable sessions exclude rebuild. Already captured immutable views can finish
+their reads, and retained stale snapshots keep their separate read guarantee.
+Replacement marks the old control state as superseded; no old object is
+silently moved between physical file sets or made writable again.
 
-## Bounded operations need bounded inputs
+## Header relationships describe handle ancestry
 
-A known validated file identity permits direct lookup. Discovering every
-database in an arbitrary folder, proving uniqueness and verifying every body
-necessarily inspect more data as the folder grows. Separate targeted opening,
-full discovery and integrity auditing in both API behavior and measurements.
+Every file records its logical database, its own file identity, its owning
+handle and that handle's list of direct parents. All files of one handle must
+agree. Root ancestry is empty, and first-build child ancestry has one entry.
+The list allows a later multiple-parent feature without pretending its value
+precedence or merge behavior is already defined. Handle ancestry must be
+acyclic and remain within one logical database.
 
-A segment number is not a file UUID. The mapped provider needs an explicit
-coordinate-to-file locator; a directory scan is a valid discovery mechanism
-but not proof of bounded cold attachment. S-03 records the remaining locator
-and opening decision.
+This graph is distinct from pointers between stored objects and from journal
+replay relationships. It uses parent handle UUIDs, with no per-parent file
+checksum or generic file-dependency graph. Immutable common headers can record
+the complete ancestry at file creation. Kind owners retain their actual file
+chains, content checksums and verification rules.
 
-Read-only callers write no shared state and acquire no writer lock. If the
-working copy requires repair, their opening behavior must say how that occurs.
-The proposed named `recovery_required` result and writable-recovery handoff are
-recorded as S-04 rather than being hidden behind an unconditional open promise.
+## Opening inventories the directory
+
+Every database open scans the directory's files and builds a header catalogue
+of file UUIDs, database membership and owning handles/units. A supplied database
+name or root-journal filename selects from that observation; it does not skip
+discovery. File relationships cannot be inferred from filename prefixes alone.
+Opening cost therefore grows with the entries and headers inspected.
+
+A segment number is not a file UUID. The catalogue's inventory and validated
+file coordinates establish that association for mapped lookup. A known file
+can then be opened directly and revalidated. Scanning headers does not replay
+journal records or verify every file body; those remain owner responsibilities
+with separately measured costs. S-03 records this opening contract.
+
+Read-only callers write no shared state and acquire no writer lock. SHR-55/56
+require refusal when the working copy needs writable repair and otherwise
+return the last published state without reading journal records. S-04 records
+this settled behavior.
 
 ## Python object and query semantics
 
@@ -184,10 +223,20 @@ substitutes for backend query behavior.
 
 ## Cost and verification
 
-Successful pointer resolution performs no allocation or diagnostic formatting.
-Construct error text only on the failure branch. Count these operations
-directly in tests after fixture setup, rather than imposing a machine-specific
-latency threshold.
+Successful pointer resolution with the needed segments already mapped and
+their required first-use validation complete performs no allocation or
+diagnostic formatting. Opening a handle maps its existing
+segments; later growth can require another open to attach a new segment.
+Attachment and required first-use validation are separate work: they may
+allocate and propagate provider exceptions through either checking mode to
+the storage and Python boundaries. System failures remain I/O errors;
+failed integrity checks retain their named damage diagnosis. Mapping all a
+handle's segments does not require verifying every body at opening.
+This avoids making an ordinary mapping failure terminate inside a nonthrowing
+pointer wrapper. It requires neither touching an invalid address nor handling
+a resulting signal. Construct error text only on the failure branch. Count
+handle-open mapping, growth attachment, first-use validation and subsequent resolution separately
+in tests, rather than imposing a machine-specific latency threshold.
 
 Count object-table reads, copied nodes and bytes per commit separately.
 Repeated resolution and unnecessary path copies amplify both time and retained

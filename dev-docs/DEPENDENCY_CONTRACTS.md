@@ -49,9 +49,9 @@ provider's design is the single detailed definition of its contract.
   practical fixed-handle/snapshot path through Python too.
 - **Writer scope:** SHR-60 through SHR-64 and ENG-42 establish per-unit writer
   locks/publication. The design interprets the older core phrase “database's
-  writer lock” as the target independently written unit's lock. A single client
-  storage session may still prohibit nested transactions; it must not prohibit
-  other sessions/processes from writing independent units.
+  writer lock” as the target independently written unit's lock. One transaction per handle is permitted; CORE-14 also permits transactions
+  on different handles of the same database at once, including one client
+  session.
 - **Durability ownership:** core encodes logical records, engine applies them,
   journal frames opaque bytes, files supplies durable OS operations, mapped
   owns segment seals, and shared orders durable append before publication.
@@ -72,184 +72,371 @@ independent implementations depend on their spelling.
 | Checked mutable access | Lease/callback access validates transaction epoch and ownership; illustrative raw reference APIs are not sufficient to detect arbitrary escaped C++ aliases. Prepared valid-field installation is nonthrowing after all allocation/validation. | Store owns leases; structures use the same source with checked/unchecked stores. Explicit source rules and negative tests, not a claim to detect arbitrary undefined behavior. |
 | Structure failure versus replay | A failed operation leaves logical structure contents unchanged but may leave unreachable private allocations. If native engine application fails, abandon the entire unpublished generation before retrying; never publish unjournaled allocation holes. | Engine normalizes records before apply; shared replay and failure-injection compare exact canonical segment bytes. |
 | Root installation | Caller prepares writable access to the object owning a structure root before mutation. Install the returned root without a later allocation/failure; otherwise abandon the transaction. | Engine/structure adapters test allocation failures before root installation. |
-| Big integers | Bigint exposes canonical least-significant-first magnitude as required by BIGINT-8. Core owns surrounding record lengths/tags. Engine reverses magnitude and maps signs for the dependency-free key encoder. Big-endian numeric fields do not reverse the specified opaque magnitude byte sequence. | Core codec golden vectors and engine key adapter comparisons. |
+| Big integers | BIGINT-8 exports least-significant-first magnitude for language/key interchange; KEY-2 accepts it unchanged. BIGINT-13 separately exports/imports most-significant-first magnitude for records and stored values. Callers reorder neither boundary. | Core validates canonical record input before normalizing factories; engine passes interchange bytes directly to key encoding. Golden vectors cover both boundaries. |
 | UUID sources | Base defines identity value and injectable source contract; FILES supplies production OS randomness (BASE-24). | Base remains dependency-free; files tests deterministic source replacement and fork behavior. |
 | Read-view identity | Unit-local change numbers are insufficient for live overlays. An opaque read-version token identifies the complete captured ancestry vector. Fixed views use validated double collection of monotone publication identities; historical local changes restore recorded ancestor states. | Core/core-py own semantics; engine implements; Python cache includes full token. Retry under concurrent changes is allowed; no wait-free claim. |
-| Tier links | One explicit link identifies a lower unit and exact immutable generation; ordinary stored pointers remain within a tier. Live overlay ancestry is resolved above generations into a pinned view, never by mutating an old tier link. | Generations defines link representation; engine/assemblies own lower lifetime and view capture. |
+| Tier ancestry | GEN-73 keeps only plain tier/generation data between tiers; stored pointers and data structures stay within one tier. Engine/assembly resolves the required lower states and owns their lifetimes. | The representation and location of that plain data remain proposed; no mandatory generations-owned TierLink resolver or global registry is assumed. |
 | Segment number scope | Proposed segment numbers are local to each independently committed tier space. An open aggregates spaces; address lookup determines owning space, and runtime pointers retain space identity. | Mapped/shared must validate deterministic concurrent-unit allocation and reject cross-space misuse. |
-| File capabilities | Positional writes for seal/end-slot metadata are a separate mutable-file capability; journal payload append remains append-only. Mapping protection and durable flush are explicit OS services. | Files provides; catalog/journal/mapped consume; fault tests include partial writes and sync errors. |
+| File capabilities | FILES-17 requires bounded positional writes on File; JRN-54 uses them for two alternating end-record slots. JRN-31 orders data sync before slot write and slot sync; JRN-55 refuses unsafe recovery. Mapping protection and durable flush are explicit OS services. | Files provides; journal consumes; fault tests include partial writes and sync errors. |
+| Closed-file checksums and lifetime | CAT-16 and MAP-23 select CRC-32C. CAT-23/24 require kind owners to interpret their own headers and return lifetime and closed-content checksum facts; shared supplies these readers to each catalogue instance. Catalog validates common headers, checks relationships and reports inconsistencies. | Journal owns its reader; mapped owns segment/root readers and body verification; catalog defines the generic result contract. No catalog dependency on consumers or global registry. |
 | Test-only OS calls | FILES-1's production OS boundary coexists with TEST-20/30 process/temp-file helpers through isolated test-only platform adapters. | Testing depends on base, not files; no production dependency cycle. This textual interpretation remains visible. |
 | Stored-object lifetime | Base owns admissibility/schema and byte encoding. Store owns semantic initialization/cloning protocol. Generations owns establishing typed object lifetime for fresh and mapped storage, with a concrete language-validity feasibility check before implementation relies on it. | Noncopyable stored fields, atomic word, read-only remap and fresh-process reopen tests; sanitizer success alone is not a language proof. |
 | Reference diagnostics | Checking store retains domain provenance and fulfills STORE-41. An ID-only object-table reference cannot infer its original table when another table contains the same ID. Generic conformance checks available provenance and owner lifetime, not nonexistent origin bits. | Two-table/same-ID fixture plus strong supplied-test-store diagnostics. |
 | Native memory entropy | Memory's public factory accepts an injected UUID source and never imports files. Python may supply a binding-owned source backed by standard-library UUID generation, with explicit GIL/lifetime handling. | Memory target remains file-free; no deterministic counting source as production default. |
-| Factory and root lookup | Factory creates one bootstrapped root, proposed default name `main`; `get_handle(name)` only looks up and never creates a root as a read side effect. | Core/assemblies/reference agree unknown-name error and optional factory root-name setting. |
-| History coordinates | Scalar changes are local to one unit. Core's proposed `HistoryPosition` qualifies a change by unit and its read view; inherited overlay history must not feed a foreign scalar into child-local `at`. | Core/core-py conformance covers diverging parent/child sequences. |
-| Python identities and text | Normalize built-in aliases and their UUID spellings to one identity before equality/hash. Text values, keys and names reject lone Unicode surrogates consistently before native encoding. | Shared Python/native fixtures; no silent text normalization or identity duplication. |
-| Batch keyed reads | Core/core-py provide a proposed `entries(instance, property)` operation from one view; Python keyed attributes cannot use keys plus N individual calls and still meet PY-24. | Call-count and mixed bool/integer/float keyed-entry tests. |
-| Object property read batch | `read_property_contents` supplies one-view scalar/entries, definition, referenced target types and a finite logical schema graph. Per-node schema stamps omit already cached definitions; no recursive target-instance loading. | Core/core-py define; engine/reference implement; Python prepares even cold referenced classes without another store read. |
-| Compound model helpers | Provider-owned create-with-values, define-property and attach-property calls stage one atomic logical delta. Failure restores prior staged work and revision; consumed UUID entropy need not rewind. | PY-3 fixed-call-count and helper failure tests; no low-level store savepoint dependency. |
-| Prepared journal marks | Shared obtains a frozen prepared append endpoint under the unit lock before engine descriptor finalization. Durable append consumes exactly those bytes and returns the same opaque position. | Engine/journal/shared fault injection asserts mark equality; abort on failed apply, poison on unknown durable outcome. |
+| Factory and root lookup | CORE-24 and ENG-81 require the first root request to create/name the model root; later requests validate that name. Precreated physical database identity/files do not impose a model root called main. | Core/engine/memory/shared/reference align first request, bootstrap, unknown-name and read-only refusal tests. |
+| History coordinates | CORE-137/138 define Version and LayerChange. Scalar changes are local to one handle; history cannot feed an ancestor scalar into child-local at. | Core owns unresolved cross-layer history ordering and arbitrary-version validation; providers preserve identities without inventing global chronology. |
+| Python identities and text | Use specified builtin UUID text and exact model value/key identities. Path UTF-8 validation is PY-59; native text preserves arbitrary bytes under ENG-114. | Non-UTF-8 native text conversion and code-point ordering need an explicit boundary policy; no new reserved aliases or blanket native-text rejection are assumed. |
+| Keyed-property reads | Existing keys and per-entry operations must use one required view. Any bulk entries spelling remains a proposal coordinated with core-py additions. | Python tests same-state collection behavior and actual call counts; do not promote an optional batching API merely because a design names it. |
+| Scalar property read boundary | Core reading already returns a value with available required/default metadata in one view. It does not currently return a full reference-target schema or captured Version. | Python must prove PY-23/24 and cache coherence for cold reference resolution and version-check misses; a compound envelope is an optional resolution, not an accepted requirement. |
+| Compound model helpers | CORE-91 supplies atomic initial creation. Core-py definition/attachment helpers use a fixed few existing core calls; requirements govern their atomicity. | Test successful and failed initial creation, helper call counts and prior staged-state preservation before proposing new provider operations. |
+| Published journal coordinates | ENG-33 records the prior durable journal mark before the state’s change; ENG-36 records the attempt identity. Shared compares those with the journal end to determine whether replay is needed. | Journal exposes existing durable facts, not a prepared future endpoint. Initial empty-child identity is an explicit remaining contract edge. |
 | Publication protection | All fallible mapping protection/revoke preparation occurs before durable recording. Visibility is logical finalization plus the nonthrowing release store. Failure after a known durable outcome requires poisoning/recovery, never treating it as an ordinary abort. | Generations/mapped/shared transition fault matrix. |
-| Reconstructed closed-file identity | Exact repair of a closed segment preserves its FileId, logical coordinates and content digest so immutable dependencies still resolve; its new OS physical file identity is distinct. Mutable/control replacements use the explicitly specified fresh-identity path. | Catalog/mapped/shared replacement tests, including readers holding old mappings. |
-| Journal copy identity | Saved positions name logical stream and validated prefix; runtime capabilities additionally bind physical file/open identity. Independent copy changes mutable FileIds while preserving stream content and compatible saved positions. | Journal/catalog/shared validate prefix digest on rebinding, reject diverged positions and preserve closed segment bytes. |
+| Reconstructed closed-file identity | Exact repair of a closed segment preserves its FileId, logical coordinates and content checksum; its new OS physical file identity is distinct. Mutable/control replacements use the explicitly specified fresh-identity path. | Catalog/mapped/shared replacement tests, including readers holding old mappings. |
+| Copied database identity | Ordinary folder copies preserve database, unit and file UUIDs. These describe logical relationships; they do not identify one runtime database instance across folders. Opening requires no identity-adoption pass. Runtime identity may be ephemeral; its representation and lifetime remain open. | CAT-34/62 and CORE-28; catalogue/shared keep folder scopes separate, and C++/Python membership checks cannot rely on persisted UUID equality alone. |
 | Maintenance exclusion | Acquire sorted unit writer locks, then sorted nonwaiting seal-job/maintenance leases; release all on contention before mutation. Sealers never request writer locks; ordinary commits do not request seal-job leases. | Paused-sealer tests against rebuild/copy/activation; one lock order in mapped/shared/catalog. |
-| Dependency finalization | Fixed identity/header lengths reserve mutable checksummed dependency banks. Catalog finalizes dependency identity/digests before closure; kind seal and common closure bind the exact finalized receipt. | Precreate successor before predecessor closes, fill references, finalize/sync receipts and body, then seal/closure and sync. Graph completeness remains S-05 below. |
+| Header ancestry | Common headers carry logical database UUID, owning handle UUID and a list of direct parent handle UUIDs fixed before naming. The root list is empty; first-build child lists have one entry. The handle graph is acyclic. | Catalog validates repeated header ancestry; core/engine/shared validate model agreement. Multiple-parent handle inheritance is deferred; common headers have no generic file-dependency graph. |
 
-## Python query update incorporated during authoring
+## Database instances and directory selection
 
-The user changed `gyldan-python/REQUIREMENTS.md` (PY-27 and new PY-37 through
-PY-41 plus the query interface) and `gyldan-core-py/REQUIREMENTS.md` (condition
-trees and condition-based finding promoted to required interface additions)
-during this task. These user edits are preserved and supersede the earlier
-draft context.
+Stored database UUIDs group related files within a directory. Copying that
+directory preserves all stored UUIDs, including unit and file UUIDs. Opening
+the copy needs no reidentification operation; the two folders remain distinct
+runtime database instances. CORE-28 and Python membership checks must not
+equate them solely from stored UUIDs. Runtime identification may be ephemeral;
+its representation, lifetime and treatment of repeated opens remain open.
 
-- The object API exposes `query(cls)`, property terms, comparison and named
-  tests, `where`, iteration and `first`. Conditions retain generated-class and
-  originating-view identity. Construction validates names/types/key use and
-  refuses reference ranges and foreign class/view conditions using already
-  harvested descriptors, without database reads.
-- The object layer flushes its dirty transaction objects into the storage
-  transaction before beginning a query. It sends a condition tree to storage;
-  it does not filter results in Python. An unfiltered query uses concept
-  instance listing through the same snapshot mechanism.
-- Each iterator run captures its state when iteration starts. The core-owned
-  result view includes immutable committed ancestry plus an owned snapshot of
-  staged transaction effects/schema/creations at that revision. A proposed
-  `cursor.result_view()` lets wrappers retain that exact view; later edits,
-  commit or rollback cannot change yielded objects. This session-only view is
-  not a committed historical change and does not redefine committed `fixed()`.
-- Core/core-py own the condition AST and value/key semantics. The wrapper owns
-  ergonomic term construction; engine and pure Python reference independently
-  evaluate the AST. Native bindings translate it without a second evaluator.
-- Core's proposed choices are inclusive `between` and inequality expressed as
-  negated equality (therefore matching an absent slot); tests make these
-  choices explicit rather than borrowing Python container coercions.
-- Query method/property name collisions need an explicit term lookup escape;
-  a valid schema is not silently forbidden because a field is named `where`.
-  The additive escape's exact spelling remains the wrapper's API proposal.
+Several logical databases may share a directory. CAT-25 identifies each
+root-handle journal by common-header role; its filename stem is the symbolic
+database name. Directory-only open selects exactly one database; several
+require an explicit stem or root-journal filename, never directory order.
+Two root journals claiming the same database are a conflict. Catalogue and
+shared retain damaged-set diagnostics.
 
-Acceptance runs every comparison/named test and every eager-error case across
-the pure Python and native backends; exercises no-condition listing, repeated
-iteration and `first`; counts construction-time store reads; and mutates,
-commits and rolls back a transaction after iteration starts while retaining
-the original results and objects.
+All newly created related files use the database stem with distinguishing
+suffixes. Journals and mapped files have different extensions. The catalogue
+owns the detailed naming proposal; headers and UUID relationships retain
+membership authority. Root handle labels in the model are separate from
+these database names. Shared and Python expose this selection contract.
+
+## Per-handle transaction outcome
+
+A handle is a branch-like database view with its own journal. A transaction
+on that handle and the transaction recorded by its journal are the same
+operation. CORE-140 through CORE-142 require unknown-outcome errors to carry
+the handle UUID and transaction UUID. After reopening the same database
+instance, callers can look up that attempt within its handle.
+
+The result is committed, not committed on sufficient evidence, or unknown.
+A committed numbered operation returns its handle-local change number;
+unnumbered lifecycle operations have none. No-change transactions are journal
+rollbacks. Lookup does not retry or write, and partial or unavailable evidence
+cannot silently become proof of non-commit. Provider I/O errors are retained.
+
+After a confirmed non-commit, a retry gets a fresh transaction UUID. It can
+take the same next change number only if no intervening change on that handle
+took it. Parent and child change numbers are independent.
+
+## Stale objects after commit I/O failure
+
+CORE-143 requires the same stale-object behavior in C++ and Python. A commit
+I/O failure or unknown outcome permanently stales the session, its handles
+and existing concept instances. Existing reads retain the captured base and
+pending edits, including previously unread properties, collections, references
+and schema. They do not assert that those edits committed or show later live
+state. New handle/fixed-view opening, in-place reopening, transaction operations
+and mutations refuse with a named state error; the proposed reason is
+`stale_after_io_failure`.
+
+Engine owns the retained logical view; shared preserves its backing and
+releases writable capabilities after required cleanup so old objects do not
+block fresh-session recovery. Core-py and Python preserve the same behavior,
+without a cached-only reading restriction. A fresh session never revives or
+rebinds existing objects. Recovery, rebuild and reuse of unpublished storage
+must leave retained reads intact. Explicit close, destruction, fork and
+ordinary non-I/O rollback retain their separate contracts.
+
+## Ordinary rollback
+
+PY-89 guarantees no published or committed effects from an ordinary rollback.
+CORE-68 and query flushing under PY-40 allow records to have reached the store
+or journal before rollback; those uncommitted records never replay as committed
+changes. No requirement claims that no bytes were emitted or that the journal
+is physically empty afterward. Ordinary body exceptions and definite non-I/O
+commit refusals discard object edits under the existing wrapper rule, including
+its rollback-error cleanup. Commit I/O failure and unknown outcome instead
+retain readable stale edits under PY-107; this clarification does not turn them
+into automatic rollback.
+
+## Required Python query boundary
+
+PY-27 and PY-37 through PY-46 require the generated-class query interface:
+property terms, comparisons and named tests, boolean combinations, `where`,
+iteration and `first`. PY-42 through PY-45 fix shape/type restrictions,
+eager construction errors, inclusive ranges and negation/absence behavior;
+these are requirements, not optional semantic choices. PY-87's reserved query
+names retain their specified rejection rule; no lookup escape is assumed.
+
+PYC-42 now requires the provider listing/finding calls and Python condition
+values corresponding to the existing core query algebra. Exact spellings are
+proposed. The wrapper flushes pending object edits before execution (PY-40),
+sends the condition tree, and performs no filtering or query evaluation.
+Core, engine and the independent Python reference execute the same semantics.
+
+CORE-122/146 and ENG-69 require each result to carry its instance and actual
+concept identities plus complete owned metadata sufficient to construct the
+concept instance without extra identity/schema reads. A cursor may share a
+finite deduplicated schema graph among results; it does not eagerly gather
+all values of every instance. Pending query state and the schema view used
+for class construction have separate identities. Transaction classes use the
+starting committed schema under PY-98. An uncommitted concept absent from
+that schema is reported explicitly for PY-86's materialization refusal.
+
+Cursor membership and metadata stay captured. Wrapping uses the original
+ObjectHandle's canonical object/class registries under PY-79/80/81, without
+creating sibling handles or permanently rebinding an object on each run.
+Subsequent object reads follow their owning handle's established rules.
+
+Acceptance covers the complete operator/type matrix, no-condition listing,
+repeated runs and first, eager invalid-condition refusal, pending-edit flush,
+actual derived concepts, uncached class creation without extra lookups,
+recursive metadata, distinct schema/matching views and canonical identity.
+The scalar property getter's call-budget questions remain separate.
+
+Scan queries suffice for alpha. Query indexes and an optional per-concept
+instance index are a near-term post-alpha priority, expected before production
+release; exact release criteria are not fixed. Indexes must preserve this
+query/result contract and do not replace required ordered slot/history storage.
 
 ## S-01: allocation rollover, mutation and sealing
 
-**Confirmed conflict between the stated requirements.**
-STORE-21, TABLE-22 and RADIX-21 allow a transaction to change its own copy again
-without copying it again. GEN-90/91/92 say only the newest segment can be
-written, rollover seals the preceding segment, and sealed segments never
-change. GEN-34/64 also require rewinding and reusing abandoned allocation space.
+**Settled by current requirements.** GEN-90 through GEN-96 seal completed
+segments at publication, not at allocation rollover. An open transaction may
+still mutate and rewind within its writable segments. Abandonment leaves that
+space reusable. MAP-26/27 separate logical sealing from its durable completion.
+SHR-47 bounds restart work by journal history since the newest durable seal;
+it does not promise recovery of only one unsealed segment.
 
-Counterexample: change object A in segment S, allocate enough to move to S+1,
-then change A again before commit. Returning A's same copy requires writing S;
-the literal rollover rule forbids it. Aborting after rollover also cannot
-reuse a permanently sealed suffix. Reserving one operation's allocations does
-not solve a later operation revisiting A, and an arbitrary transaction-size
-cap is not authorized.
+Ordinary abort restores the allocation mark and leaves segment files already
+created available for reuse. A later transaction starts at that mark and uses
+the earlier segment's contiguous free space. Several transactions may commit
+there before an allocation needs to advance. At that point the next segment
+is reused if it exists and created only if absent; reused allocations are
+zeroed. A file is not removed or recreated merely because its creating
+transaction aborted. GEN-30/34/95 establish this sequence. Automatic variable-size segments and
+their retained-capacity compatibility are deferred; the first build preserves
+one configured capacity and deterministic replay placement.
 
-**Proposed resolution for review:** rollover closes a segment to further
-allocation, but transaction-owned bytes remain mutable until the transaction
-is finalized. Finalization freezes completed segments; immutable segments can
-then be made durably sealed in the specified body-sync/seal-sync order.
-Published bytes never change. Abandonment before finalization restores the
-published mark. This requires clarifying GEN-90/91, not merely renaming an API.
+The accepted [sealing sequence](SEGMENT_SEALING_PROPOSAL.md) keeps the whole
+data mapping read-only while the kind-owned seal record is completed through
+the existing file handle. Make the body durable, write the bounded seal
+record, then sync the file before reporting durable sealing. Apply filesystem
+read-only protection afterward through the files provider. This last operation
+requires a files capability; the seal write itself uses existing calls.
 
-There is a second consequence: MAP-26 allows durable sealing to lag commits,
-whereas SHR-47 promises recovery of only one unsealed segment. A transaction
-can span many segments and an asynchronous sealer can have a backlog. The
-design must not claim a one-segment recovery bound without a bound on that
-backlog, synchronous waiting, or another demonstrated protocol. These choices
-affect requirements and remain explicit for user resolution; no source or
-requirements have been changed in this pass.
+Filesystem read-only status expresses intended immutability, not proof of a
+valid checksum or durable seal. It never substitutes for required body
+verification, and it does not revoke existing writable mappings or file
+handles. A permission failure is reported without invalidating an already
+durable seal or undoing publication. An invalid seal remains unsealed even
+when filesystem permissions are read-only. Other writers discover logical
+sealing from the published allocation frontier before the asynchronous seal
+exists; mutable seal records are read through the file API.
 
-Affected owners: generations, mapped, shared; consumers: store adapters,
-object-table, radix-map, grow-list, engine. Required acceptance: repeated
-same-transaction mutation across rollover, abort/reuse across rollover,
-publication failure, crash at every seal transition, and slow/failed sealer
-with a multi-segment transaction. Designs must distinguish independently
-implementable algorithms from this unresolved durable-integration gate.
+The first build keeps a handle's configured segment capacity fixed. Single
+allocations above its advertised usable limit are refused atomically; many
+supported allocations may still span many segments in one transaction. No
+automatic larger segment is created for an oversized object. Uniform capacity
+lets ordinary rollback retain and reuse the next file without a variable-size
+replacement protocol.
+
+All sealed files retain their original full physical length. The seal's exact
+used-content extent still controls its checksum, but there is no sealed-tail
+truncate task, shorter-file admission or mapping-quiescence prerequisite.
+Journal-tail recovery retains its existing truncate contract. Larger automatic
+segments and sealed-tail trimming are recorded in
+[deferred storage features](DEFERRED_STORAGE_FEATURES.md), with future safety
+constraints rather than first-build requirements.
+
+Acceptance covers repeated mutation and abort across rollover, retained-file
+reuse across later commits, oversize refusal without state changes, publication
+failure, interrupted seals, a slow sealer with a multi-segment transaction,
+permission failures and required body verification. It asserts that sealed
+segment files remain full length and unused pages are not swept.
+
+## Creation and cleanup failures
+
+FILES-27 and MAP-83 attempt cleanup after failed creation. Successful cleanup
+retains the no-leftover guarantee. If cleanup also fails, report the original
+and cleanup causes with the known paths, physical identities and observed
+namespace state; preserve uncertainty where inspection itself fails. A named
+file can already be complete, so a leftover is not automatically damaged.
+No false success or guaranteed absence is reported. Retry inspects and validates
+an existing entry under its normal ownership before deciding what can proceed,
+and never blindly overwrites another creator's file. This is creation-state
+diagnosis, separate from journal transaction-outcome lookup.
+
+## Handle mapping and exception propagation
+
+Mapping full segment files reserves address-space views without an application
+sweep over unused body pages. Creation uses files' zero-readable preallocated
+storage and writes required headers; allocation initializes only its actual
+ranges and required padding. Abort/rewind retains files without scrubbing them.
+Explicit seal and first-use verification read their required extents. Disk
+preallocation and resident RAM are different resources; OS read-ahead/cache
+behavior is not an exact per-page guarantee.
+
+Opening a handle maps all of that handle's existing segment files in its
+selected working set before returning a usable handle. This does not require
+mapping unrelated handles or databases, and does not replace the directory
+header inventory or the existing body-verification/recovery rules. Failed
+opening reports the error and releases resources acquired for that failed
+open; it never exposes a partly initialized handle.
+
+Later handle growth can introduce a segment that another open has not mapped.
+MAP-15 demand attachment establishes and validates its mapping before returning
+a dereferenceable address, while retaining the operation's captured generation.
+This first-use path may allocate resources and throw in either checking mode;
+it is not hidden inside an unconditional nonthrowing wrapper. STORE-13 and
+GEN-22/23 retain their cheap, allocation-free access guarantees once the needed
+segments are mapped and their required first-use validation is complete.
+Physical mapping alone does not establish trust: MAP-41's existing checksum
+check after restart must finish before exposing body pointers. This adds no
+blanket checksum scan to handle opening; first-use validation keeps its own
+cost and provider-error path.
+
+MAP-71 preserves files' I/O exception and its cause for system failures such
+as opening or mapping failure. Missing, damaged, mismatched or replaced file
+refusals keep their own classification. Storage propagates the failure and
+the Python boundary translates it through the existing exception interface,
+including failures during lazy iteration. A failure never becomes an empty
+query result, a null object or a successful operation. A read I/O failure alone
+does not imply the commit-I/O stale-session policy.
+
+Tests distinguish handle-open mapping, later growth, first-use validation and
+reads of already admitted segments,
+cover direct stored/runtime pointer and store-reference access, inject
+attachment failures, and verify the Python exception. No signal-handler
+recovery is introduced. Native behavior remains to be implemented and verified.
 
 ## S-02: journal checkpoint proof and bounded reopening
 
-Journal owns the detailed protocol in
-[its design](../gyldan-journal/dev-docs/DESIGN.md#recovery-proof-and-open-cost-gate).
-A checksummed end slot written before the same sync as its referenced commit
-can survive out of order with missing payload bytes. Its own checksum and a
-valid commit frame do not prove the complete transaction was durable.
+**Settled:** acknowledged commits must be protected, even at the cost of
+two syncs or refusing automatic recovery. JRN-54 places two alternating
+end-record slots inside the journal; FILES-17 supplies bounded writes and
+their memory durability/failure model. JRN-31 orders data sync, end-slot
+write, then slot sync before success. SHR-74 uses this journal contract.
 
-The coordinated single-sync proposal checkpoints a prefix whose sync has
-already succeeded, then scans/validates the subsequent suffix. The checkpoint
-may lag the newest committed record. Interleaved open transactions can make
-the resume suffix arbitrarily long (JRN-22/52), so JRN-50 cannot promise
-constant total reopening work without defining a bounded workload or a
-different protocol. Ordered data sync then slot sync is a concrete alternative
-with a second barrier; it does not meet a literal one-sync requirement.
+JRN-35 permits commit-start cleanup only after a failed data sync, before
+the slot update begins. Failure of the slot write or second sync preserves
+all frames and stops the writer with unknown outcome. A slot can protect a
+durable commit even if the process dies before returning success.
 
-Arbitrary corruption of a previously acknowledged tail and an incomplete
-unacknowledged tail may have indistinguishable bytes without an independently
-durable witness. The design refuses ambiguity instead of silently discarding
-possible committed data. Failure model, checkpoint wording and the strict
-open-cost/tail promises require an explicit decision. No requirement is
-silently weakened to make the proposed protocol appear proved.
+JRN-53 through JRN-55 distinguish a bad slot from a valid slot identifying
+missing or damaged data. The latter is evidence of damage and must not be
+discarded in favour of an older boundary. A damaged slot may conceal a newer
+acknowledged commit; scanning does not always recover that information.
+Unproven truncation is refused by name, with no mutation.
 
-## S-03: discovery, locators and integrity costs
+Journal owns the protocol and its
+[acceptance proof](../gyldan-journal/dev-docs/DESIGN.md#recovery-proof-and-open-cost-gate).
+Slot selection and interrupted recovery still require tests. JRN-50's
+opening-cost bound remains unchanged: tests must account for both metadata
+opening and any suffix or active-transaction scan (JRN-22/52). This decision
+does not establish a bounded-work implementation or authorize weakening that
+requirement.
 
-CAT-35/52 define membership from file headers and permit exhaustive discovery.
-A folder-only open must discover database uniqueness; full discovery necessarily
-scales with directory entries. A known validated root token permits bounded
-direct metadata lookup, but is not evidence that arbitrary folder discovery
-or whole-database integrity validation is constant-cost (SHR-11/13).
+## S-03: full-directory catalogue on opening
 
-There is also a concrete segment locator gap: generation pointers carry a
-tier-local segment number, while catalog lookup uses a random FileId and kind.
-An implementation needs a mapping between them. Full scan is supported but
-does not prove a bounded cold attach. A nonauthoritative keyed locator or a
-specified deterministic identity scheme is a proposal requiring reconciliation
-with CAT-35 and random identity rules; neither is assumed to exist.
+**Settled:** every database open scans all files in its database directory
+and builds the catalogue from headers. This includes opens selecting a
+symbolic database name or a root-journal filename. The observation records
+file UUIDs, database UUIDs, owning handle/unit UUIDs, roles and relationships,
+preserving damaged-set and conflict diagnostics. Existing unrelated-file and
+temporary-file rules still apply. Filename prefixes do not decide membership.
 
-Header-only catalog validation compares declared digests and relationships.
-The journal/mapped owner validates actual bodies. These are complementary
-checks, not interchangeable claims of full integrity from bounded header reads.
-Closed-segment checksum validation can be lazy, but its first-use cost must be
-reported separately from the trusted metadata path.
+Opening therefore includes work proportional to directory contents and the
+headers examined; it has no size-independent whole-open guarantee. Names
+select among the discovered databases. Direct lookup of a known file after
+discovery remains useful, but a root token, cached manifest or name-based
+shortcut cannot replace the required opening scan.
+
+This is catalogue metadata discovery, not replay of every journal record or
+verification of every file body. Kind owners supply their header facts and
+retain body-verification responsibility. Journal recovery and its own work
+bounds remain separate. A scan is an observation under the existing concurrent
+creation/removal rules, not an atomic snapshot of a changing directory.
+
+Acceptance opens by directory, stem and root-journal filename with renamed
+members, multiple handles and damaged/conflicting sets. Every path must scan
+the directory and report the same header-authoritative inventory for a stable
+directory; counters distinguish scan work from recovery and body checks.
 
 ## S-04: read-only open and repair
 
-SHR-40 requires recovered journal state; SHR-50 requires read-only callers to
-take no locks and write nothing shared. The proposed read-only path uses trusted
-current data and otherwise returns named `recovery_required`, allowing a
-writable opener to recover before retry. This is an explicit clarification of
-the automatic-open promise. Private replay is a potential alternative, but a
-coherent lock-free journal snapshot protocol and its cost have not been
-demonstrated by the current design; it is not an assumed prerequisite.
+**Settled by current requirements.** SHR-40 distinguishes lock-taking writable
+recovery from opens that return the last published state. SHR-50/55/56 require
+read-only opening to take no locks, write nothing shared and read no journal.
+It refuses by name when the working copy is missing, damaged or untrusted;
+a writable opener must repair it before the reader retries. Private replay
+is not required. Acceptance must exercise these distinct opening paths.
 
-## S-05: same-transaction forward references and the file DAG
+## S-05: logical database membership and handle ancestry
 
-CAT-21 requires an acyclic file-dependency graph. GEN-71 permits a stored
-pointer to another segment in the same tier, and transaction-owned nodes can
-be updated after allocation advances. Thus a node in S can acquire a pointer
-to S+1, while another node in S+1 refers to S. Both references may be valid at
-the object level, but recording both physical file dependencies creates a cycle.
+**Settled:** each file has its own UUID and names the logical database UUID
+shared by the complete database's file set, its owning handle/unit UUID and
+that handle's list of direct parent handle UUIDs. The database UUID does not
+identify the containing directory or a runtime open. The root handle may use
+the database UUID as its own; this is valid across the two identity roles.
 
-A conservative predecessor chain covers older targets only. Its two-entry
-bound (predecessor plus lower-tier anchor) is not a complete solution for the
-permitted forward-reference case. Reserving more dependency entries also does
-not remove a cycle. Mutable dependency receipts solve when metadata is known;
-they do not prove the graph constraint.
+The root's parent list is empty. A first-build child has exactly one parent
+in the same logical database. The representation is a list now, but inheriting
+multiple handles is deferred; first-build readers refuse such input as
+unsupported. Parent precedence, multi-parent views and merge targets are not
+implicitly implemented. Direct ancestry is fixed at creation and must be
+acyclic: self-parenting and indirect cycles are illegal. All files of one
+handle must agree, and shared checks model creation records against the
+catalogue before exposing the handle. A Version separately records the
+changes read from the full ancestry; concept inheritance is another graph.
 
-Catalog, generations, mapped and shared must agree the dependency semantics
-or a demonstrated allocation/finalization scheme that preserves the required
-store behavior. Neither topological relocation, transaction size limits nor
-redefining dependencies is silently authorized. The integration fixture places
-references in both directions across a rollover and checks catalog closure,
-repair and completeness. This is a shared requirement decision; it does not
-prevent isolated data-structure or receipt-format implementation.
+These header relationships name handles, not files or arbitrary object
+references. They replace the generic common-header file-dependency graph and
+its incoming-reference/orphan and expected-target-checksum rules. Each file's
+common-header checksum and kind-owned content CRC-32C remain. Journal's own
+previous-file link is a separate kind-owned chain. No checksum is attached
+to a parent-handle UUID, and later handle changes cannot require rewriting
+immutable common headers. Object pointers retain their existing store rules.
+
+Acceptance covers empty root/singleton child lists, root UUID equal to database
+UUID, multiple files agreeing on ancestry, copied directories, missing/foreign
+parents, self/indirect cycles and rejection of unsupported multi-parent input.
+No new pointer ordering, file graph or mutable common-header receipt is needed.
+
+## Rebuild availability and writable-session exclusion
+
+**Settled:** keep SHR-28's exclusion of rebuild while another healthy session
+retains writing capability, even between transactions. Existing stale sessions
+release that capability after required cleanup and keep only their retained
+read views, so they do not block recovery.
+
+A state being rebuilt is unavailable for new current reads or transactions
+until the complete state and its final handle-local change number are
+established and published. The proposed shared/Python refusal reason is
+`rebuilding`. Intermediate replay roots and change numbers are never exposed.
+Shared and mapped coordinate an observable per-unit readiness state; read-only
+callers detect unavailability without taking locks or performing repair.
+
+A read that captured a complete immutable view before rebuilding began may
+finish on that view. Previously retained stale snapshots remain readable and
+never silently switch to rebuilt state. New current captures check readiness
+around capture and refuse if rebuilding has intervened. The barrier applies
+to the affected unit and reads depending on it, preserving independent-unit
+operation where the existing requirements allow it. A crash during rebuild
+leaves no partially usable state; a subsequent writable open completes recovery.
 
 ## Remaining implementation handshakes
 
-Exact builtin UUID/manifest fixtures, semantic wire tags, APIs marked proposed,
+Consistency with the specified builtin UUID/manifest fixtures, generated
+record-schema integration, APIs marked proposed,
 platform-specific Windows boot identity and namespace durability, and source
 checker parser selection need implementation verification. They do not
 authorize external-repository changes. Python's released YIDL route has a

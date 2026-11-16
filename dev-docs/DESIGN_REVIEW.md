@@ -1,10 +1,10 @@
 # Design review
 
-Status: 16 November 2026. All 21 member designs are written and reviewed.
-They define bounded implementation work and acceptance plans. They are not
-claims that database code or its tests exist. Shared requirement decisions
-below remain open and must be settled before the affected integration is
-declared complete.
+Status: 16 November 2026. All 21 member designs have been reconciled with
+the current requirements and the shared decisions below. Their acceptance
+plans describe work to implement and verify; no database implementation or
+runtime conformance result is claimed. Remaining integration questions are
+explicit, with their owners and practical limits.
 
 ## Start with one repository
 
@@ -41,75 +41,86 @@ No uncommitted reference material is needed.
 
 ## Review results
 
-Every design received a requirements, boundary and consistency review separate
-from its initial authoring. The review covered dependency direction, contract
-ownership, semantic cloning, lifetime, failure atomicity, deterministic replay,
-platform boundaries and the complete Python-to-backend route.
+The review compared each design with its current requirements, checked
+responsibility and dependency boundaries, and reconciled provider/consumer
+contracts. Independent follow-up checks covered core/catalogue and the
+storage/query integration. Changes remain documentation only.
 
-Corrections incorporated into the owning designs include:
+The shared decisions are recorded in
+[DEPENDENCY_CONTRACTS.md](DEPENDENCY_CONTRACTS.md):
 
-- Stored-object lifetime ownership and the limits of ID-only provenance checks.
-- Exact bigint/key adaptation, text validation and identity normalization.
-- Immutable transaction query result views, class identity, pending schema,
-  batched reference metadata and atomic compound model helpers.
-- Bounded-chunk staged event buffers and the exported stored history reference.
-- Closed-segment identity retention, maintenance/sealer exclusion and logical
-  journal stream identity across independent copies.
-- Dependency receipts finalized before closure, without claiming their format
-  alone solves the remaining file-DAG constraint.
-- Windows mapping-section growth while retaining existing views, with native
-  acceptance checks still required.
+- Acknowledged commits survive recovery; journal success follows two ordered
+  syncs, and an unproven recovery cut is refused.
+- CRC-32C protects the specified content and records. Kind owners interpret
+  their headers and verify their bodies.
+- Copies preserve stored UUIDs. Root-journal stems name databases, and every
+  open scans the directory's headers for file and handle membership.
+- Header ancestry is a parent-handle UUID list: root empty, child singleton
+  for alpha, multiple-parent handles deferred, cycles forbidden.
+- Commit outcomes are looked up by handle and transaction identity. After
+  commit I/O failure, existing C++ and Python objects stay readable but
+  permanently stale; fresh opening never revives them.
+- Healthy writable sessions exclude rebuild. New current reads/transactions
+  cannot use rebuilding state before complete publication; already captured
+  views and retained stale snapshots keep their separate read guarantees.
+- Storage executes queries and supplies the metadata needed to construct
+  actual concept instances without extra identification/schema reads.
+  Canonical Python object identity and class-schema rules remain intact.
+- Scans suffice for alpha. Query indexing is a near-term post-alpha priority,
+  expected before production release, with exact release criteria still open.
 
-The user's updates to the Python query requirements and Python contract's
-required additions are incorporated. Condition construction, eager errors,
-iteration-start state, dirty-object flush, backend evaluation and retained
-result objects agree across the five affected designs.
+Other corrected design assumptions include bigint's separate interchange and
+storage byte orders, position/integer key identity, schema-generated CBOR,
+first-request root naming, streaming journal records, prior durable marks,
+publication-time sealing, oversize-allocation refusal, fixed mapping contracts,
+borrowed locks and current error categories. Exact new API spellings remain
+proposals where requirements leave them open.
 
-## Decisions still needed
+## Integration gates and local decisions
 
-The [contract record](DEPENDENCY_CONTRACTS.md) owns the full arguments and
-acceptance cases; member designs link to the relevant entry.
+The shared decision list is settled. The following are narrower contract
+questions or implementation proofs; they do not authorize source, dependency
+or infrastructure changes. Member requirements retain their own explicitly
+open model/API choices, including history ordering, bootstrap numbering,
+merge/schema policy and threads. Those are not silently decided by an example.
 
-| Entry | Decision boundary |
-| --- | --- |
-| S-01 | Same-transaction mutation/abort reuse versus immediate sealing; asynchronous seal backlog versus the one-segment recovery bound. |
-| S-02 | Journal checkpoint ordering, one-sync promise, tail ambiguity and the actual bound on reopening work. |
-| S-03 | Full discovery/integrity work versus bounded known-file open, and segment-coordinate-to-file lookup. |
-| S-04 | Read-only opening when durable state needs repair. |
-| S-05 | Permitted same-transaction forward pointers versus an acyclic file-dependency graph. |
-
-These are substantive requirement decisions, not merely API spelling. The
-designs state conditional proposals and concrete checks without changing the
-requirements. Local algorithms and isolated tests can proceed within their
-documented boundaries; affected production integration cannot claim compliance
-until the decisions are resolved.
-
-Exact provider signatures, builtin fixtures, Windows boot/namespace guarantees
-and C++ object-lifetime mechanisms also require the stated implementation
-checks. None authorizes changes to external repositories.
+| Evidence / owners | Impact and next action | Completion limit |
+| --- | --- | --- |
+| MAP-21/25/26 and FILES-48 require asynchronous durable sealing and read-only data. | Complete the body sync, bounded seal write, seal sync and filesystem guard while retaining full segment-file length. Exact used-content extents still define CRC-32C input. | Required native mixed-I/O/protection/recovery proof remains. Tail truncation and its mapping-exclusion mechanism are deferred beyond the first build. |
+| MAP-15/41 and STORE-13/GEN-22/23/29 distinguish mapping and first-use validation from subsequent access. | Handle opening maps its existing segments; later growth can require another open to attach a segment. Attachment and required first-use validation may propagate provider errors in both checking modes; Python translates the exception. Once admitted, access retains its cost bounds. No blanket body scan is added to opening. | Policy settled; direct pointer/store access, cleanup/retry, first-use integrity and Python exception conformance still need implementation tests. |
+| GEN-30/32/34/37/95 define fixed configured capacity and ordinary retained-file reuse. | Refuse requests above the advertised usable allocation limit atomically; keep multi-segment transactions of supported allocations and deterministic replay. | Automatic larger segments and variable-size retained-file handling are deferred. Mixed-space bounded address resolution remains an implementation handshake. |
+| STORE-18, BPT-34/50 and RADIX-5 leave specific representation/validation questions described in their designs. | Fix the ObjectType name domain; reconcile lazy long-key access with target validation; specify logical emptiness with retained radix nodes. | These specific contract claims need resolution; no runtime defect is asserted. |
+| FILES-27 and MAP-83 cover creation followed by failed cleanup. | Report both failures and observed namespace/path/identity facts. Preserve uncertainty where inspection fails; retry revalidates existing entries rather than overwriting or assuming absence. | Policy settled; fault-injection proof remains for original failure plus cleanup or cleanup-sync failure. |
+| ENG-112/28/21 and ENG-36 initial state. | Distinguish logical creation ordering from replayed storage ordinals, and prove initial empty-child state without inventing an own-journal commit. | Representation proofs remain; contradictions are not assumed inevitable. |
+| PY-23/24/97 with current scalar reading metadata. | Account for cold non-query reference-class construction and a cache miss that needs both version and value. Rich query results do not automatically add a scalar batch API. | Exact scalar read-budget compliance still needs a supported route or explicit interface decision. |
+| ENG-114, CORE-75/76 and Python `str`. | Verify a taut schema preserving native byte text and float bits, and define non-UTF-8 text conversion/code-point behavior at the Python boundary. | Codec/conversion integration requires proof; no lossy normalization is authorized. |
+| PY-89, CORE-68 and PY-40 define ordinary rollback with prior record flushing. | No changes become published/committed; uncommitted journal records may remain and are never replayed as committed effects. Preserve ordinary edit discard separately from commit-I/O retained stale objects. | Wording settled; query-flush-then-rollback and rollback-error cleanup require verification. |
+| Memory's current source/identity open questions and provider interfaces. | Complete file-free UUID/process-source injection and distinguish owner identity from repeated test UUID sequences. | Default factory and identity edge conformance remain conditional. |
 
 ## Verification and scope
 
-The final audit passed: 21 member designs, all 529 numbered requirement
-identifiers represented, and all local links and anchors resolving across the
-50 Markdown documents. The wording/filename audit found no disallowed source
-references; no trailing whitespace was found. The coverage tables specify
-acceptance work; identifier presence is not a substitute for technical review
-or a passing implementation test.
+The final documentation audit passed: 21 member designs, all 1,140 numbered
+requirements represented, including explicit deferred dispositions, and local
+links/anchors resolving across 51
+documents. No duplicate requirement declarations, trailing whitespace or
+disallowed source-context references were found. Provider/consumer checks
+also corrected remaining journal-coordinate and query-object assumptions.
+A focused review confirms agreement on the accepted seal/file-permission
+sequence, initial handle mapping, later growth and exception propagation.
+Automatic oversized segments and sealed-tail truncation are deferred beyond
+the first build. [Deferred storage features](DEFERRED_STORAGE_FEATURES.md)
+preserves their future design constraints without making them current gates.
+Identifier coverage supports review; it does not prove an algorithm or replace
+implementation testing. The integration gates above remain explicit.
 
-The released YIDL generation route was exercised successfully in an isolated
-environment; [YIDL_FEASIBILITY.md](../gyldan-python/dev-docs/YIDL_FEASIBILITY.md)
-contains the complete reproduction and its limits. No database implementation
-or cross-platform runtime suite was run during this documentation task.
+The released YIDL generation route has its separate
+[feasibility record](../gyldan-python/dev-docs/YIDL_FEASIBILITY.md), including
+reproduction and limits. That exercise does not validate the new query result
+contract or a complete database. No database or cross-platform runtime suite
+was run during this documentation pass.
 
-Changes are documentation only. The user's two requirements edits were
-preserved. No production source, build, dependency, workspace configuration or
-external repository was changed; no commit was made.
-
-## Separate follow-up findings
-
-| Observation and evidence | Impact and suggested improvement | Blocks this deliverable? |
-| --- | --- | --- |
-| [Repository map](repo-map.md#what-the-shape-guarantees) says every structure uses only store, while its table correctly lists object-table's radix dependency. | Narrow that sentence to match the explicit graph; the designs already use the table's direction. | No; documentation inconsistency. |
-| [Existing start order](open-decisions.md#what-can-start-now) says files/testing wait on nothing, while their requirements name base. | Clarify independently startable design work versus a required provider build contract. | No; documentation ambiguity. |
-| Reclamation, query indexes and process-private relocation caches are explicitly deferred in member requirements. | Retained space and scan costs need later measurement; optimize only under separately authorized scope. | No; planned limitations, not newly demonstrated defects. |
+The user's requirement revisions were preserved, with later approved semantic
+changes recorded in their owning requirements. No production source, build,
+dependency, workspace configuration or external repository was changed; no
+commit was made. Implementation agents read their own requirements/design and
+only the relevant provider contract sections, following the small-context brief.

@@ -16,6 +16,105 @@ structure, dependency, infrastructure or external-repository changes belong to
 this task. External dependencies (including released YIDL, pybind11 and
 GoogleTest) are reference-only. No commits are requested.
 
+The shared-decision review also records user-approved requirement changes in
+the affected member documents. Its current retention decision spans core,
+engine, shared, core-py and Python requirements/designs plus workspace
+coordination documents: C++ and Python objects remain readable but permanently
+stale after commit I/O failure. This authorizes documentation changes only;
+other components and all implementation/dependency code remain reference-only
+for this decision.
+
+The opening decision requires scanning all files in the database directory
+to build the UUID and handle-membership catalogue, including when a database
+name or root-journal filename is supplied. Its documentation scope is catalog,
+shared, the core-py/Python opening boundary and workspace coordination.
+Journal recovery, file-body verification and unrelated components remain
+reference-only; this decision does not change their algorithms or bounds.
+
+The ancestry and rebuild decisions authorize documentation alignment in core,
+catalog, engine, shared, mapped, journal, core-py and Python, plus these
+coordination documents. Common headers identify the logical database and
+owning handle and carry a direct-parent handle list; first-build handle
+inheritance remains single-parent and acyclic. Current state under rebuild is
+unavailable until complete publication. Other members are reference-only for
+these decisions; any remaining design reconciliation is against their own
+current requirements. No implementation, dependency or workspace changes are
+authorized by this scope.
+
+Query execution and result materialization are required for the first alpha.
+Core, engine, core-py and Python documents must define a provider query that
+supplies instance/concept identities, view identities and the metadata needed
+to construct concept instances without extra identification/schema reads.
+Python preserves its existing canonical object and class-view rules.
+Query indexes, including an optional per-concept instance index, are not an
+alpha requirement. They are a near-term post-alpha priority, expected to be
+needed before production release; exact release criteria remain to be set.
+Required ordered storage structures are unaffected, and adding indexes must
+preserve the query/result contract. This is documentation and planning scope,
+not authorization to implement indexing or change external dependencies.
+
+The segment-sealing decision authorizes documentation changes in files,
+generations, mapped and shared, plus workspace coordination documents. The
+segment body becomes immutable at publication; the background worker makes
+the body durable, writes the seal through the file handle, makes the seal
+durable, then applies filesystem read-only protection. Files needs a minimal
+permission operation for that last step. Permissions are an additional guard,
+not checksum-validation or durability evidence. Journal closure and all other
+members remain reference-only for this decision; no source or dependency
+changes are authorized.
+
+The handle-mapping and error decisions authorize documentation alignment in
+store, generations, mapped, shared, core-py and Python, plus these coordination
+documents. Loading a handle maps all its existing segments in the selected
+working set. Later growth can require attachment in another already-open
+session. Required attachment and existing first-use validation may do resource
+work and propagate provider exceptions in either pointer-checking mode. Once
+mapping and required validation are complete, read costs remain unchanged.
+Storage and Python retain the cause and existing error classification.
+Files, engine and external binding libraries are reference-only for this
+decision; no implementation or dependency change is authorized.
+
+The first-build storage scope uses one configured fixed segment capacity per
+handle. Requests above the advertised usable allocation limit are refused
+before the mark or files change. Automatic larger segments for oversized
+objects and all sealed-tail truncation are deferred beyond the first build.
+Sealed files keep their full original physical length. Required integrity,
+durability, recovery, queries and retained-reader behavior remain in scope.
+
+This deferral authorizes documentation alignment in generations, mapped,
+shared, files, memory and engine plus these coordination documents. Other components,
+all source/build/configuration and external dependencies remain reference-only.
+[Deferred storage features](DEFERRED_STORAGE_FEATURES.md) preserves complete
+future constraints once; those protocols and tests are not implementation
+prerequisites. Retained differently sized files and all-process trim exclusion
+therefore cease to be first-build integration gates.
+
+Creating, mapping, opening or retaining a segment must not sweep unused body
+pages. Initialize required headers and actual allocation ranges, retain files
+after ordinary abort, and preserve explicit integrity work. Disk reservation
+and OS-managed page residency remain distinct. The advertised object limit
+must account for metadata/alignment without selecting a new numeric constant.
+
+The creation-error decision additionally authorizes files/mapped requirements
+and design alignment: if cleanup after failed creation also fails, report both
+errors and known namespace/identity facts. Do not promise absence, overwrite an
+existing entry on retry, or confuse creation uncertainty with a committed
+transaction outcome. Other dependencies are reference-only for this decision.
+
+The ordinary rollback clarification authorizes Python requirements/design and
+these coordination documents to guarantee no published/committed effects,
+while allowing previously flushed uncommitted records to remain. Recovery
+never applies those records as committed changes. Existing ordinary object
+discard/reuse and commit-I/O stale-object rules retain their distinct behavior.
+Core and journal are reference-only providers for this wording alignment.
+
+Prefer a supported first-build baseline over optional capability work. Record
+later extensions separately and keep their implementation proofs out of the
+current completion gates. Component-local representation and algorithm choices
+can be resolved within their requirements; bring back choices that affect
+observable behavior or conflict with required safety/correctness. Deferral does
+not itself authorize dropping required queries, durability or recovery.
+
 The eventual database implementation is the project outcome, not a deliverable
 of this documentation task. Optional improvements discovered during design
 are recorded separately with evidence, impact, suggested action and whether
