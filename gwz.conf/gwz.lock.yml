@@ -15,7 +15,7 @@ members:
     path: gyldan-bigint
     source_id: src_gyldan_bigint
     source_kind: git
-    commit: 81c0360dbb04e99a354cafff356ac783def48210
+    commit: 2b6a33475c184f223e8b0c3e6626e246e13396a6
     branch: main
     detached: false
     dirty: false
