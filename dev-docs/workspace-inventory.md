@@ -9,7 +9,7 @@ in the workspace configuration is not an additional checked-out member.
 Dependencies below are direct production dependencies on Gyldan members,
 taken from each member's `dev-docs/REQUIREMENTS.md`. Every member has both
 `REQUIREMENTS.md` and `DESIGN.md`; Python also has `YIDL_FEASIBILITY.md`,
-and gci has `VALIDATION.md`.
+and gci and key-encoding have `VALIDATION.md`.
 
 | Repository | Direct Gyldan dependencies | Dev-docs files |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ and gci has `VALIDATION.md`.
 | [gyldan-generations](../gyldan-generations/) | gyldan-base, gyldan-store | [DESIGN.md](../gyldan-generations/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-generations/dev-docs/REQUIREMENTS.md) |
 | [gyldan-grow-list](../gyldan-grow-list/) | gyldan-base, gyldan-store | [DESIGN.md](../gyldan-grow-list/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-grow-list/dev-docs/REQUIREMENTS.md) |
 | [gyldan-journal](../gyldan-journal/) | gyldan-base, gyldan-catalog, gyldan-files | [DESIGN.md](../gyldan-journal/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-journal/dev-docs/REQUIREMENTS.md) |
-| [gyldan-key-encoding](../gyldan-key-encoding/) | None — independent | [DESIGN.md](../gyldan-key-encoding/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-key-encoding/dev-docs/REQUIREMENTS.md) |
+| [gyldan-key-encoding](../gyldan-key-encoding/) | None — independent | [DESIGN.md](../gyldan-key-encoding/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-key-encoding/dev-docs/REQUIREMENTS.md), [VALIDATION.md](../gyldan-key-encoding/dev-docs/VALIDATION.md) |
 | [gyldan-mapped](../gyldan-mapped/) | gyldan-base, gyldan-catalog, gyldan-files, gyldan-generations | [DESIGN.md](../gyldan-mapped/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-mapped/dev-docs/REQUIREMENTS.md) |
 | [gyldan-memory](../gyldan-memory/) | gyldan-base, gyldan-core, gyldan-engine, gyldan-generations | [DESIGN.md](../gyldan-memory/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-memory/dev-docs/REQUIREMENTS.md) |
 | [gyldan-object-table](../gyldan-object-table/) | gyldan-base, gyldan-radix-map, gyldan-store | [DESIGN.md](../gyldan-object-table/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-object-table/dev-docs/REQUIREMENTS.md) |
