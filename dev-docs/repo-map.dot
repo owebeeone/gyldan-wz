@@ -11,7 +11,7 @@ digraph gyldan_repos {
     fontname = "Helvetica";
     fontsize = 12;
     labelloc = "t";
-    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nGreen nodes: no Gyldan production dependencies. Test-consumer arrows omitted.";
+    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nFill: green = independent. Borders: thick light green = mostly done; thick yellow = proven, needs planning; grey = planned.\nTest-consumer arrows omitted; testing status covers the initial support slice.";
 
     node [shape = box, style = "rounded,filled", fontname = "Helvetica", fontsize = 11,
           fillcolor = "#ffffff", color = "#555555", margin = "0.14,0.08"];
@@ -48,6 +48,7 @@ digraph gyldan_repos {
         style = "rounded,filled"; color = "#e3d2a8"; fillcolor = "#fbf6e8";
         gens   [label = "gyldan-generations\nsegment pointers, allocation, generations,\nsnapshots, the writer; heap segments"];
         bplus  [label = "gyldan-bplus-tree\ncopy-on-write B+ tree"];
+        query  [label = "gyldan-query\nproven probe; needs planning\nindex specs, planning, zig-zag traversal"];
         grow   [label = "gyldan-grow-list\ngrow-only lists"];
         table  [label = "gyldan-object-table\nobject id to location"];
         radix  [label = "gyldan-radix-map\ncopy-on-write map keyed\nby a dense number"];
@@ -60,7 +61,7 @@ digraph gyldan_repos {
     subgraph cluster_testing {
         label = "Test support";
         style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
-        testing [label = "gyldan-testing\ntest harness, temporary folders,\nhelper processes\n(used by every C++ repo's tests)"];
+        testing [label = "gyldan-testing\nworlds, error assertions, allocation helpers,\nshared CMake/source checks\n(file/process helpers planned)"];
         gci [label = "gyldan-gci\nPython CLI: snapshot source;\nparallel CMake/CTest over SSH/WSL"];
     }
 
@@ -101,6 +102,7 @@ digraph gyldan_repos {
     engine -> table;
     engine -> radix;
     engine -> keyenc;
+    engine -> query;
 
     core -> bigint;
     core -> taut [style = dashed, color = "#888888"];
@@ -120,6 +122,7 @@ digraph gyldan_repos {
     table -> store;
     table -> radix;
     radix -> store;
+    query -> keyenc;
 
     // Uses of gyldan-base
     edge [color = "#b0b0b0", arrowsize = 0.6];
@@ -138,13 +141,25 @@ digraph gyldan_repos {
     table   -> base;
     memory  -> base;
     testing -> base;
+    query   -> base;
 
     // Independent production libraries (standard library only).
-    base   [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
-    bigint [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
-    keyenc [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
-    corepy [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
-    gci    [fillcolor = "#dcfce7", color = "#15803d", penwidth = 2];
+    base   [fillcolor = "#dcfce7"];
+    bigint [fillcolor = "#dcfce7"];
+    keyenc [fillcolor = "#dcfce7"];
+    corepy [fillcolor = "#dcfce7"];
+    gci    [fillcolor = "#dcfce7"];
+
+    // Implementation status, 16 November 2026: mostly done.
+    // Testing marks its delivered support slice, not future file/process helpers.
+    base    [color = "#86efac", penwidth = 4];
+    bigint  [color = "#86efac", penwidth = 4];
+    keyenc  [color = "#86efac", penwidth = 4];
+    store   [color = "#86efac", penwidth = 4];
+    radix   [color = "#86efac", penwidth = 4];
+    testing [color = "#86efac", penwidth = 4];
+    gci     [color = "#86efac", penwidth = 4];
+    query   [color = "#facc15", penwidth = 4];
 
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }

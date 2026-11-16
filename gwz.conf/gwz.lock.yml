@@ -168,7 +168,7 @@ members:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
     source_kind: git
-    commit: 34df3959b8d85d826aff8213d38d52ff118716f7
+    commit: 1cc69f4339fb34fe187b12a8c7e1a65cfc3c048b
     branch: main
     detached: false
     dirty: false
@@ -186,7 +186,7 @@ members:
     path: gyldan-store
     source_id: src_gyldan_store
     source_kind: git
-    commit: ce1fe81f4e36a624cff4eb0c71e359e7d3cf6157
+    commit: bcf4588d6aa1f8d6b897664c06591e95a206e8d7
     branch: main
     detached: false
     dirty: false

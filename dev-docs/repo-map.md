@@ -14,8 +14,21 @@ below. Each is a member of this workspace and has its requirements in its own
 
 ## How to read this
 
+- **Thick light-green borders mean mostly done:**
+  gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store, gyldan-radix-map, gyldan-gci and
+  the initial gyldan-testing support slice. Testing's file/process helpers
+  remain planned. Green fill separately means production independence.
+- **Thick yellow borders mean proven, but planning remains:** gyldan-query's
+  probe is working; requirements/design still need settling. Grey borders
+  indicate planned work without a mostly-done/proven status.
 - **"Uses" means uses directly.** A repository reached only through another
   is not listed.
+- **gyldan-engine uses gyldan-query** for what a condition means and, once it
+  has indexes, how one is searched. The meaning of conditions moved there from
+  gyldan-core and gyldan-engine; its
+  [requirements](../gyldan-query/dev-docs/REQUIREMENTS.md) and
+  [design](../gyldan-query/dev-docs/DESIGN.md) come from the probe it began as.
+  It uses only gyldan-key-encoding and gyldan-base, not gyldan-core.
 - **Dependencies point one way.** Nothing a repository uses may use it back,
   directly or through others.
 - **The groups are rules, not labels.** A building block names no idea of the
@@ -31,9 +44,10 @@ No model and no files.
 
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
-| **gyldan-base** | Typed numbers, errors, UUIDs, bytes and checksums | Nothing | gyldan-shared, gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-generations, gyldan-store, gyldan-testing, gyldan-bplus-tree, gyldan-grow-list, gyldan-radix-map, gyldan-object-table, gyldan-memory |
+| **gyldan-base** | Typed numbers, errors, UUIDs, bytes and checksums | Nothing | gyldan-shared, gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-generations, gyldan-store, gyldan-testing, gyldan-bplus-tree, gyldan-grow-list, gyldan-radix-map, gyldan-object-table, gyldan-memory, gyldan-query |
 | **gyldan-bigint** | Signed integers of any size | Nothing | gyldan-core |
-| **gyldan-key-encoding** | Byte forms of values whose byte order is the values' order | Nothing | gyldan-engine |
+| **gyldan-key-encoding** | Byte forms of values whose byte order is the values' order | Nothing | gyldan-engine, gyldan-query |
+| **gyldan-query** | Probe: index specifications, query planning and zig-zag/skip-scan traversal | gyldan-base, gyldan-key-encoding | gyldan-engine |
 | **gyldan-store** | The definition a data structure is written against: a pointer, a reader and a commit. Also a store in plain memory and a store for tests | gyldan-base | gyldan-engine, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map |
 | **gyldan-generations** | One store: segment pointers, allocation, immutable generations, snapshots and the writer, over any segment space; and a segment space in ordinary memory | gyldan-store, gyldan-base | gyldan-memory, gyldan-engine, gyldan-mapped, gyldan-shared |
 | **gyldan-bplus-tree** | A copy-on-write B+ tree over any store | gyldan-store, gyldan-base | gyldan-engine |
@@ -59,7 +73,7 @@ These know the model.
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
 | **gyldan-core** | The model's C++ interface, value types, errors, record encoding and conformance tests | gyldan-bigint, gyldan-base, `taut` | gyldan-python, gyldan-shared, gyldan-memory, gyldan-engine |
-| **gyldan-engine** | The model's operations, written against a store: reading a generation, building a transaction, applying a record | gyldan-core, gyldan-store, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map, gyldan-key-encoding, gyldan-base | gyldan-shared, gyldan-memory |
+| **gyldan-engine** | The model's operations, written against a store: reading a generation, building a transaction, applying a record | gyldan-core, gyldan-store, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map, gyldan-query, gyldan-key-encoding, gyldan-base | gyldan-shared, gyldan-memory |
 | **gyldan-memory** | The database with nothing on disk: the engine on heap segments | gyldan-engine, gyldan-core, gyldan-generations, gyldan-base | gyldan-python |
 | **gyldan-shared** | The database on files, shared by processes: the engine on segment files, with the journal, recovery, rebuild and readers | gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-base, gyldan-generations | gyldan-python |
 
@@ -92,8 +106,9 @@ standard library. **gyldan-gci** is also independent of Gyldan members, but uses
 external Python/build tooling. These five are green in the graph. Test tooling is a separate
 dependency: the C++ test plan uses gyldan-testing and GoogleTest.
 
-This graph records the architecture specified by the member requirements,
-not a verified inventory of implemented build targets. The workspace root,
+Dependencies record the architecture specified by the member requirements;
+highlighted borders record the implementation/planning status above,
+not completion of every future requirement. The workspace root,
 gyldan-wz, coordinates the members and is not a library node.
 
 - **The engine has no path to a file.** Nothing gyldan-engine uses reaches
@@ -138,5 +153,7 @@ gyldan-shared. That keeps the three from drifting apart.
   operating-system layer, which is more than its name says.
 - **Whether gyldan-engine can use gyldan-store alone,** leaving the choice of
   store to gyldan-memory and gyldan-shared.
-- **Indexes and a query planner** have no repository yet. They would sit
-  above gyldan-engine and use gyldan-bplus-tree and gyldan-key-encoding.
+- **When indexes arrive.** gyldan-query plans and searches them; gyldan-engine
+  keeps them up to date over gyldan-bplus-tree (ENG-62, ENG-63). Indexes are
+  deferred past the first alpha, and what one means for a fixed handle or a
+  child layer is still open in both repositories.
