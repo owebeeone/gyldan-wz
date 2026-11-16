@@ -168,10 +168,10 @@ members:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
     source_kind: git
-    commit: 53c448801203638a710d0d1ce4d8761bf9214e42
+    commit: 892790afcfbcec1d352da10ae3232ff4aadcc941
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_shared:
     path: gyldan-shared
