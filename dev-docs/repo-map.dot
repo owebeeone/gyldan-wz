@@ -11,7 +11,7 @@ digraph gyldan_repos {
     fontname = "Helvetica";
     fontsize = 12;
     labelloc = "t";
-    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nFill: green = independent. Borders: thick light green = mostly done; thick yellow = proven, needs planning; grey = planned.\nTest-consumer arrows omitted; testing status covers the initial support slice.";
+    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nFill: green = independent. Borders: thick light green = mostly done; thick yellow = partial / acceptance work remains; grey = design / planned.\nTest-consumer arrows omitted; testing status covers the initial support slice.";
 
     node [shape = box, style = "rounded,filled", fontname = "Helvetica", fontsize = 11,
           fillcolor = "#ffffff", color = "#555555", margin = "0.14,0.08"];
@@ -31,7 +31,7 @@ digraph gyldan_repos {
         shared [label = "gyldan-shared\nengine on segment files:\nrecovery, rebuild, readers"];
         memory [label = "gyldan-memory\nengine on heap segments:\nnothing on disk"];
         engine [label = "gyldan-engine\nthe model's operations\nagainst a store"];
-        core   [label = "gyldan-core\nC++ interface, values, record encoding,\nconformance tests"];
+        core   [label = "gyldan-core\nfoundation + Query binding complete\nprovider API / codecs remaining"];
     }
 
     subgraph cluster_filelayer {
@@ -39,8 +39,8 @@ digraph gyldan_repos {
         style = "rounded,filled"; color = "#c9dcc0"; fillcolor = "#f1f7ee";
         mapped  [label = "gyldan-mapped\nsegment files, collections, tiers"];
         journal [label = "gyldan-journal\nappend-only record log"];
-        catalog [label = "gyldan-catalog\ncommon file header; which files\nmake a database, and what is missing"];
-        files   [label = "gyldan-files\nthe operating-system layer: files, mapping,\nlocks, sync; in-memory files for tests"];
+        catalog [label = "gyldan-catalog\ncommon header, inventory and creation\n11-environment conformance passes"];
+        files   [label = "gyldan-files\nfiles, mapping, locks, sync\nimplemented; durability gates remain"];
     }
 
     subgraph cluster_blocks {
@@ -48,8 +48,8 @@ digraph gyldan_repos {
         style = "rounded,filled"; color = "#e3d2a8"; fillcolor = "#fbf6e8";
         gens   [label = "gyldan-generations\nsegment pointers, allocation, generations,\nsnapshots, the writer; heap segments"];
         bplus  [label = "gyldan-bplus-tree\ncopy-on-write B+ tree"];
-        query  [label = "gyldan-query\nproven probe; needs planning\nindex specs, planning, zig-zag traversal"];
-        grow   [label = "gyldan-grow-list\ngrow-only lists"];
+        query  [label = "gyldan-query\nconditions, full-value/keyed readers,\nplanning and zig-zag traversal"];
+        grow   [label = "gyldan-grow-list\nimmutable lists and histories\nshared radix-slot binding"];
         table  [label = "gyldan-object-table\nobject id to location"];
         radix  [label = "gyldan-radix-map\ncopy-on-write map keyed\nby a dense number"];
         store  [label = "gyldan-store\nwhat a store supplies;\nplain and test stores"];
@@ -105,6 +105,7 @@ digraph gyldan_repos {
     engine -> query;
 
     core -> bigint;
+    core -> query;
     core -> taut [style = dashed, color = "#888888"];
 
     // Files and shared memory
@@ -119,6 +120,7 @@ digraph gyldan_repos {
     gens  -> store;
     bplus -> store;
     grow  -> store;
+    grow  -> radix;
     table -> store;
     table -> radix;
     radix -> store;
@@ -150,16 +152,20 @@ digraph gyldan_repos {
     corepy [fillcolor = "#dcfce7"];
     gci    [fillcolor = "#dcfce7"];
 
-    // Implementation status, 16 November 2026: mostly done.
+    // Implementation status, 17 November 2026: inspect headers/builds and validation scope.
     // Testing marks its delivered support slice, not future file/process helpers.
     base    [color = "#86efac", penwidth = 4];
     bigint  [color = "#86efac", penwidth = 4];
     keyenc  [color = "#86efac", penwidth = 4];
     store   [color = "#86efac", penwidth = 4];
     radix   [color = "#86efac", penwidth = 4];
+    grow    [color = "#86efac", penwidth = 4];
     testing [color = "#86efac", penwidth = 4];
     gci     [color = "#86efac", penwidth = 4];
-    query   [color = "#facc15", penwidth = 4];
+    query   [color = "#86efac", penwidth = 4];
+    core    [color = "#86efac", penwidth = 4];
+    catalog [color = "#86efac", penwidth = 4];
+    files   [color = "#facc15", penwidth = 4];
 
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }

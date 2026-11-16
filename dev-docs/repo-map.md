@@ -1,6 +1,6 @@
 # The gyldan repositories and how they relate
 
-Status: 16 November 2026. gyldan is a database built from the repositories
+Status: 17 November 2026. gyldan is a database built from the repositories
 below. Each is a member of this workspace and has its requirements in its own
 `dev-docs/REQUIREMENTS.md`.
 
@@ -14,16 +14,23 @@ below. Each is a member of this workspace and has its requirements in its own
 
 ## How to read this
 
-- **Thick light-green borders mean mostly done:**
-  gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store, gyldan-radix-map, gyldan-gci and
-  the initial gyldan-testing support slice. Testing's file/process helpers
-  remain planned. Green fill separately means production independence.
-- **Thick yellow borders mean proven, but planning remains:** gyldan-query's
-  probe is working; requirements/design still need settling. Grey borders
-  indicate planned work without a mostly-done/proven status.
+- **Thick light-green borders mean mostly done within the delivered scope:**
+  gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store,
+  gyldan-radix-map, gyldan-grow-list, gyldan-query, gyldan-catalog, gyldan-gci and the initial
+  gyldan-testing support slice. This is not acceptance of every future feature.
+- **Thick yellow borders mean partial implementation or acceptance work remains:**
+  gyldan-files has documented durability/platform acceptance gates;
+  gyldan-core has a delivered foundation with remaining model/API work.
+- **Grey borders mean design/planned work**, including reviewed probes that
+  have not become a current member implementation.
+- **Green fill means independent of other Gyldan production libraries** and
+  is separate from completion. GCI uses external development tools.
 - **"Uses" means uses directly.** A repository reached only through another
   is not listed.
-- **gyldan-engine uses gyldan-query** for what a condition means and, once it
+- **gyldan-core uses gyldan-query directly** for its condition tree and
+  operator/test/look/bound types; it re-exports/configures the shared API.
+  Query remains independent of Core. **gyldan-engine uses gyldan-query** for
+  evaluation without translating another AST and, once it
   has indexes, how one is searched. The meaning of conditions moved there from
   gyldan-core and gyldan-engine; its
   [requirements](../gyldan-query/dev-docs/REQUIREMENTS.md) and
@@ -34,6 +41,39 @@ below. Each is a member of this workspace and has its requirements in its own
 - **The groups are rules, not labels.** A building block names no idea of the
   model (concept, instance, property, layer) and touches no file. A
   repository of the files group names no idea of the model.
+
+## Implementation status
+
+Inspected the normal member sources, build definitions, READMEs and validation
+reports on 17 November 2026. Scratch probes do not count as delivered member
+implementations. Existing reports are evidence for their stated scope; no test
+matrix or GitHub Actions was run or checked for this map refresh.
+
+| Repository | Border | Evidence and remaining scope |
+| --- | --- | --- |
+| gyldan-base | Green | Header-only package, tests and consumers; [README](../gyldan-base/README.md). |
+| gyldan-bigint | Green | Header-only BigInt package and tests; [README](../gyldan-bigint/README.md). |
+| gyldan-key-encoding | Green | Implemented ordered keys and field-aware comparison; [validation](../gyldan-key-encoding/dev-docs/VALIDATION.md). |
+| gyldan-store | Green | Plain/checking providers and shared-pointer allocation test binding; [validation](../gyldan-store/dev-docs/VALIDATION.md). |
+| gyldan-radix-map | Green | Implemented persistent map, width policies and model worlds; [validation](../gyldan-radix-map/dev-docs/VALIDATION.md). |
+| gyldan-grow-list | Green | Implemented lists/history and shared radix slots; seven-platform Debug/Release and sanitizer report; production generations binding remains owner integration; [validation](../gyldan-grow-list/dev-docs/VALIDATION.md). |
+| gyldan-testing | Green | Delivered reusable support slice; file/process helpers remain planned; [validation](../gyldan-testing/dev-docs/VALIDATION.md). |
+| gyldan-gci | Green | Installable parallel/sequential cross-host runner; [validation](../gyldan-gci/dev-docs/VALIDATION.md). |
+| gyldan-files | Yellow | Native/memory implementation and public temporary inspection; 47 checks across eleven environments; documented durability/platform acceptance gates and provider integration remain; [validation](../gyldan-files/dev-docs/VALIDATION.md). |
+| gyldan-query | Green | Completed delivered scope: shared condition/value binding, keyed-entry readers, planning, traversal and safe fallbacks; 39 checks across seven-platform Debug/Release and sanitizer builds; [validation](../gyldan-query/dev-docs/VALIDATION.md), [binding API](../gyldan-query/dev-docs/CORE_INTEGRATION_API.md). |
+| gyldan-core | Green (delivered slice) | Foundation and shared Core–Query binding complete; 40 checks across seven-platform Debug/Release plus sanitizer builds (600 CTest executions). Provider handles/cursors, record codecs and backend conformance remain; [binding API](../gyldan-core/dev-docs/QUERY_BINDING_API.md), [validation](../gyldan-core/dev-docs/QUERY_BINDING_VALIDATION.md). |
+| gyldan-catalog | Green | Header-only implementation and Files integration pass all 37 checks across eleven environments in Debug/Release, plus sanitizers; [validation](../gyldan-catalog/dev-docs/VALIDATION.md), [Files integration](../gyldan-catalog/dev-docs/FILES_INTEGRATION.md). |
+| gyldan-bplus-tree | Grey | Design; no normal-source implementation/build. |
+| gyldan-generations | Grey | Design; no normal-source implementation/build. |
+| gyldan-object-table | Grey | Design; no normal-source implementation/build. |
+| gyldan-journal | Grey | Design; no normal-source implementation/build. |
+| gyldan-mapped | Grey | Design; no normal-source implementation/build. |
+| gyldan-engine | Grey | Design; no normal-source implementation/build. |
+| gyldan-memory | Grey | Design; no normal-source implementation/build. |
+| gyldan-shared | Grey | Design; no normal-source implementation/build. |
+| gyldan-core-py | Grey | Design; no normal-source Python package. |
+| gyldan-test-py | Grey | Design; no normal-source Python package. |
+| gyldan-python | Grey | Design and YIDL feasibility; no normal-source native package. |
 
 ## The repositories
 
@@ -47,12 +87,12 @@ No model and no files.
 | **gyldan-base** | Typed numbers, errors, UUIDs, bytes and checksums | Nothing | gyldan-shared, gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-generations, gyldan-store, gyldan-testing, gyldan-bplus-tree, gyldan-grow-list, gyldan-radix-map, gyldan-object-table, gyldan-memory, gyldan-query |
 | **gyldan-bigint** | Signed integers of any size | Nothing | gyldan-core |
 | **gyldan-key-encoding** | Byte forms of values whose byte order is the values' order | Nothing | gyldan-engine, gyldan-query |
-| **gyldan-query** | Probe: index specifications, query planning and zig-zag/skip-scan traversal | gyldan-base, gyldan-key-encoding | gyldan-engine |
+| **gyldan-query** | Conditions, value bindings, index specifications, planning and zig-zag traversal | gyldan-base, gyldan-key-encoding | gyldan-core, gyldan-engine |
 | **gyldan-store** | The definition a data structure is written against: a pointer, a reader and a commit. Also a store in plain memory and a store for tests | gyldan-base | gyldan-engine, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map |
 | **gyldan-generations** | One store: segment pointers, allocation, immutable generations, snapshots and the writer, over any segment space; and a segment space in ordinary memory | gyldan-store, gyldan-base | gyldan-memory, gyldan-engine, gyldan-mapped, gyldan-shared |
 | **gyldan-bplus-tree** | A copy-on-write B+ tree over any store | gyldan-store, gyldan-base | gyldan-engine |
-| **gyldan-grow-list** | Grow-only lists and keyed histories over any store | gyldan-store, gyldan-base | gyldan-engine |
-| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store, gyldan-base | gyldan-engine, gyldan-object-table |
+| **gyldan-grow-list** | Immutable grow-only lists and keyed histories; default radix-slot binding | gyldan-store, gyldan-base, gyldan-radix-map | gyldan-engine |
+| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store, gyldan-base | gyldan-engine, gyldan-object-table, gyldan-grow-list |
 | **gyldan-object-table** | The table from an object id to where the object is, and the pointer that resolves through it | gyldan-store, gyldan-radix-map, gyldan-base | gyldan-engine |
 
 ### Files and shared memory
@@ -72,7 +112,7 @@ These know the model.
 
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
-| **gyldan-core** | The model's C++ interface, value types, errors, record encoding and conformance tests | gyldan-bigint, gyldan-base, `taut` | gyldan-python, gyldan-shared, gyldan-memory, gyldan-engine |
+| **gyldan-core** | The model's C++ interface, value types, errors, record encoding and conformance tests | gyldan-bigint, gyldan-base, gyldan-query, `taut` | gyldan-python, gyldan-shared, gyldan-memory, gyldan-engine |
 | **gyldan-engine** | The model's operations, written against a store: reading a generation, building a transaction, applying a record | gyldan-core, gyldan-store, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map, gyldan-query, gyldan-key-encoding, gyldan-base | gyldan-shared, gyldan-memory |
 | **gyldan-memory** | The database with nothing on disk: the engine on heap segments | gyldan-engine, gyldan-core, gyldan-generations, gyldan-base | gyldan-python |
 | **gyldan-shared** | The database on files, shared by processes: the engine on segment files, with the journal, recovery, rebuild and readers | gyldan-engine, gyldan-core, gyldan-mapped, gyldan-journal, gyldan-catalog, gyldan-files, gyldan-base, gyldan-generations | gyldan-python |
@@ -89,7 +129,7 @@ These know the model.
 
 | Repository | What it is | Uses | Used by |
 | --- | --- | --- | --- |
-| **gyldan-testing** | Test support for the C++ repositories: the harness, temporary folders, helper processes | gyldan-base | The tests of every C++ repository |
+| **gyldan-testing** | Delivered worlds, error assertions, allocation controls and build/source checks; file/process helpers planned | gyldan-base | The tests of every C++ repository |
 
 ### Development tooling
 
@@ -118,7 +158,8 @@ gyldan-wz, coordinates the members and is not a library node.
   engine on the same store. They differ only in where the segments are: in
   ordinary memory, or in files that several processes map.
 - **Data structures need no database or file layer.** They use gyldan-store
-  and gyldan-base; gyldan-object-table also uses gyldan-radix-map. They can
+  and gyldan-base; gyldan-object-table and the default grow-list binding also
+  use gyldan-radix-map. They can
   be tested over a plain in-memory store, but are not dependency-free.
 - **gyldan-key-encoding and gyldan-bigint use nothing.**
 - **The Python tests need no C++.** gyldan-test-py and gyldan-core-py have no
