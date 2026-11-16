@@ -32,7 +32,7 @@ and gci and key-encoding have `VALIDATION.md`.
 | [gyldan-python](../gyldan-python/) | gyldan-core, gyldan-core-py, gyldan-memory, gyldan-shared | [DESIGN.md](../gyldan-python/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-python/dev-docs/REQUIREMENTS.md), [YIDL_FEASIBILITY.md](../gyldan-python/dev-docs/YIDL_FEASIBILITY.md) |
 | [gyldan-radix-map](../gyldan-radix-map/) | gyldan-base, gyldan-store | [DESIGN.md](../gyldan-radix-map/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-radix-map/dev-docs/REQUIREMENTS.md) |
 | [gyldan-shared](../gyldan-shared/) | gyldan-base, gyldan-catalog, gyldan-core, gyldan-engine, gyldan-files, gyldan-generations, gyldan-journal, gyldan-mapped | [DESIGN.md](../gyldan-shared/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-shared/dev-docs/REQUIREMENTS.md) |
-| [gyldan-store](../gyldan-store/) | gyldan-base | [DESIGN.md](../gyldan-store/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-store/dev-docs/REQUIREMENTS.md) |
+| [gyldan-store](../gyldan-store/) | gyldan-base | [API.md](../gyldan-store/dev-docs/API.md), [DESIGN.md](../gyldan-store/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-store/dev-docs/REQUIREMENTS.md) |
 | [gyldan-test-py](../gyldan-test-py/) | gyldan-core-py | [DESIGN.md](../gyldan-test-py/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-test-py/dev-docs/REQUIREMENTS.md) |
 | [gyldan-testing](../gyldan-testing/) | gyldan-base | [DESIGN.md](../gyldan-testing/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-testing/dev-docs/REQUIREMENTS.md) |
 

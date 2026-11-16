@@ -289,4 +289,8 @@ members:
   active: true
   desired:
     branch: main
-  remotes: []
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-query.git
+    fetch: true
+    push: true
