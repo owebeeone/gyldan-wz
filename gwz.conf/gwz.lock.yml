@@ -6,7 +6,7 @@ members:
     path: gyldan-base
     source_id: src_gyldan_base
     source_kind: git
-    commit: d54866d32817975c15476134014c12241b7b1f5f
+    commit: fa72a18d171f233bb5e8a33d3fb033f1ebbba757
     branch: main
     detached: false
     dirty: false
@@ -114,7 +114,7 @@ members:
     path: gyldan-key-encoding
     source_id: src_gyldan_key_encoding
     source_kind: git
-    commit: 7eab61e04fe0d2bf6e675f5fab174b7eee642b6b
+    commit: 92bf79287eb81c62ce4aa5623d3f04c40105ed57
     branch: main
     detached: false
     dirty: false
