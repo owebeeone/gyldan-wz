@@ -12,6 +12,7 @@ Thumbs.db
 # Build output
 build/
 dist/
+*.pdb
 /site/
 CMakeUserPresets.json
 compile_commands.json
