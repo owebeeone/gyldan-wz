@@ -11,7 +11,7 @@ digraph gyldan_repos {
     fontname = "Helvetica";
     fontsize = 12;
     labelloc = "t";
-    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external)\nFill: green = independent. Borders: thick light green = mostly done; thick yellow = partial / acceptance work remains; grey = design / planned.\nTest-consumer arrows omitted; testing status covers the initial support slice.";
+    label = "The gyldan repositories — documented production dependencies\nA → B: A uses B directly (grey: uses gyldan-base; dashed: external / optional)\nFill: green = independent. Borders: thick light green = mostly done; thick yellow = in progress / acceptance work remains; grey = design / planned.\nTest-consumer arrows omitted; testing status covers the initial support slice.";
 
     node [shape = box, style = "rounded,filled", fontname = "Helvetica", fontsize = 11,
           fillcolor = "#ffffff", color = "#555555", margin = "0.14,0.08"];
@@ -20,9 +20,9 @@ digraph gyldan_repos {
     subgraph cluster_python {
         label = "Python";
         style = "rounded,filled"; color = "#d9c3dc"; fillcolor = "#f8f0f9";
-        python  [label = "gyldan-python\nnative module: the Python\ninterface over the C++ code"];
-        testpy  [label = "gyldan-test-py\npure-Python in-memory store\nand catalogue, for tests"];
-        corepy  [label = "gyldan-core-py\nPython base class, values, errors,\nconformance tests"];
+        python  [label = "gyldan-python\nobject layer implemented\nnative bindings still in progress"];
+        testpy  [label = "gyldan-test-py\nPython reference store implemented\nhistory policy / deferred APIs remain"];
+        corepy  [label = "gyldan-core-py\nvalues, interfaces and conformance\nremaining API / history work"];
     }
 
     subgraph cluster_model {
@@ -31,14 +31,14 @@ digraph gyldan_repos {
         shared [label = "gyldan-shared\nengine on segment files:\nrecovery, rebuild, readers"];
         memory [label = "gyldan-memory\nengine on heap segments:\nnothing on disk"];
         engine [label = "gyldan-engine\nthe model's operations\nagainst a store"];
-        core   [label = "gyldan-core\nfoundation + Query binding complete\nprovider API / codecs remaining"];
+        core   [label = "gyldan-core\nAPI + Query binding + codecs complete\nbackend conformance acceptance pending"];
     }
 
     subgraph cluster_filelayer {
         label = "Files and shared memory (no model)";
         style = "rounded,filled"; color = "#c9dcc0"; fillcolor = "#f1f7ee";
         mapped  [label = "gyldan-mapped\nsegment files, collections, tiers"];
-        journal [label = "gyldan-journal\nappend-only record log"];
+        journal [label = "gyldan-journal\nrecord log implementation in progress\nacceptance validation pending"];
         catalog [label = "gyldan-catalog\ncommon header, inventory and creation\n11-environment conformance passes"];
         files   [label = "gyldan-files\nfiles, mapping, locks, sync\nimplemented; durability gates remain"];
     }
@@ -46,11 +46,11 @@ digraph gyldan_repos {
     subgraph cluster_blocks {
         label = "Building blocks (no model, no files)";
         style = "rounded,filled"; color = "#e3d2a8"; fillcolor = "#fbf6e8";
-        gens   [label = "gyldan-generations\nsegment pointers, allocation, generations,\nsnapshots, the writer; heap segments"];
-        bplus  [label = "gyldan-bplus-tree\ncopy-on-write B+ tree"];
+        gens   [label = "gyldan-generations\nheap snapshots / allocation validated\nsealing and native integration remain"];
+        bplus  [label = "gyldan-bplus-tree\nimmutable nodes, interned keys\nradix / shared_ptr bindings validated"];
         query  [label = "gyldan-query\nconditions, full-value/keyed readers,\nplanning and zig-zag traversal"];
         grow   [label = "gyldan-grow-list\nimmutable lists and histories\nshared radix-slot binding"];
-        table  [label = "gyldan-object-table\nobject id to location"];
+        table  [label = "gyldan-object-table\nID directory / CopyingStore implemented\nacceptance and integration in progress"];
         radix  [label = "gyldan-radix-map\ncopy-on-write map keyed\nby a dense number"];
         store  [label = "gyldan-store\nwhat a store supplies;\nplain and test stores"];
         keyenc [label = "gyldan-key-encoding\nbyte-comparable keys"];
@@ -119,6 +119,7 @@ digraph gyldan_repos {
     // Building blocks
     gens  -> store;
     bplus -> store;
+    bplus -> radix [style = dashed, label = "optional binding", fontsize = 9];
     grow  -> store;
     grow  -> radix;
     table -> store;
@@ -163,9 +164,16 @@ digraph gyldan_repos {
     testing [color = "#86efac", penwidth = 4];
     gci     [color = "#86efac", penwidth = 4];
     query   [color = "#86efac", penwidth = 4];
-    core    [color = "#86efac", penwidth = 4];
+    core    [color = "#facc15", penwidth = 4];
     catalog [color = "#86efac", penwidth = 4];
+    bplus   [color = "#86efac", penwidth = 4];
     files   [color = "#facc15", penwidth = 4];
+    gens    [color = "#facc15", penwidth = 4];
+    table   [color = "#facc15", penwidth = 4];
+    journal [color = "#facc15", penwidth = 4];
+    corepy  [color = "#facc15", penwidth = 4];
+    testpy  [color = "#facc15", penwidth = 4];
+    python  [color = "#facc15", penwidth = 4];
 
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }

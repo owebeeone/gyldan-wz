@@ -16,15 +16,18 @@ below. Each is a member of this workspace and has its requirements in its own
 
 - **Thick light-green borders mean mostly done within the delivered scope:**
   gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store,
-  gyldan-radix-map, gyldan-grow-list, gyldan-query, gyldan-catalog, gyldan-gci and the initial
+  gyldan-radix-map, gyldan-grow-list, gyldan-bplus-tree, gyldan-query,
+  gyldan-catalog, gyldan-gci and the initial
   gyldan-testing support slice. This is not acceptance of every future feature.
-- **Thick yellow borders mean partial implementation or acceptance work remains:**
-  gyldan-files has documented durability/platform acceptance gates;
-  gyldan-core has a delivered foundation with remaining model/API work.
+- **Thick yellow borders mean in progress, not done:** implementation exists,
+  but required API, integration or acceptance work remains. This currently
+  includes gyldan-files, gyldan-core, gyldan-generations, gyldan-object-table,
+  gyldan-journal, gyldan-core-py, gyldan-test-py and gyldan-python.
 - **Grey borders mean design/planned work**, including reviewed probes that
   have not become a current member implementation.
 - **Green fill means independent of other Gyldan production libraries** and
   is separate from completion. GCI uses external development tools.
+- **Dashed arrows indicate external tools or an explicitly labelled optional binding.**
 - **"Uses" means uses directly.** A repository reached only through another
   is not listed.
 - **gyldan-core uses gyldan-query directly** for its condition tree and
@@ -61,19 +64,19 @@ matrix or GitHub Actions was run or checked for this map refresh.
 | gyldan-gci | Green | Installable parallel/sequential cross-host runner; [validation](../gyldan-gci/dev-docs/VALIDATION.md). |
 | gyldan-files | Yellow | Native/memory implementation and public temporary inspection; 47 checks across eleven environments; documented durability/platform acceptance gates and provider integration remain; [validation](../gyldan-files/dev-docs/VALIDATION.md). |
 | gyldan-query | Green | Completed delivered scope: shared condition/value binding, keyed-entry readers, planning, traversal and safe fallbacks; 39 checks across seven-platform Debug/Release and sanitizer builds; [validation](../gyldan-query/dev-docs/VALIDATION.md), [binding API](../gyldan-query/dev-docs/CORE_INTEGRATION_API.md). |
-| gyldan-core | Green (delivered slice) | Foundation and shared Core–Query binding complete; 40 checks across seven-platform Debug/Release plus sanitizer builds (600 CTest executions). Provider handles/cursors, record codecs and backend conformance remain; [binding API](../gyldan-core/dev-docs/QUERY_BINDING_API.md), [validation](../gyldan-core/dev-docs/QUERY_BINDING_VALIDATION.md). |
+| gyldan-core | Yellow — in progress | Foundation, shared Query binding, provider API, owned cursors/metadata, generated record codec and reusable conformance suite implemented. Concrete Engine/Memory acceptance remains; [status](../gyldan-core/dev-docs/IMPLEMENTATION_STATUS.md), [provider API](../gyldan-core/dev-docs/PROVIDER_API.md), [record encoding](../gyldan-core/dev-docs/RECORD_ENCODING.md). |
 | gyldan-catalog | Green | Header-only implementation and Files integration pass all 37 checks across eleven environments in Debug/Release, plus sanitizers; [validation](../gyldan-catalog/dev-docs/VALIDATION.md), [Files integration](../gyldan-catalog/dev-docs/FILES_INTEGRATION.md). |
-| gyldan-bplus-tree | Grey | Design; no normal-source implementation/build. |
-| gyldan-generations | Grey | Design; no normal-source implementation/build. |
-| gyldan-object-table | Grey | Design; no normal-source implementation/build. |
-| gyldan-journal | Grey | Design; no normal-source implementation/build. |
+| gyldan-bplus-tree | Green | Committed implementation (`f73aa5c`): interned reference keys, immutable descriptors, radix/shared_ptr bindings, splits/merges and atomic pool/index preparation. All 30 checks pass in seven-platform Debug/Release and sanitizers; [validation](../gyldan-bplus-tree/dev-docs/VALIDATION.md). |
+| gyldan-generations | Yellow — in progress | Heap-backed AllocationStore, pointers, snapshots and writer implemented; 75 checks pass across seven-platform Debug/Release and sanitizers. Sealing, native mapped/cross-process and downstream integration gates remain; [validation](../gyldan-generations/dev-docs/VALIDATION.md). |
+| gyldan-object-table | Yellow — in progress | AllocationStore-to-CopyingStore adapter, radix directory, lifecycle/state facades and model tests exist. A consolidated acceptance report is not yet present; generations-backed readiness remains open; [README](../gyldan-object-table/README.md), [API](../gyldan-object-table/dev-docs/API.md). |
+| gyldan-journal | Yellow — in progress | Normal-source format, reader/writer/checkpoint headers, CMake and tests exist; acceptance validation is not yet recorded. [Probe assessment](../gyldan-journal/dev-docs/PROBE_REVIEW.md). |
 | gyldan-mapped | Grey | Design; no normal-source implementation/build. |
 | gyldan-engine | Grey | Design; no normal-source implementation/build. |
 | gyldan-memory | Grey | Design; no normal-source implementation/build. |
 | gyldan-shared | Grey | Design; no normal-source implementation/build. |
-| gyldan-core-py | Grey | Design; no normal-source Python package. |
-| gyldan-test-py | Grey | Design; no normal-source Python package. |
-| gyldan-python | Grey | Design and YIDL feasibility; no normal-source native package. |
+| gyldan-core-py | Yellow — in progress | Installable values, errors, ABCs, conditions and conformance tests; installed-wheel GCI validation exists. Cross-layer history, deferred APIs and query extensions remain; [implementation](../gyldan-core-py/dev-docs/IMPLEMENTATION.md). |
+| gyldan-test-py | Yellow — in progress | In-memory reference store and installed-wheel tests pass five-environment GCI; history-policy and deferred provider/API limits remain; [validation](../gyldan-test-py/dev-docs/VALIDATION.md), [implementation](../gyldan-test-py/dev-docs/IMPLEMENTATION.md). |
+| gyldan-python | Yellow — in progress | Pure object/query/folder layer, generated wrappers, tests and build adapter exist. Native C++ bindings, filesystem providers and migrations remain separate work; [README](../gyldan-python/README.md). |
 
 ## The repositories
 
@@ -90,9 +93,9 @@ No model and no files.
 | **gyldan-query** | Conditions, value bindings, index specifications, planning and zig-zag traversal | gyldan-base, gyldan-key-encoding | gyldan-core, gyldan-engine |
 | **gyldan-store** | The definition a data structure is written against: a pointer, a reader and a commit. Also a store in plain memory and a store for tests | gyldan-base | gyldan-engine, gyldan-generations, gyldan-bplus-tree, gyldan-grow-list, gyldan-object-table, gyldan-radix-map |
 | **gyldan-generations** | One store: segment pointers, allocation, immutable generations, snapshots and the writer, over any segment space; and a segment space in ordinary memory | gyldan-store, gyldan-base | gyldan-memory, gyldan-engine, gyldan-mapped, gyldan-shared |
-| **gyldan-bplus-tree** | A copy-on-write B+ tree over any store | gyldan-store, gyldan-base | gyldan-engine |
+| **gyldan-bplus-tree** | Immutable-descriptor B+ tree with transactional interning and versioned slots | gyldan-store, gyldan-base; optional gyldan-radix-map binding | gyldan-engine |
 | **gyldan-grow-list** | Immutable grow-only lists and keyed histories; default radix-slot binding | gyldan-store, gyldan-base, gyldan-radix-map | gyldan-engine |
-| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store, gyldan-base | gyldan-engine, gyldan-object-table, gyldan-grow-list |
+| **gyldan-radix-map** | A copy-on-write map keyed by a dense number, over any store | gyldan-store, gyldan-base | gyldan-engine, gyldan-object-table, gyldan-grow-list; optional gyldan-bplus-tree binding |
 | **gyldan-object-table** | The table from an object id to where the object is, and the pointer that resolves through it | gyldan-store, gyldan-radix-map, gyldan-base | gyldan-engine |
 
 ### Files and shared memory
