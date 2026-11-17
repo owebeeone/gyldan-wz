@@ -87,10 +87,10 @@ members:
     path: gyldan-generations
     source_id: src_gyldan_generations
     source_kind: git
-    commit: 11c193ee35dfb5a79f7c433d7bf0f4dc261f809f
+    commit: 890a5c81d52481684df51c319d8c029c40f32cd4
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_grow_list:
     path: gyldan-grow-list
@@ -141,10 +141,10 @@ members:
     path: gyldan-object-table
     source_id: src_gyldan_object_table
     source_kind: git
-    commit: 2f752e141e8f238d9ddada42abccd9fa50c2ce9a
+    commit: 1a27cf9230ca7ca90139f903b15c5b1feb75ca5f
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_python:
     path: gyldan-python

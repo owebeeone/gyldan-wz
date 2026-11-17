@@ -71,7 +71,7 @@ matrix or GitHub Actions was run or checked for this map refresh.
 | gyldan-generations | Yellow — in progress | Heap-backed AllocationStore, pointers, snapshots and writer implemented; 75 checks pass across seven-platform Debug/Release and sanitizers. Sealing, native mapped/cross-process and downstream integration gates remain; [validation](../gyldan-generations/dev-docs/VALIDATION.md). |
 | gyldan-object-table | Green — mostly done | Committed stable-ID CopyingStore adapter, first-write copying, independent checking and owner-held state. All 69 checks pass across eleven environments in Debug/Release, plus Clang sanitizers. Generations rollover and engine publication remain consumer integration checks; [validation](../gyldan-object-table/dev-docs/VALIDATION.md), [API](../gyldan-object-table/dev-docs/API.md). |
 | gyldan-journal | Green — delivered scope complete | Header-only transactional log, two-barrier commits, replay, checkpoints and conservative recovery pass all 48 checks across eleven environments in Debug/Release, plus sanitizers. Shared/engine publication integration remains downstream; [validation](../gyldan-journal/dev-docs/VALIDATION.md), [probe assessment](../gyldan-journal/dev-docs/PROBE_REVIEW.md). |
-| gyldan-mapped | Grey | Design; no normal-source implementation/build. |
+| gyldan-mapped | Green — stable checkpoint | Fixed-capacity mapped spaces, integrity admission, address lookup and sealing implemented. All 54 checks pass across eleven environments in Debug/Release, plus GCC/Clang sanitizers. Shared's alternating-head and persistent activation-lineage integration remains; [validation](../gyldan-mapped/dev-docs/VALIDATION.md), [handoff](../gyldan-mapped/dev-docs/SHARED_HANDOFF.md). |
 | gyldan-engine | Yellow — in progress | Being implemented by another agent, as confirmed by the user; no completed provider acceptance is claimed here. |
 | gyldan-memory | Yellow — in progress | Being implemented alongside Engine by another agent; concrete Core conformance remains the completion gate. |
 | gyldan-shared | Grey | Design; no normal-source implementation/build. |
@@ -103,7 +103,8 @@ and reusable backend conformance suite are available.
    segment reopening/protection/integrity, followed by Shared's journal,
    recovery and durable-before-visible publication. Journal now has a
    [48-check validation report](../gyldan-journal/dev-docs/VALIDATION.md);
-   Mapped has normal source/build/tests but no acceptance report yet.
+   Mapped has a [54-check native validation report](../gyldan-mapped/dev-docs/VALIDATION.md)
+   and a [checkpoint handoff](../gyldan-mapped/dev-docs/SHARED_HANDOFF.md).
    Files' native durability gaps remain explicit acceptance work. Finish
    native Python bindings once Memory/Shared expose working Core providers.
 
