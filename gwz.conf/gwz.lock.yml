@@ -33,10 +33,10 @@ members:
     path: gyldan-catalog
     source_id: src_gyldan_catalog
     source_kind: git
-    commit: 39e80000ee08acafc71765afea1c66263f7614fe
+    commit: eba525b29ddaa6830aa788198700503611748e22
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_core:
     path: gyldan-core
@@ -69,10 +69,10 @@ members:
     path: gyldan-files
     source_id: src_gyldan_files
     source_kind: git
-    commit: b9ec2e3c16a1214e0d2da1f2c808c2800cb60959
+    commit: bc3c0dc215f2771b0e77176a47ebb943d57886fa
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_gci:
     path: gyldan-gci
@@ -119,14 +119,23 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_log:
+    path: gyldan-log
+    source_id: src_gyldan_log
+    source_kind: git
+    commit: 0dc16f415ee8d5a14e3bba542ab95aa97af57e47
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_mapped:
     path: gyldan-mapped
     source_id: src_gyldan_mapped
     source_kind: git
-    commit: dab1128efb16811ef94a2ed41c49b614494d742b
+    commit: ae2235d7f2cb19fd93d48c8409e189f4b32f174a
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_memory:
     path: gyldan-memory
@@ -177,10 +186,10 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 21f888fbb81fc0a68c22a8ff56ba5b04a47a0bcb
+    commit: 79c5b8853f816061ba47c416757010cb740ec07e
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_store:
     path: gyldan-store

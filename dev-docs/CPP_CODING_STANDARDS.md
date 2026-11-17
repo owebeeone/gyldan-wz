@@ -30,6 +30,7 @@ one place:
 | 8 | A result is a named type, not a `bool` | Proposed |
 | 9 | Each typed number has only the operations that mean something | Proposed |
 | 10 | Erasing a type is done once, in a named type | Proposed |
+| 11 | Structured logging is lazy but always type-checked | Stated, 17 November 2026 |
 
 ## 1. No bare integer in an interface
 
@@ -305,6 +306,44 @@ private:
 
 The typed side produces an erased value through a named function, and the
 traits class is the only code that can put one back.
+
+## 11. Structured logging is lazy but always type-checked
+
+Use gyldan-log for new diagnostic instrumentation. A call identifies a category,
+a constant severity, a named event and alternating name/value fields. Callers
+do not assemble free-form messages. Record operation, transaction, file and
+phase evidence as named fields where relevant; file/line/function, producer
+thread and timestamp are captured automatically.
+
+The call-site macro inserts an ordinary constant build guard and an ordinary
+runtime enablement guard before evaluating payload expressions. Keep disabled
+logging type-checked: no `#if` exclusion or build-disabled `if constexpr` branch.
+Both named-severity macros and the general macro require constant severity.
+Runtime APIs adjust the category's enablement, not the statement's severity.
+Macro temporaries use long project-specific names and avoid reserved identifiers.
+
+Asynchronous records must own a stable snapshot before the producer returns.
+Copy primitive values and borrowed contents; constness does not establish
+lifetime. Retaining shared ownership requires an explicit immutability contract
+through every alias. Capture and rendering are separate policies; queued owning
+C++ objects receive proper construction and destruction. Logging failures must
+not change transaction results, and loss/failure must remain observable.
+
+A logged object may supply a lazy description callback. Invoke it only on the
+producer at the call site after both guards pass. A bound logger retains the
+owner while its callback borrows stable internal state; an owning back-reference
+must not form a cycle. Queue only captured values, never a callback that later
+queries the object on the delivery thread.
+
+Keep runtime, reporters, formatters and output sinks substitutable. The logging
+library has explicit handles and no global singleton. Gyldan integration binds
+the destination and database/handle identity into the first logger argument;
+methods may retain it in their owning context. A global configuration registry
+must not become a mutable current-database selector. OS-specific sink operations
+remain in gyldan-files.
+
+See [calling examples](../gyldan-log/dev-docs/API_USAGE_SKETCH.md) and
+[lifetime and delivery contract](../gyldan-log/dev-docs/DESIGN.md).
 
 ## A check to apply to new code
 

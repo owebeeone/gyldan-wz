@@ -294,3 +294,11 @@ members:
     url: git@github.com:owebeeone/gyldan-query.git
     fetch: true
     push: true
+- id: mem_gyldan_log
+  path: gyldan-log
+  type: git
+  source_id: src_gyldan_log
+  active: true
+  desired:
+    local_only: true
+  remotes: []
