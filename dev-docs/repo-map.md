@@ -16,13 +16,14 @@ below. Each is a member of this workspace and has its requirements in its own
 
 - **Thick light-green borders mean mostly done within the delivered scope:**
   gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store,
-  gyldan-radix-map, gyldan-grow-list, gyldan-bplus-tree, gyldan-query,
-  gyldan-catalog, gyldan-gci and the initial
-  gyldan-testing support slice. This is not acceptance of every future feature.
-- **Thick yellow borders mean in progress, not done:** implementation exists,
-  but required API, integration or acceptance work remains. This currently
-  includes gyldan-files, gyldan-core, gyldan-generations, gyldan-object-table,
-  gyldan-journal, gyldan-core-py, gyldan-test-py and gyldan-python.
+  gyldan-radix-map, gyldan-object-table, gyldan-grow-list, gyldan-bplus-tree, gyldan-query,
+  gyldan-catalog, gyldan-gci, gyldan-core-py, gyldan-test-py, the pure object/query/folder layer
+  of gyldan-python and the initial gyldan-testing support slice. This is not
+  acceptance of every future feature or native Python bindings.
+- **Thick yellow borders mean in progress, not done:** required implementation,
+  API, integration or acceptance work remains. This currently
+  includes gyldan-files, gyldan-core, gyldan-generations,
+  gyldan-engine, gyldan-memory and gyldan-journal.
 - **Grey borders mean design/planned work**, including reviewed probes that
   have not become a current member implementation.
 - **Green fill means independent of other Gyldan production libraries** and
@@ -68,15 +69,49 @@ matrix or GitHub Actions was run or checked for this map refresh.
 | gyldan-catalog | Green | Header-only implementation and Files integration pass all 37 checks across eleven environments in Debug/Release, plus sanitizers; [validation](../gyldan-catalog/dev-docs/VALIDATION.md), [Files integration](../gyldan-catalog/dev-docs/FILES_INTEGRATION.md). |
 | gyldan-bplus-tree | Green | Committed implementation (`f73aa5c`): interned reference keys, immutable descriptors, radix/shared_ptr bindings, splits/merges and atomic pool/index preparation. All 30 checks pass in seven-platform Debug/Release and sanitizers; [validation](../gyldan-bplus-tree/dev-docs/VALIDATION.md). |
 | gyldan-generations | Yellow — in progress | Heap-backed AllocationStore, pointers, snapshots and writer implemented; 75 checks pass across seven-platform Debug/Release and sanitizers. Sealing, native mapped/cross-process and downstream integration gates remain; [validation](../gyldan-generations/dev-docs/VALIDATION.md). |
-| gyldan-object-table | Yellow — in progress | AllocationStore-to-CopyingStore adapter, radix directory, lifecycle/state facades and model tests exist. A consolidated acceptance report is not yet present; generations-backed readiness remains open; [README](../gyldan-object-table/README.md), [API](../gyldan-object-table/dev-docs/API.md). |
+| gyldan-object-table | Green — mostly done | Committed stable-ID CopyingStore adapter, first-write copying, independent checking and owner-held state. All 69 checks pass across eleven environments in Debug/Release, plus Clang sanitizers. Generations rollover and engine publication remain consumer integration checks; [validation](../gyldan-object-table/dev-docs/VALIDATION.md), [API](../gyldan-object-table/dev-docs/API.md). |
 | gyldan-journal | Yellow — in progress | Normal-source format, reader/writer/checkpoint headers, CMake and tests exist; acceptance validation is not yet recorded. [Probe assessment](../gyldan-journal/dev-docs/PROBE_REVIEW.md). |
 | gyldan-mapped | Grey | Design; no normal-source implementation/build. |
-| gyldan-engine | Grey | Design; no normal-source implementation/build. |
-| gyldan-memory | Grey | Design; no normal-source implementation/build. |
+| gyldan-engine | Yellow — in progress | Being implemented by another agent, as confirmed by the user; no completed provider acceptance is claimed here. |
+| gyldan-memory | Yellow — in progress | Being implemented alongside Engine by another agent; concrete Core conformance remains the completion gate. |
 | gyldan-shared | Grey | Design; no normal-source implementation/build. |
-| gyldan-core-py | Yellow — in progress | Installable values, errors, ABCs, conditions and conformance tests; installed-wheel GCI validation exists. Cross-layer history, deferred APIs and query extensions remain; [implementation](../gyldan-core-py/dev-docs/IMPLEMENTATION.md). |
-| gyldan-test-py | Yellow — in progress | In-memory reference store and installed-wheel tests pass five-environment GCI; history-policy and deferred provider/API limits remain; [validation](../gyldan-test-py/dev-docs/VALIDATION.md), [implementation](../gyldan-test-py/dev-docs/IMPLEMENTATION.md). |
-| gyldan-python | Yellow — in progress | Pure object/query/folder layer, generated wrappers, tests and build adapter exist. Native C++ bindings, filesystem providers and migrations remain separate work; [README](../gyldan-python/README.md). |
+| gyldan-core-py | Green - Python contract complete | Values, shared Query, object/folder APIs, explicit per-layer history, ordered parents and reusable conformance delivered; 169 cases qualified across five GCI environments. Native-provider implementation/acceptance remains separate; [API](../gyldan-core-py/dev-docs/CATALOG_AND_HISTORY_API.md), [implementation](../gyldan-core-py/dev-docs/IMPLEMENTATION.md). |
+| gyldan-test-py | Green — delivered scope complete | In-memory reference store, public object-facing APIs and shared Query evaluation implemented; installed-wheel qualification passes all ten configurations on five environments. Memory catalogue, explicit history and ordered-parent support included; native filesystem/durability remain separate; [validation](../gyldan-python/dev-docs/VALIDATION.md), [implementation](../gyldan-test-py/dev-docs/IMPLEMENTATION.md). |
+| gyldan-python | Green — pure object layer complete | YIDL-generated objects, transactions, references, shared-AST queries and folders qualified on Test Py: 169 cases in ten configurations across five environments (one fork skip on Windows). Native bindings, filesystem providers and richer declaration synchronization remain separate; [validation](../gyldan-python/dev-docs/VALIDATION.md), [scope](../gyldan-python/dev-docs/IMPLEMENTATION.md). |
+
+## What to implement next
+
+**Engine and Memory are already being implemented by another agent**, as
+confirmed by the user. The recommended next task for this workstream is
+**object-table integration over generations**, using the completed exported
+suites. This supplies evidence to the Engine/Memory owner without duplicating
+their implementation. Core's provider API, generated logical-record codec
+and reusable backend conformance suite are available.
+
+1. **Prove the heap assembly first:** run object-table's exported model and
+   store conformance over the generations heap provider, with rollover,
+   abandonment and complete root/next-ID publication. Connect the grow-list
+   and B+ tree bindings in that same allocation/ID domain. This is a small
+   integration milestone, not a new storage abstraction.
+2. **Support the existing Engine/Memory work:** provide the integration fixture
+   and its results to that owner when coordinated. Their work supplies captured
+   views, model reads, scan-based queries, transactions, histories, record
+   application and replay. Memory's execution of Core's exported conformance
+   suite closes the concrete-backend gate. Index optimization need not block
+   that first working database.
+3. **Complete the native path, then Shared:** generations sealing and mapped
+   segment reopening/protection/integrity, followed by Shared's journal,
+   recovery and durable-before-visible publication. Journal now has a
+   [48-check validation report](../gyldan-journal/dev-docs/VALIDATION.md);
+   Mapped has normal source/build/tests but no acceptance report yet.
+   Files' native durability gaps remain explicit acceptance work. Finish
+   native Python bindings once Memory/Shared expose working Core providers.
+
+These are recommendations, not claims that the integration tests have run.
+The [generations report](../gyldan-generations/dev-docs/VALIDATION.md) identifies
+its remaining downstream/sealing checks; [Core's status](../gyldan-core/dev-docs/IMPLEMENTATION_STATUS.md)
+identifies the missing concrete Engine/Memory provider. No implementation is
+started by this map update.
 
 ## The repositories
 

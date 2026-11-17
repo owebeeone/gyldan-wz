@@ -20,17 +20,17 @@ digraph gyldan_repos {
     subgraph cluster_python {
         label = "Python";
         style = "rounded,filled"; color = "#d9c3dc"; fillcolor = "#f8f0f9";
-        python  [label = "gyldan-python\nobject layer implemented\nnative bindings still in progress"];
-        testpy  [label = "gyldan-test-py\nPython reference store implemented\nhistory policy / deferred APIs remain"];
-        corepy  [label = "gyldan-core-py\nvalues, interfaces and conformance\nremaining API / history work"];
+        python  [label = "gyldan-python\nobject/query/folder layer complete\nnative bindings remain separate"];
+        testpy  [label = "gyldan-test-py\nreference store + memory catalogue\nexplicit history + ordered parents"];
+        corepy  [label = "gyldan-core-py\nPython API + catalogue contract complete\nshared model / layer / Query conformance"];
     }
 
     subgraph cluster_model {
         label = "The database in C++ (knows the model)";
         style = "rounded,filled"; color = "#b9c7e0"; fillcolor = "#eef2fa";
         shared [label = "gyldan-shared\nengine on segment files:\nrecovery, rebuild, readers"];
-        memory [label = "gyldan-memory\nengine on heap segments:\nnothing on disk"];
-        engine [label = "gyldan-engine\nthe model's operations\nagainst a store"];
+        memory [label = "gyldan-memory\nheap database assembly\nimplementation in progress"];
+        engine [label = "gyldan-engine\nmodel operations against a store\nimplementation in progress"];
         core   [label = "gyldan-core\nAPI + Query binding + codecs complete\nbackend conformance acceptance pending"];
     }
 
@@ -50,7 +50,7 @@ digraph gyldan_repos {
         bplus  [label = "gyldan-bplus-tree\nimmutable nodes, interned keys\nradix / shared_ptr bindings validated"];
         query  [label = "gyldan-query\nconditions, full-value/keyed readers,\nplanning and zig-zag traversal"];
         grow   [label = "gyldan-grow-list\nimmutable lists and histories\nshared radix-slot binding"];
-        table  [label = "gyldan-object-table\nID directory / CopyingStore implemented\nacceptance and integration in progress"];
+        table  [label = "gyldan-object-table\nstable IDs / CopyingStore validated\n69 checks across 11 environments"];
         radix  [label = "gyldan-radix-map\ncopy-on-write map keyed\nby a dense number"];
         store  [label = "gyldan-store\nwhat a store supplies;\nplain and test stores"];
         keyenc [label = "gyldan-key-encoding\nbyte-comparable keys"];
@@ -165,15 +165,17 @@ digraph gyldan_repos {
     gci     [color = "#86efac", penwidth = 4];
     query   [color = "#86efac", penwidth = 4];
     core    [color = "#facc15", penwidth = 4];
+    engine  [color = "#facc15", penwidth = 4];
+    memory  [color = "#facc15", penwidth = 4];
     catalog [color = "#86efac", penwidth = 4];
     bplus   [color = "#86efac", penwidth = 4];
     files   [color = "#facc15", penwidth = 4];
     gens    [color = "#facc15", penwidth = 4];
-    table   [color = "#facc15", penwidth = 4];
+    table   [color = "#86efac", penwidth = 4];
     journal [color = "#facc15", penwidth = 4];
-    corepy  [color = "#facc15", penwidth = 4];
-    testpy  [color = "#facc15", penwidth = 4];
-    python  [color = "#facc15", penwidth = 4];
+    corepy  [color = "#86efac", penwidth = 4];
+    testpy  [color = "#86efac", penwidth = 4];
+    python  [color = "#86efac", penwidth = 4];
 
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }

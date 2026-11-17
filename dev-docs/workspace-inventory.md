@@ -31,7 +31,7 @@ an inventory of current top-level member dev-docs, including experiment data.
 | [gyldan-key-encoding](../gyldan-key-encoding/) | None — independent | [DESIGN.md](../gyldan-key-encoding/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-key-encoding/dev-docs/REQUIREMENTS.md), [VALIDATION.md](../gyldan-key-encoding/dev-docs/VALIDATION.md) |
 | [gyldan-mapped](../gyldan-mapped/) | gyldan-base, gyldan-catalog, gyldan-files, gyldan-generations | [DESIGN.md](../gyldan-mapped/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-mapped/dev-docs/REQUIREMENTS.md) |
 | [gyldan-memory](../gyldan-memory/) | gyldan-base, gyldan-core, gyldan-engine, gyldan-generations | [DESIGN.md](../gyldan-memory/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-memory/dev-docs/REQUIREMENTS.md) |
-| [gyldan-object-table](../gyldan-object-table/) | gyldan-base, gyldan-radix-map, gyldan-store | [DESIGN.md](../gyldan-object-table/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-object-table/dev-docs/REQUIREMENTS.md) |
+| [gyldan-object-table](../gyldan-object-table/) | gyldan-base, gyldan-radix-map, gyldan-store | [API.md](../gyldan-object-table/dev-docs/API.md), [DESIGN.md](../gyldan-object-table/dev-docs/DESIGN.md), [PROBE_COMPARISON.md](../gyldan-object-table/dev-docs/PROBE_COMPARISON.md), [REQUIREMENTS.md](../gyldan-object-table/dev-docs/REQUIREMENTS.md), [VALIDATION.md](../gyldan-object-table/dev-docs/VALIDATION.md). Mostly done; 69 checks across eleven environments, with consumer integration remaining. |
 | [gyldan-python](../gyldan-python/) | gyldan-core, gyldan-core-py, gyldan-memory, gyldan-shared | [DESIGN.md](../gyldan-python/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-python/dev-docs/REQUIREMENTS.md), [YIDL_FEASIBILITY.md](../gyldan-python/dev-docs/YIDL_FEASIBILITY.md) |
 | [gyldan-radix-map](../gyldan-radix-map/) | gyldan-base, gyldan-store | [API.md](../gyldan-radix-map/dev-docs/API.md), [DESIGN.md](../gyldan-radix-map/dev-docs/DESIGN.md), [DESIGN_READINESS.md](../gyldan-radix-map/dev-docs/DESIGN_READINESS.md), [OPTIMIZATION_AND_REPLAY.md](../gyldan-radix-map/dev-docs/OPTIMIZATION_AND_REPLAY.md), [REQUIREMENTS.md](../gyldan-radix-map/dev-docs/REQUIREMENTS.md), [VALIDATION.md](../gyldan-radix-map/dev-docs/VALIDATION.md) |
 | [gyldan-query](../gyldan-query/) | gyldan-base, gyldan-key-encoding | [DESIGN.md](../gyldan-query/dev-docs/DESIGN.md), [REQUIREMENTS.md](../gyldan-query/dev-docs/REQUIREMENTS.md), [CORE_INTEGRATION_API.md](../gyldan-query/dev-docs/CORE_INTEGRATION_API.md), [CORE_INTEGRATION_REQUEST.md](../gyldan-query/dev-docs/CORE_INTEGRATION_REQUEST.md), [VALIDATION.md](../gyldan-query/dev-docs/VALIDATION.md) |
@@ -79,8 +79,12 @@ independence therefore does not imply independence from test tooling.
 
 The graph describes required architecture; thick light-green borders identify
 mostly-done implementations, including testing's initial support slice. A thick
-yellow border marks Query's incomplete integration and Files' remaining
-acceptance gates; grey denotes design/planned work.
+yellow border marks remaining API/provider acceptance work, including Core's
+concrete-backend conformance gate and Files' remaining acceptance gates. Python's
+pure object layer, Core Py's contract/conformance package and Test Py's memory
+store/catalogue scope are light green. Explicit layer history and ordered
+parents are implemented. Native Python bindings and disk providers remain separate.
+Grey denotes design/planned work.
 See [the repository map](repo-map.md) for responsibilities and test routes,
 and [dependency contracts](DEPENDENCY_CONTRACTS.md) for provider boundaries.
 
