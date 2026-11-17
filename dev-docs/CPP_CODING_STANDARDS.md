@@ -31,6 +31,7 @@ one place:
 | 9 | Each typed number has only the operations that mean something | Proposed |
 | 10 | Erasing a type is done once, in a named type | Proposed |
 | 11 | Structured logging is lazy but always type-checked | Stated, 17 November 2026 |
+| 12 | Consistent formatting and vertical whitespace | Stated, 18 November 2026 |
 
 ## 1. No bare integer in an interface
 
@@ -345,6 +346,66 @@ remain in gyldan-files.
 See [calling examples](../gyldan-log/dev-docs/API_USAGE_SKETCH.md) and
 [lifetime and delivery contract](../gyldan-log/dev-docs/DESIGN.md).
 
+## 12. Consistent formatting and vertical whitespace
+
+Use clang-format **19.1.5** for C++ formatting on Windows, WSL, macOS and
+Raspberry Pi. The formatter version is independent of the C++ compiler version.
+The workspace's [.clang-format](../.clang-format) is the canonical configuration;
+[.clang-format-version](../.clang-format-version) pins the formatter version.
+Every member repository containing maintained C++ sources keeps identical copies
+of both files at its root, so a standalone checkout has the same formatting.
+Update the canonical configuration and its member copies together.
+
+The style uses LLVM as its base, four-space indentation and a 100-column limit.
+Keep the existing brace placement. Every control-flow body still requires braces;
+formatting does not replace that source rule. Preserve include and using-declaration
+order, and keep string literals intact; an unbreakable literal may exceed the
+column limit.
+
+- Separate class, struct, enum and function definition blocks with one blank
+  line, including adjacent member-function definitions. In particular, multiline
+  functions must not run directly into the next definition.
+- Keep at most one consecutive blank line. Within functions, use blank lines to
+  separate meaningful groups of statements; authors choose those groups, and the
+  formatter preserves their spacing within that limit.
+- Keep empty functions compact, but expand nonempty functions and control-flow
+  bodies instead of packing them onto one line.
+
+The corresponding settings are:
+
+```yaml
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: Empty
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1
+SortIncludes: Never
+SortUsingDeclarations: Never
+BreakStringLiterals: false
+```
+
+Configure editors to use the pinned executable and the repository configuration.
+For a selected file, these commands apply the style and check it without editing:
+
+```sh
+clang-format --version
+clang-format --style=file -i path/to/header.h
+clang-format --style=file --dry-run --Werror path/to/header.h
+```
+
+The version output must match `.clang-format-version`. Use that same version for
+formatting checks run through GCI. Do not format generated sources, vendored
+dependencies, scratch probes or build output as part of a maintained-source pass.
+Keep broad formatting changes in their own commits, separate from behavior fixes.
+
+The initial preview in [key.h](../gyldan-core/include/gyldan/core/key.h) was
+reviewed and approved before the maintained-source formatting pass. Generated
+sources, vendored dependencies, scratch probes and build output remain excluded.
+The formatting pass does not enable a new repository-wide CI gate.
+
 ## A check to apply to new code
 
 Before a header is accepted, ask of each of these:
@@ -368,5 +429,5 @@ before the code is built on.
 - Rules for objects placed in mapped memory: which types are allowed, and
   whether constructors and destructors may do work. A concept excluding
   virtual functions and virtual bases was discussed and not decided.
-- Naming, formatting and file layout.
+- Naming and file layout. Formatting and vertical whitespace are covered by rule 12.
 - Rust. The only Rust rule so far is that a file stays under 1,000 lines.
