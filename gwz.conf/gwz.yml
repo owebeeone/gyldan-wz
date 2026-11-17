@@ -294,19 +294,29 @@ members:
     url: git@github.com:owebeeone/gyldan-query.git
     fetch: true
     push: true
-- id: mem_gyldan_log
+- private: true
+  id: mem_gyldan_log
   path: gyldan-log
   type: git
   source_id: src_gyldan_log
   active: true
   desired:
-    local_only: true
-  remotes: []
-- id: mem_gyldan_shared_py
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-log.git
+    fetch: true
+    push: true
+- private: true
+  id: mem_gyldan_shared_py
   path: gyldan-shared-py
   type: git
   source_id: src_gyldan_shared_py
   active: true
   desired:
-    local_only: true
-  remotes: []
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-shared-py.git
+    fetch: true
+    push: true
