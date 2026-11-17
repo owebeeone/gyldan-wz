@@ -1,6 +1,6 @@
 # The Gyldan repositories and how they relate
 
-Status reviewed **17 November 2026**. This workspace coordinates **23 active
+Status reviewed **18 November 2026**. This workspace coordinates **24 active
 member repositories**. The map includes normal source and documented assembly
 contracts; an arrow is not evidence that the whole database is already complete.
 
@@ -21,15 +21,15 @@ contracts; an arrow is not evidence that the whole database is already complete.
 | **Pale-green fill** | No production dependency on another Gyldan member. This is independent of completion. |
 | **A → B** | A directly uses B under the documented architecture/source contract. Some dependencies are supplied transitively by exported CMake targets. |
 | **Grey dependency arrows to Base** | Ordinary Base use, visually de-emphasized. |
-| **Amber dashed native edges** | Planned native Python integration, separate from the delivered pure Python package. |
+| **Amber dashed edges** | Planned integration: native Python bindings or Engine's proposed logging adapter. |
 | **Labelled optional / external dashed edges** | An optional binding or an external runtime/build/tool dependency. |
 
 All status borders have a larger stroke width of four. External tools have their
 own styling and are not included in the member status counts. Test-consumer
 arrows are omitted to keep the production graph legible.
 
-The three status groups contain **5 complete**, **15 stable with follow-up** and
-**3 in-progress** members. A dark-green border does not mean every native
+The three status groups contain **5 complete**, **19 stable with follow-up** and
+**0 in-progress** members. A dark-green border does not mean every native
 acceptance obligation has passed: Files' Windows durable directory creation
 and Testing's remaining helper requirements are explicit examples.
 
@@ -52,14 +52,15 @@ changing file. Scratch probes do not count as member implementations.
 | [gyldan-grow-list](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-grow-list) | Dark green | Immutable lists and histories; optional inline-newest representation deferred. |
 | [gyldan-object-table](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-object-table) | Dark green | Stable-ID adapter and 125-check integration baseline; qualify later changed bytes. |
 | [gyldan-generations](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-generations) | Dark green | Heap and mapped provider checkpoint delivered; native integration is no longer merely planned. |
-| [gyldan-files](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-files) | Dark green | Native/memory mechanisms delivered; required native durability acceptance limits remain. |
+| [gyldan-files](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-files) | Dark green | Native/memory mechanisms and Log dependency delivered; required native durability acceptance limits remain. |
 | [gyldan-catalog](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-catalog) | Dark green | Headers, inventory and creation delivered; provenance/multiple-folder extensions deferred. |
 | [gyldan-journal](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-journal) | Dark green | Streaming, two-barrier commits, positions and recovery; group commit deferred. |
-| [gyldan-mapped](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-mapped) | Dark green | Implemented native provider with 54-check platform evidence; Shared format coordination remains. |
+| [gyldan-mapped](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-mapped) | Dark green | Native provider, checkpoints and sealed repair; archived provider matrix passed all eleven normal profiles in both modes. Later logging changes need separate qualification. |
 | [gyldan-core](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-core) | Dark green | API/values/Query/record package delivered; policy wording and provider acceptance remain separate. |
-| [gyldan-engine](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-engine) | Amber | Model modules and new façade exist; integration and full qualification are active. |
-| [gyldan-memory](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-memory) | Amber | Heap assembly and conformance sources exist; capture/replay and final qualification remain. |
-| [gyldan-shared](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-shared) | Amber | Native database assembly and end-to-end recovery implementation remain. |
+| [gyldan-engine](../gyldan-engine/dev-docs/VALIDATION.md) | Dark green | Model, transactions, queries, history and merges delivered; qualified Memory checkpoint, later native-provider changes separately tested. |
+| [gyldan-memory](../gyldan-memory/dev-docs/VALIDATION.md) | Dark green | Heap database, capture/replay and same-session failure retry delivered; 13 GCI profiles / 24 configurations / 1,360 passed cases jointly with Engine. |
+| [gyldan-shared](../gyldan-shared/dev-docs/Validation.md) | Dark green | Native assembly/recovery checkpoint E passed all 13 profiles: 24 configurations / 1,104 cases. Newer logging integration is outside that evidence. |
+| [gyldan-log](../gyldan-log/dev-docs/VALIDATION.md) | Dark green | Independent structured logging with owned deferred capture and lazy context; 28 checks across seven Debug/Release profiles plus Clang sanitizers. Database integration remains follow-up. |
 | [gyldan-core-py](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-core-py) | Light green | Python contract, values, catalogue/history APIs and reusable suites delivered. |
 | [gyldan-test-py](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-test-py) | Light green | Pure Python reference store and memory catalogue delivered. |
 | [gyldan-python](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-python) | Dark green | Pure object/query/folder layer delivered; native binding and richer declarations remain. |
@@ -79,7 +80,7 @@ The main layers are:
 3. **Native file layer:** Files, Catalog, Journal and Mapped.
 4. **C++ model and assemblies:** Core, Engine, Memory and Shared.
 5. **Python:** Core Py, Test Py and the object/native-integration package.
-6. **Development support:** Testing and GCI.
+6. **Diagnostics and development support:** Log, Testing and GCI.
 
 Core directly uses Query's real condition vocabulary; Query does not depend on
 Core. Engine supplies the captured model/schema readers and uses the shared
@@ -97,9 +98,14 @@ for the future native package. Core's Taut edge denotes its generated-code and
 compiled-foundation ownership, not a runtime Python-package requirement for
 ordinary C++ consumers.
 
-The five members independent of other Gyldan production packages are **Base,
-BigInt, Key Encoding, Core Py and GCI**. The first four use their language's
-standard library; GCI also uses external Python/build/SSH tooling.
+The six members independent of other Gyldan production packages are **Base,
+BigInt, Key Encoding, Core Py, Log and GCI**. Log uses the C++ standard library
+and threads; GCI also uses external Python/build/SSH tooling.
+
+Files now directly links `gyldan::log`. Engine is the proposed database/model
+logging integration point; that amber dashed edge is not an implemented
+dependency. Log has no dependency on Engine, Core, Base or Files. See the
+[logging integration proposal](../gyldan-log/dev-docs/GYLDAN_INTEGRATION.md).
 
 The graph is acyclic. Engine and Memory have no production path to Files,
 Catalog, Journal or Mapped. Persistent data structures know no model or files.
@@ -108,18 +114,22 @@ header-only C++23, with explicit compiled native Files and Taut foundation parts
 
 ## What is needed for a working system
 
-- **Usable now:** the qualified Python reference database/object layer and the
-  component libraries.
-- **First native database:** finish the current Engine/Memory integration and
-  qualify actual Core conformance, logical capture/replay, lifecycle and consumers.
-- **Durable multiprocess database:** assemble Shared with native journal marks,
-  publication/recovery, rebuild/readiness, retained readers and fault/process tests.
+- **Usable now:** the qualified Python reference database/object layer, component
+  libraries and the [Engine/Memory working checkpoint](../gyldan-engine/dev-docs/TESTING_CHECKPOINT.md).
+  The latter includes real storage bindings, Core conformance, logical
+  capture/replay, lifecycle, history, queries, merges and package consumers.
+- **Native file database:** Shared's composed model/recovery and standalone
+  providers have completed archived qualification: Shared E has 1,104 passing
+  cases; providers have 5,918. Pi ext4/Btrfs reused the XFS-built primary artifacts
+  for complete runtime filesystem tests. The newer logging integration needs
+  separate qualification. Controlled faults do not certify physical power-cut survival.
 - **Native Python product:** reconcile native versus Python parent/history/metadata
   contracts, implement the bindings and rerun the object/conformance suites.
 
 Optional migrations, physical query indexes, snapshot accelerators, space
 reclamation, automatic larger segments and sealed-tail trimming remain outside
-the agreed first Memory milestone. Required native acceptance gaps remain
+the agreed first Memory milestone. Power-off recovery/rebuild is not a Memory
+testing checkpoint gate. Required native acceptance gaps remain
 visible rather than being renamed optional deferrals. See the
 [delivery milestones](REPOSITORY_STATUS_AND_ROADMAP.md#delivery-plan-to-a-working-gyldandb).
 

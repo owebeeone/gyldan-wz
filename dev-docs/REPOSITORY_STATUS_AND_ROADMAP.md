@@ -1,9 +1,9 @@
 # GyldanDB: repository status and delivery roadmap
 
-Survey date: **17 November 2026**. This is a survey of all **23 active member
+Survey date: **18 November 2026**. This is a survey of all **24 active member
 repositories**, their normal sources, build definitions, requirements, API
 documents and recorded validation. `gyldan-wz` coordinates them and is not a
-24th library. Scratch probes do not count as delivered implementations.
+25th library. Scratch probes do not count as delivered implementations.
 
 Engine and Memory are changing concurrently. The survey includes their visible
 working-tree sources, including new files, without treating those files as a
@@ -17,6 +17,36 @@ Related documents: [product overview](../README.md),
 [member/dev-docs inventory](workspace-inventory.md), and
 [agreed Engine/Memory decisions](../gyldan-engine/dev-docs/ENGINE_MEMORY_DECISIONS.md).
 
+## Working-checkpoint refresh
+
+This update supersedes the earlier implementation/qualification assertions in
+this survey's detailed profiles and milestones. Consult the linked owner records
+for exact tested sources; later working-tree edits do not inherit earlier results.
+
+- **Engine and Memory are usable for regular testing.** Their pinned working
+  checkpoint passed 13 GCI profiles, 24 configurations and 1,360 CTest cases,
+  including capture/replay, Core conformance, lifecycle, queries, history,
+  merges and consumers. Power-off recovery/rebuild is outside this Memory gate.
+  See [checkpoint](../gyldan-engine/dev-docs/TESTING_CHECKPOINT.md) and
+  [validation](../gyldan-engine/dev-docs/VALIDATION.md).
+- **Shared's frozen checkpoint E is qualified.** All 13 profiles passed:
+  24 configurations / 1,104 cases, zero failures, errors or skips. Standalone
+  provider qualification passed 88 XML reports / 5,918 cases. Pi ext4/Btrfs used
+  the XFS-built primary artifacts for complete runtime filesystem tests; these
+  are not separate primary compilations. Newer logging/dependency changes are
+  excluded. Windows durable directory creation remains a Files limitation;
+  controlled faults do not certify physical power-cut survival. See
+  [Shared validation](../gyldan-shared/dev-docs/Validation.md).
+- **Log is the new independent member.** Structured logging, owned deferred
+  capture and lazy context passed 28 checks on seven profiles in both modes
+  plus Clang sanitizers. Files now directly links Log; Engine integration is
+  planned. See [Log validation](../gyldan-log/dev-docs/VALIDATION.md) and
+  [integration proposal](../gyldan-log/dev-docs/GYLDAN_INTEGRATION.md).
+
+The current map has **5 light-green, 19 dark-green and 0 amber** member nodes.
+The older detailed discussion below remains background for deferred work, not
+an assertion that Memory or Shared lack implementations.
+
 ## Overall position
 
 The foundations are substantially implemented. Values, ordered keys, store
@@ -26,9 +56,9 @@ to restart those libraries to build the database.
 
 The **pure Python reference database and object layer are usable now**. They
 exercise the model without C++, native files or durable recovery. Engine and
-Memory now contain real model, façade and conformance sources; their remaining
-work is integration and qualification. Shared still needs its native assembly
-and recovery implementation. The native Python bridge follows those concrete
+Memory also provide a qualified C++ testing checkpoint. Shared has a working
+native assembly and recovery checkpoint, with qualification complete for its
+frozen source. Later logging integration is separately unqualified. The native Python bridge follows those concrete
 backends and must reconcile the remaining C++/Python contract differences.
 
 This yields three distinct delivery targets:
@@ -36,11 +66,11 @@ This yields three distinct delivery targets:
 | Target | Position | What establishes it |
 | --- | --- | --- |
 | Python reference database and object layer | Delivered reference/package scope | Core Py, Test Py and Python installed-wheel qualification |
-| First native C++ database in memory | In progress | Engine/Memory Core conformance, capture/replay, lifecycle and current-source platform qualification |
+| First native C++ database in memory | Qualified working checkpoint | Engine/Memory: 13 profiles, 24 configurations, 1,360 passing cases |
 | Durable multiprocess database and native Python product | Assembly/integration remains | Shared recovery/process acceptance, native durability limits, then Python binding conformance on Memory/Shared |
 
 A component's completion is not proof that the assembled database has passed
-its end-to-end tests. Conversely, Shared's unfinished recovery does not make a
+its end-to-end tests. Conversely, Shared's remaining qualification does not make a
 completed generic B+ tree or Journal implementation unfinished.
 
 ## Map status and evidence rules
@@ -53,7 +83,7 @@ The SVG and its [Graphviz source](repo-map.dot) use the following borders:
 | **Dark green — Stable, with deferred/open work** | A usable delivered component has documented follow-up. This can be optional future work, downstream qualification or an explicitly identified remaining requirement. It does not mean every requirement has passed. |
 | **Amber — In progress** | Required implementation, assembly or current-source integration is actively incomplete. |
 
-There are **5 light-green**, **15 dark-green** and **3 amber** member nodes.
+There are **5 light-green**, **19 dark-green** and **0 amber** member nodes.
 Green **fill** independently means no production dependency on another Gyldan
 member. Status borders and dependency independence are different facts.
 
@@ -98,14 +128,22 @@ native bindings are identified separately in the graph and profiles.
 | gyldan-journal | Stable | Streaming transactions, two barriers, replay and recovery | Group commit and Shared integration |
 | gyldan-mapped | Stable | Native segment provider, admission, sealing and readiness | Shared format coordination; deferred storage features |
 | gyldan-core | Stable | C++ model/API, Query binding, records and conformance package | Policy wording alignment and concrete provider acceptance |
-| gyldan-engine | In progress | Model modules, storage composition and new provider façade | Complete integration and full nondeferred qualification |
-| gyldan-memory | In progress | Real heap assembly, services, façade and conformance fixtures | Public capture/replay and complete current-source qualification |
-| gyldan-shared | In progress | Detailed requirements/design; native providers available | Implement and qualify the native assembly |
+| gyldan-engine | Stable | Qualified model/provider checkpoint over real storage structures | Deferred indexes/migrations; later native-provider changes qualified separately |
+| gyldan-memory | Stable | Qualified heap database with public capture/replay | Deferred enhancements; no native power-off recovery gate |
+| gyldan-shared | Stable | Frozen E native assembly/recovery checkpoint qualified on all 13 profiles | Qualify later logging integration; retain native capability limits |
+| gyldan-log | Stable | Independent structured logging and lazy context, seven-profile qualification | Database routing/Engine integration; current Files wiring |
 | gyldan-core-py | Complete | Python contract, values, query algebra and reusable suites | Native providers must implement the delivered contract |
 | gyldan-test-py | Complete | Pure Python reference database and memory catalogue | Native durability is outside its scope |
 | gyldan-python | Stable | Pure object/query/folder layer with generated classes | Native bindings and richer declaration support |
 | gyldan-testing | Stable | Reusable C++ test worlds, assertions and build checks | Remaining file/process helpers |
 | gyldan-gci | Complete | Installable parallel cross-host test runner | Current test-source/report evidence needs to stay aligned |
+
+## Earlier detailed survey
+
+The profiles and delivery milestones below were recorded before the working
+checkpoint and Log integration. Their implementation/evidence statements are
+historical; the refresh above and each owner's current validation record take
+precedence. Deferred-feature discussions remain useful planning background.
 
 ## Values, query algorithms and persistent structures
 

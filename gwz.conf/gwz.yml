@@ -302,3 +302,11 @@ members:
   desired:
     local_only: true
   remotes: []
+- id: mem_gyldan_shared_py
+  path: gyldan-shared-py
+  type: git
+  source_id: src_gyldan_shared_py
+  active: true
+  desired:
+    local_only: true
+  remotes: []
