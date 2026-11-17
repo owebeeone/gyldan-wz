@@ -17,13 +17,13 @@ below. Each is a member of this workspace and has its requirements in its own
 - **Thick light-green borders mean mostly done within the delivered scope:**
   gyldan-base, gyldan-bigint, gyldan-key-encoding, gyldan-store,
   gyldan-radix-map, gyldan-object-table, gyldan-grow-list, gyldan-bplus-tree, gyldan-query,
-  gyldan-catalog, gyldan-gci, gyldan-core-py, gyldan-test-py, the pure object/query/folder layer
+  gyldan-catalog, gyldan-journal, gyldan-gci, gyldan-core-py, gyldan-test-py, the pure object/query/folder layer
   of gyldan-python and the initial gyldan-testing support slice. This is not
   acceptance of every future feature or native Python bindings.
 - **Thick yellow borders mean in progress, not done:** required implementation,
   API, integration or acceptance work remains. This currently
   includes gyldan-files, gyldan-core, gyldan-generations,
-  gyldan-engine, gyldan-memory and gyldan-journal.
+  gyldan-engine and gyldan-memory.
 - **Grey borders mean design/planned work**, including reviewed probes that
   have not become a current member implementation.
 - **Green fill means independent of other Gyldan production libraries** and
@@ -70,7 +70,7 @@ matrix or GitHub Actions was run or checked for this map refresh.
 | gyldan-bplus-tree | Green | Committed implementation (`f73aa5c`): interned reference keys, immutable descriptors, radix/shared_ptr bindings, splits/merges and atomic pool/index preparation. All 30 checks pass in seven-platform Debug/Release and sanitizers; [validation](../gyldan-bplus-tree/dev-docs/VALIDATION.md). |
 | gyldan-generations | Yellow — in progress | Heap-backed AllocationStore, pointers, snapshots and writer implemented; 75 checks pass across seven-platform Debug/Release and sanitizers. Sealing, native mapped/cross-process and downstream integration gates remain; [validation](../gyldan-generations/dev-docs/VALIDATION.md). |
 | gyldan-object-table | Green — mostly done | Committed stable-ID CopyingStore adapter, first-write copying, independent checking and owner-held state. All 69 checks pass across eleven environments in Debug/Release, plus Clang sanitizers. Generations rollover and engine publication remain consumer integration checks; [validation](../gyldan-object-table/dev-docs/VALIDATION.md), [API](../gyldan-object-table/dev-docs/API.md). |
-| gyldan-journal | Yellow — in progress | Normal-source format, reader/writer/checkpoint headers, CMake and tests exist; acceptance validation is not yet recorded. [Probe assessment](../gyldan-journal/dev-docs/PROBE_REVIEW.md). |
+| gyldan-journal | Green — delivered scope complete | Header-only transactional log, two-barrier commits, replay, checkpoints and conservative recovery pass all 48 checks across eleven environments in Debug/Release, plus sanitizers. Shared/engine publication integration remains downstream; [validation](../gyldan-journal/dev-docs/VALIDATION.md), [probe assessment](../gyldan-journal/dev-docs/PROBE_REVIEW.md). |
 | gyldan-mapped | Grey | Design; no normal-source implementation/build. |
 | gyldan-engine | Yellow — in progress | Being implemented by another agent, as confirmed by the user; no completed provider acceptance is claimed here. |
 | gyldan-memory | Yellow — in progress | Being implemented alongside Engine by another agent; concrete Core conformance remains the completion gate. |

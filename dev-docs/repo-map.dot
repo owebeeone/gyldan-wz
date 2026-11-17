@@ -38,7 +38,7 @@ digraph gyldan_repos {
         label = "Files and shared memory (no model)";
         style = "rounded,filled"; color = "#c9dcc0"; fillcolor = "#f1f7ee";
         mapped  [label = "gyldan-mapped\nsegment files, collections, tiers"];
-        journal [label = "gyldan-journal\nrecord log implementation in progress\nacceptance validation pending"];
+        journal [label = "gyldan-journal\ntransactional log and recovery\n11-environment conformance passes"];
         catalog [label = "gyldan-catalog\ncommon header, inventory and creation\n11-environment conformance passes"];
         files   [label = "gyldan-files\nfiles, mapping, locks, sync\nimplemented; durability gates remain"];
     }
@@ -172,7 +172,7 @@ digraph gyldan_repos {
     files   [color = "#facc15", penwidth = 4];
     gens    [color = "#facc15", penwidth = 4];
     table   [color = "#86efac", penwidth = 4];
-    journal [color = "#facc15", penwidth = 4];
+    journal [color = "#86efac", penwidth = 4];
     corepy  [color = "#86efac", penwidth = 4];
     testpy  [color = "#86efac", penwidth = 4];
     python  [color = "#86efac", penwidth = 4];

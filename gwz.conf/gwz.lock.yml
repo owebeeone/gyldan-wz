@@ -105,7 +105,7 @@ members:
     path: gyldan-journal
     source_id: src_gyldan_journal
     source_kind: git
-    commit: 390f887169618c41e5a0295303765446cdaf4538
+    commit: 356aced3e1d5813981afa5ed9f4969514e1cf071
     branch: main
     detached: false
     dirty: false
