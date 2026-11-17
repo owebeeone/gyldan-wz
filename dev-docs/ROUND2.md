@@ -521,6 +521,16 @@ destruction were not confused with persistent-node restrictions.
   `post_name_file_required`; BasicFolders::make refuses it. Other passing
   Windows validation does not establish this guarantee. This is an existing
   documented limitation, separate from the numbered new findings.
+
+  **Resolution note — 18 November 2026:** A later Files change implements and
+  qualifies fresh recursive creation and existing-path repair on local NTFS.
+  ReFS and remote Windows filesystems remain unsupported; actual Windows 10
+  is unverified because both tested hosts run Windows 11. See the
+  [creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+  and [Files rationale](../gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
+  This note updates that limitation only; the original review date, findings,
+  source tuple and results remain unchanged.
+
 - **Creation-order policy is no longer merely a conversational ambiguity.**
   Current ENG-44 explicitly selects local committed creations first. R2-019
   records the reference provider's contradictory implementation/design, rather

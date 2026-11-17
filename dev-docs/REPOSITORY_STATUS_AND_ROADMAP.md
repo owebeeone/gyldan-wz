@@ -34,8 +34,12 @@ for exact tested sources; later working-tree edits do not inherit earlier result
   provider qualification passed 88 XML reports / 5,918 cases. Pi ext4/Btrfs used
   the XFS-built primary artifacts for complete runtime filesystem tests; these
   are not separate primary compilations. Newer logging/dependency changes are
-  excluded. Windows durable directory creation remains a Files limitation;
-  controlled faults do not certify physical power-cut survival. See
+  excluded. A later Files fix implements and qualifies Windows durable directory
+  creation on local NTFS; ReFS and remote filesystems remain unsupported, and
+  actual Windows 10 remains unverified because both tested hosts run Windows 11.
+  See the [creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+  and [Files rationale](../gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
+  Controlled faults do not certify physical power-cut survival. See
   [Shared validation](../gyldan-shared/dev-docs/Validation.md).
 - **Log is the new independent member.** Structured logging, owned deferred
   capture and lazy context passed 28 checks on seven profiles in both modes
@@ -94,8 +98,9 @@ The report distinguishes four kinds of remaining work:
 - **Integration:** implemented components still need to be assembled and tested
   together, such as the native journal-to-Engine adapter.
 - **Required acceptance:** a current requirement remains unproven or unsupported,
-  such as Windows durable recursive directory creation. This is not relabelled
-  an optional enhancement.
+  such as device power-loss survival. Local NTFS recursive directory
+  creation is now qualified; ReFS/remote support and actual Windows 10 coverage
+  are not established. Required acceptance is not relabelled an optional enhancement.
 - **Out of scope:** another component owns the feature, or the product does not
   promise it. BigInt arithmetic operators outside its stated contract are an
   example; they are not an unfinished database milestone.
@@ -123,7 +128,7 @@ native bindings are identified separately in the graph and profiles.
 | gyldan-grow-list | Stable | Immutable lists, keyed histories and radix slots | Optional inline-newest representation |
 | gyldan-object-table | Stable | Stable-ID copying adapter and Generations integration | Location cache; qualification of latest integration edits |
 | gyldan-generations | Stable | Heap and native mapped provider checkpoint | Future capacity/tail features; assembled recovery qualification |
-| gyldan-files | Stable | Native/memory file, mapping, lock and durability mechanisms | Required native durability acceptance gaps remain |
+| gyldan-files | Stable | Native/memory file, mapping, lock and durability mechanisms; local NTFS creation qualified | ReFS/remote creation unsupported; actual Windows 10 unverified; other native acceptance limits remain |
 | gyldan-catalog | Stable | Common headers, inventories, relationships and staged creation | Provenance families, multiple folders/parents |
 | gyldan-journal | Stable | Streaming transactions, two barriers, replay and recovery | Group commit and Shared integration |
 | gyldan-mapped | Stable | Native segment provider, admission, sealing and readiness | Shared format coordination; deferred storage features |
@@ -332,15 +337,23 @@ Its native target contains compiled platform code.
 **Evidence.** [Validation](../gyldan-files/dev-docs/VALIDATION.md) records 47
 checks across eleven Debug/Release environments plus Clang sanitizers,
 covering operations, locks, mappings, partial failures, staging, retained
-ownership and consumers.
+ownership and consumers. The later directory-creation regression matrix passed
+15 effective profiles in Debug/Release: 2,598 checks and 48 expected filesystem
+profile skips. Fresh installed-Python creation acceptance passed 448 cases
+across eight profiles in both modes. See the
+[creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+for the exact sources, retry evidence and qualification limits.
 
-**Required acceptance still open.** Windows durable recursive directory
-creation remains unsupported: the provider reports
-`IoError(sync_folder, operation_not_supported)`. Native tests using precreated
-directories do not satisfy Shared's requirement to durably create missing
-ancestors. Windows reboot/hibernation/Fast Startup boot identity and actual
-device power-loss survival also remain qualified. These are required native
-acceptance concerns, not optional performance work.
+**Native acceptance boundary.** Windows durable recursive directory creation
+is implemented and qualified on local NTFS, including fresh missing ancestors
+and existing-path repair. ReFS and remote filesystems remain unsupported for
+the strict directory barrier. Both Windows hosts run Windows 11 25H2 build
+26200.9974; legacy `win10` profile names do not qualify actual Windows 10.
+The [Files rationale](../gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md)
+explains the documented API composition and filesystem guard. Windows
+reboot/hibernation/Fast Startup boot identity and actual device power-loss
+survival remain separate acceptance concerns. Passing creation tests does not
+establish physical power-cut survival.
 
 **Deferred.** Sealed-tail truncation and cross-process mapping-lifetime
 coordination are deferred; ordinary truncate/sync primitives exist. Memory has
@@ -800,10 +813,11 @@ state and never a partial candidate. Verify interprocess writer exclusion,
 read-only no-mutation behavior, independent unit concurrency, outcome lookup,
 retained stale views, fork detach, exact sealed repair and canonical replay.
 
-Resolve Files' Windows durable ancestor-creation gap or explicitly constrain
-and agree the supported native creation contract; a precreated-directory
-workaround is not full acceptance of the current requirement. Keep actual
-device/boot/filesystem claims within the evidence established.
+Files' Windows durable ancestor creation is now qualified on local NTFS using
+fresh paths, rather than a precreated-directory workaround. Preserve the strict
+unsupported refusal for ReFS and remote filesystems; actual Windows 10 coverage
+remains unverified. Follow the [creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+and keep actual device/boot/filesystem claims within the evidence established.
 
 ### Milestone 4 — deliver the native Python product
 

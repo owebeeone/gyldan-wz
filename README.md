@@ -151,6 +151,13 @@ The survey links existing validation reports; it did not rerun the suites or
 inspect GitHub Actions. Those reports qualify their recorded source and scope,
 not every concurrently changing file in this checkout.
 
+Windows fresh database creation is now implemented and qualified on **local
+NTFS**, including missing ancestors and an existing-path retry. ReFS and remote
+Windows filesystems remain unsupported for this strict directory barrier.
+Both tested Windows hosts run Windows 11; actual Windows 10 qualification remains
+unverified. See the [creation validation](gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+and [Files implementation rationale](gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
+
 ## Getting to the native database
 
 1. Finish and qualify Engine/Memory: real Core conformance, rollback, sessions,
@@ -158,7 +165,8 @@ not every concurrently changing file in this checkout.
 2. Assemble Shared: Catalog discovery, per-unit locks, native journal adaptation,
    durable-before-visible publication, recovery, rebuild and retained readers.
 3. Close the native acceptance gaps, including the agreed transaction-head
-   layout, failure-state coordination and Windows durable ancestor creation.
+   layout and failure-state coordination. Preserve the local NTFS creation
+   boundary and qualify additional Windows environments separately.
 4. Bind Memory/Shared to the Python contract and run the full object/conformance
    suites against those real backends.
 

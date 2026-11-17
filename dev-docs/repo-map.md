@@ -30,8 +30,12 @@ arrows are omitted to keep the production graph legible.
 
 The three status groups contain **5 complete**, **19 stable with follow-up** and
 **0 in-progress** members. A dark-green border does not mean every native
-acceptance obligation has passed: Files' Windows durable directory creation
-and Testing's remaining helper requirements are explicit examples.
+acceptance obligation has passed: Files' unqualified Windows filesystems and
+Testing's remaining helper requirements are explicit examples. Windows durable
+directory creation is implemented and qualified on local NTFS; ReFS and remote
+filesystems remain unsupported. Both tested hosts run Windows 11, so actual
+Windows 10 remains unverified. See the [creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+and [Files rationale](../gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
 
 ## Implementation status
 
@@ -52,7 +56,7 @@ changing file. Scratch probes do not count as member implementations.
 | [gyldan-grow-list](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-grow-list) | Dark green | Immutable lists and histories; optional inline-newest representation deferred. |
 | [gyldan-object-table](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-object-table) | Dark green | Stable-ID adapter and 125-check integration baseline; qualify later changed bytes. |
 | [gyldan-generations](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-generations) | Dark green | Heap and mapped provider checkpoint delivered; native integration is no longer merely planned. |
-| [gyldan-files](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-files) | Dark green | Native/memory mechanisms and Log dependency delivered; required native durability acceptance limits remain. |
+| [gyldan-files](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-files) | Dark green | Native/memory mechanisms and Log dependency delivered; local NTFS creation qualified, ReFS/remote creation unsupported. |
 | [gyldan-catalog](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-catalog) | Dark green | Headers, inventory and creation delivered; provenance/multiple-folder extensions deferred. |
 | [gyldan-journal](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-journal) | Dark green | Streaming, two-barrier commits, positions and recovery; group commit deferred. |
 | [gyldan-mapped](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-mapped) | Dark green | Native provider, checkpoints and sealed repair; archived provider matrix passed all eleven normal profiles in both modes. Later logging changes need separate qualification. |

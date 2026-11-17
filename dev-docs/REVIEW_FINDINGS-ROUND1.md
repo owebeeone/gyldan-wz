@@ -309,6 +309,16 @@ These are separate from the 17 newly recorded findings:
    `IoError(sync_folder, operation_not_supported)`. Passing other Windows Files
    tests does not close **FILES-25/26** or the corresponding Shared durability
    requirement. This was already documented, not newly discovered here.
+
+   **Resolution note — 18 November 2026:** A later Files change implements and
+   qualifies fresh recursive creation and existing-path repair on local NTFS.
+   ReFS and remote Windows filesystems remain unsupported; actual Windows 10
+   is unverified because both tested hosts run Windows 11. See the
+   [creation validation](../gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+   and [Files rationale](../gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
+   This note updates that limitation only; the original review date, findings
+   and results above remain unchanged.
+
 2. **Creation-order policy needs cross-repository alignment.**
    [gyldan-test-py DESIGN.md](../gyldan-test-py/dev-docs/DESIGN.md), around
    line 209, specifies ancestor-first instance listing, which its implementation
