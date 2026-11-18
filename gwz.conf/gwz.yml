@@ -23,7 +23,7 @@ members:
   source_id: src_gyldan_base
   active: true
   desired:
-    branch: main
+    commit: 657a9784d09da30594036fbd5215707c10385102
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-base.git
@@ -35,7 +35,7 @@ members:
   source_id: src_gyldan_bigint
   active: true
   desired:
-    branch: main
+    commit: 3b1ba7222e7cf22acd4e1a47cedcc01148a6c383
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-bigint.git
@@ -59,7 +59,7 @@ members:
   source_id: src_gyldan_store
   active: true
   desired:
-    branch: main
+    commit: 81b735f302bbacd8ad96b04bb195e3cdc9e52796
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-store.git
@@ -83,7 +83,7 @@ members:
   source_id: src_gyldan_bplus_tree
   active: true
   desired:
-    branch: main
+    branch: codex/radix-look-aside
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-bplus-tree.git
@@ -95,7 +95,7 @@ members:
   source_id: src_gyldan_grow_list
   active: true
   desired:
-    branch: main
+    commit: 7959f31c5a20dc636c15850ea7dad0b4c05101d8
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-grow-list.git
@@ -107,7 +107,7 @@ members:
   source_id: src_gyldan_object_table
   active: true
   desired:
-    branch: main
+    commit: 3dbd38a617ecae66b76e5c9c44875fcab10c1af2
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-object-table.git
@@ -119,7 +119,7 @@ members:
   source_id: src_gyldan_files
   active: true
   desired:
-    branch: main
+    commit: dba3d968046acad9ffa99ab74ceb2857705de28e
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-files.git
@@ -131,7 +131,7 @@ members:
   source_id: src_gyldan_catalog
   active: true
   desired:
-    branch: main
+    commit: a11564beebe5a10384d215947d578d27e9991c0d
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-catalog.git
@@ -143,7 +143,7 @@ members:
   source_id: src_gyldan_journal
   active: true
   desired:
-    branch: main
+    commit: b441bb7322a9dd60b7c967ba415f6adfb19c7382
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-journal.git
@@ -155,7 +155,7 @@ members:
   source_id: src_gyldan_mapped
   active: true
   desired:
-    branch: main
+    commit: dba14d8c1f2ef0e2cff2a780483de8d45323b7a3
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-mapped.git
@@ -167,7 +167,7 @@ members:
   source_id: src_gyldan_core
   active: true
   desired:
-    branch: main
+    commit: 73396f06d37c9fa54e6e324b668c6bff9233424c
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-core.git
@@ -179,7 +179,7 @@ members:
   source_id: src_gyldan_engine
   active: true
   desired:
-    branch: main
+    commit: 50dd670637ec0b07ad9837cd81f788f783450cb6
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-engine.git
@@ -191,7 +191,7 @@ members:
   source_id: src_gyldan_memory
   active: true
   desired:
-    branch: main
+    commit: d5316f0a7c3c406a60120c17a429f861abebc704
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-memory.git
@@ -203,7 +203,7 @@ members:
   source_id: src_gyldan_shared
   active: true
   desired:
-    branch: main
+    commit: 4ca4edaa637e7bb0b9084dc9af2ce9f47337d705
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-shared.git
@@ -215,7 +215,7 @@ members:
   source_id: src_gyldan_core_py
   active: true
   desired:
-    branch: main
+    commit: 9ca695075b4d1d55ab40cad548c09c74417e753a
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-core-py.git
@@ -227,7 +227,7 @@ members:
   source_id: src_gyldan_test_py
   active: true
   desired:
-    branch: main
+    commit: af598753c508e6ed69f7b0988a208c00d7247293
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-test-py.git
@@ -239,7 +239,7 @@ members:
   source_id: src_gyldan_python
   active: true
   desired:
-    branch: main
+    commit: a20384c5e1e7c00bab8d243a8a50f409e97e5dab
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-python.git
@@ -251,7 +251,7 @@ members:
   source_id: src_gyldan_radix_map
   active: true
   desired:
-    branch: main
+    branch: codex/radix-look-aside
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-radix-map.git
@@ -263,7 +263,7 @@ members:
   source_id: src_gyldan_testing
   active: true
   desired:
-    branch: main
+    commit: 2c98b28de072dd72bd621d706ff4df9fe2055704
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-testing.git
@@ -276,7 +276,7 @@ members:
   source_id: src_gyldan_gci
   active: true
   desired:
-    branch: main
+    commit: 7c1028789fa658cfdeda0fe5dc172a7c81a707b2
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-gci.git
@@ -288,7 +288,7 @@ members:
   source_id: src_gyldan_query
   active: true
   desired:
-    branch: main
+    commit: cdff250881224b08d22f42c036470508484fb6b8
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-query.git
@@ -301,7 +301,7 @@ members:
   source_id: src_gyldan_log
   active: true
   desired:
-    branch: main
+    commit: 93abf12d6c561e78d8b94664e6c8775c2ca5d525
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-log.git
@@ -314,7 +314,7 @@ members:
   source_id: src_gyldan_shared_py
   active: true
   desired:
-    branch: main
+    commit: 8a92288dda943cb435be0886fedffbed7f04467b
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-shared-py.git
@@ -327,7 +327,7 @@ members:
   source_id: src_gyldan_docs
   active: true
   desired:
-    branch: main
+    commit: be11af5bfea7b2da3d3dcdc03d151d364f9fdb60
   remotes:
   - name: origin
     url: git@github.com:owebeeone/gyldan-docs.git
