@@ -231,7 +231,7 @@ members:
     path: gyldan-testing
     source_id: src_gyldan_testing
     source_kind: git
-    commit: 19f8213feb6093f35c292f2f10ac29cf15ed3174
+    commit: 2c98b28de072dd72bd621d706ff4df9fe2055704
     branch: main
     detached: false
     dirty: false

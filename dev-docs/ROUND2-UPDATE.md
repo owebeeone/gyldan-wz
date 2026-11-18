@@ -1,26 +1,19 @@
 # Round Two bug update
 
 18 November 2026. The [Round Two review](ROUND2.md) is the baseline. Of its
-33 open findings, **13 have previously recorded fixes, 11 have locally
-committed fixes, one was closed as intended behavior, and eight remain
-unfixed**.
+33 open findings, **13 have previously recorded fixes, 13 have locally
+committed fixes, three were closed by disposition, and four remain unfixed**.
 
 The current release target for fixes in this update is alpha on `main`.
 
 ## Open queue, in priority order
 
 This order weighs impact on current database and validation paths. The
-coordination notes flag overlap with the active ReFS work. Start with
-**R1-016** for the highest-ranked finding without an active workstream.
-The original ranks are retained for discussion. The empty GCI matrix and
-logging capture failure are in the bottom group at the owner's direction.
+original ranks are retained for discussion. All three unassigned findings
+were moved to the bottom group at the owner's direction.
 
 | Original rank | Finding | Why it matters now |
 | ---: | --- | --- |
-| 17 | **R1-016 · Testing allocator counters** | Cross-thread destruction can underflow or leave phantom live bytes in test accounting. |
-| 18 | **R2-016 · Memory fork coverage** | The full session lifecycle lacks an injectable process token for testing on systems without fork. |
-| 19 | **R2-008 · Core change-number binding** | The facade prevents narrow change-number bindings used to test exhaustion. |
-| 20 | **R1-017 · Source rule checker** | An unrelated loop can be mistaken for a do-while terminator, weakening the brace check. |
 | 5 | **R1-014 · GCI empty test matrix** | A profile with no presets can report success without running any tests. Moved to the bottom group by the owner. |
 | 8 | **R2-003 · Log capture failures · P3+** | Replacing or disconnecting a route during capture can lose failure evidence or attribute it to the wrong destination. Reprioritized from P2 by the owner. |
 | 21 | **R2-009 · Core Python negation · P3+** | Invalid operands can return an integer instead of a named validation error. Reprioritized to last by the owner. |
@@ -75,6 +68,16 @@ logging capture failure are in the bottom group at the owner's direction.
   boolean and character types. Windows and WSL each passed all 79 tests.
   Base `b97dcd2`.
 
+- **R1-016 · Testing allocator counters.** Cross-thread frees debit the
+  allocating thread's counter even after that thread exits. Testing `1f4e1a6`.
+- **R1-017 · Source rule checker.** A trailing `while` is exempt only when
+  the preceding brace closes a `do` body. The regression catches an unbraced
+  `while` after an unrelated `if` block and preserves nested `do-while` loops.
+  Testing `2c98b28`.
+
+The full Testing suite passed all 12 checks on Windows and on WSL with
+address and undefined behavior sanitizers.
+
 ## Work already being handled
 - **R1-013 · Files fork teardown** has a [fork policy study](FORK_POLICY_STUDY.md).
   The finding remains open pending a supported-lifecycle decision.
@@ -99,6 +102,8 @@ logging capture failure are in the bottom group at the owner's direction.
 | **R2-011 · B+ tree inspection lifetimes** | Temporary contexts are rejected in `7bafa3b`. |
 | **R2-019 · Python reference creation order** | Local-first order agrees with Engine in `2da88df`. |
 | **R2-017 · Catalog reserved logs name** | Closed as intended behavior. CAT-57 reserves the name for diagnostic logging in `3f794cd`, with the review disposition in `518dd79`. |
+| **R2-016 · Memory fork coverage** | Closed by requirements change. MEM-14 uses the existing real POSIX fork test for session lifecycle coverage. |
+| **R2-008 · Core change-number binding** | Closed as a non-issue. Core can keep its fixed change-number type across the provider and handle APIs. |
 
 Round Two had already recorded **R1-001, R1-003, R1-006 and R1-007** as fixed
 in source. Those four are outside the 33-finding count.
