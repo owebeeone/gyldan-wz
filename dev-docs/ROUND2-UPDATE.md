@@ -87,7 +87,7 @@ logging capture failure are in the bottom group at the owner's direction.
 | **R2-001 · Engine failed commit preparation** | Rolls back and releases the writer in `e35b4c7`. |
 | **R2-002 · Engine repeated close** | Already-closed handles are a no-op in `a3cdc2b`. |
 | **R2-006 · Python collection references** | Collection references resolve through the owning handle in `a20384c`. |
-| **R1-004 · Shared recovery** | Published Journal `b441bb7` and Shared `c120deb` reject a saved anchor that skips a journal commit. Windows passed 72 Journal tests and six focused Shared checks. Sync the workspace pins after the staged ReFS work lands. |
+| **R1-004 · Shared recovery** | Published Journal `b441bb7` and Shared `c120deb` reject a saved anchor that skips a journal commit. Windows passed 72 Journal tests and six focused Shared checks. The workspace pins include Journal and the local Shared merge `f3e43ab` with ReFS. |
 | **R1-009 · B+ tree corruption checks** | Inspection rejects a reachable branch with no children in `745b593`. All 32 tests passed on Windows and on WSL with address and undefined behavior sanitizers. |
 | **R2-011 · B+ tree inspection lifetimes** | Temporary contexts are rejected in `7bafa3b`. |
 | **R2-019 · Python reference creation order** | Local-first order agrees with Engine in `2da88df`. |
