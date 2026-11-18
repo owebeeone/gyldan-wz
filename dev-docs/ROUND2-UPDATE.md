@@ -1,9 +1,9 @@
 # Round Two bug update
 
 18 November 2026. The [Round Two review](ROUND2.md) is the baseline. Of its
-33 open findings, **13 have previously recorded fixes, eight have newly
-committed local fixes, one was closed as intended behavior, and 11 remain
-unfixed**. This snapshot reflects member commits and work in progress.
+33 open findings, **13 have previously recorded fixes, 11 have locally
+committed fixes, one was closed as intended behavior, and eight remain
+unfixed**.
 
 The current release target for fixes in this update is alpha on `main`.
 
@@ -11,15 +11,12 @@ The current release target for fixes in this update is alpha on `main`.
 
 This order weighs impact on current database and validation paths. The
 coordination notes flag overlap with the active ReFS work. Start with
-**R2-013** for the highest-ranked finding without an active workstream.
+**R1-016** for the highest-ranked finding without an active workstream.
 The original ranks are retained for discussion. The empty GCI matrix and
 logging capture failure are in the bottom group at the owner's direction.
 
 | Original rank | Finding | Why it matters now |
 | ---: | --- | --- |
-| 14 | **R2-013 · BigInt custom allocators** | Assignment is unsafe with accepted unequal stateful allocators. Current always-equal bindings are unaffected. |
-| 15 | **R2-018 · Radix Map custom codecs** | Removal fails to compile for otherwise supported codecs without a null factory. |
-| 16 | **R2-012 · Base numeric codec** | Explicit cv-qualified boolean and character types can bypass integer-only constraints. |
 | 17 | **R1-016 · Testing allocator counters** | Cross-thread destruction can underflow or leave phantom live bytes in test accounting. |
 | 18 | **R2-016 · Memory fork coverage** | The full session lifecycle lacks an injectable process token for testing on systems without fork. |
 | 19 | **R2-008 · Core change-number binding** | The facade prevents narrow change-number bindings used to test exhaustion. |
@@ -67,8 +64,18 @@ logging capture failure are in the bottom group at the owner's direction.
   uses the selected integer binding. Windows and WSL each passed 58 tests.
   Core `73396f0`.
 
-## Work already being handled
+- **R2-013 · BigInt custom allocators.** Assignment and swap reject unequal
+  allocators before changing either operand. Windows and WSL each passed 45
+  tests. Nine allocator checks passed with sanitizers. BigInt `3b1ba72`.
+- **R2-018 · Radix Map custom codecs.** Removal uses the codec's empty-slot
+  operation. Windows passed 45 tests. WSL passed 44 with one compiler
+  capability skip. All seven downstream Grow-list checks passed.
+  Radix Map `cfe3ef7`.
+- **R2-012 · Base numeric codec.** Explicit codec calls reject qualified
+  boolean and character types. Windows and WSL each passed all 79 tests.
+  Base `b97dcd2`.
 
+## Work already being handled
 - **R1-013 · Files fork teardown** has a [fork policy study](FORK_POLICY_STUDY.md).
   The finding remains open pending a supported-lifecycle decision.
 - **ReFS durable creation** has an active workstream across Files, Shared
