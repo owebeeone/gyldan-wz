@@ -1,21 +1,19 @@
 # Round Two bug update
 
 18 November 2026. The [Round Two review](ROUND2.md) is the baseline. Of its
-33 open findings, **13 have previously recorded fixes, 13 have locally
-committed fixes, three were closed by disposition, and four remain unfixed**.
+33 open findings, **13 have previously recorded fixes, 15 have locally
+committed fixes, three were closed by disposition, and two remain unfixed**.
 
 The current release target for fixes in this update is alpha on `main`.
 
 ## Open queue, in priority order
 
 This order weighs impact on current database and validation paths. The
-original ranks are retained for discussion. All three unassigned findings
-were moved to the bottom group at the owner's direction.
+original rank is retained for discussion. The remaining unassigned finding
+was moved to the bottom group at the owner's direction.
 
 | Original rank | Finding | Why it matters now |
 | ---: | --- | --- |
-| 5 | **R1-014 · GCI empty test matrix** | A profile with no presets can report success without running any tests. Moved to the bottom group by the owner. |
-| 8 | **R2-003 · Log capture failures · P3+** | Replacing or disconnecting a route during capture can lose failure evidence or attribute it to the wrong destination. Reprioritized from P2 by the owner. |
 | 21 | **R2-009 · Core Python negation · P3+** | Invalid operands can return an integer instead of a named validation error. Reprioritized to last by the owner. |
 
 ## Newly committed local fixes
@@ -78,7 +76,15 @@ were moved to the bottom group at the owner's direction.
 The full Testing suite passed all 12 checks on Windows and on WSL with
 address and undefined behavior sanitizers.
 
+- **R1-014 · GCI empty test matrix.** Test profiles with empty preset lists
+  fail before workers start. WSL passed all 29 tests. Windows passed 28
+  with one Linux-only skip. GCI `7c10287`.
+- **R2-003 · Log capture failures · P3+.** Reports the error to the
+  original destination and discards the partial record. All 31 Log tests
+  passed on Windows and on WSL with sanitizers. Log `93abf12`.
+
 ## Work already being handled
+
 - **R1-013 · Files fork teardown** has a [fork policy study](FORK_POLICY_STUDY.md).
   The finding remains open pending a supported-lifecycle decision.
 - **ReFS durable creation** has an active workstream across Files, Shared

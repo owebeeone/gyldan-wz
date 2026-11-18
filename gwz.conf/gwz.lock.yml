@@ -87,7 +87,7 @@ members:
     path: gyldan-gci
     source_id: src_gyldan_gci
     source_kind: git
-    commit: 884563074770878669ffa1cb110d193cf2f0cd69
+    commit: 7c1028789fa658cfdeda0fe5dc172a7c81a707b2
     branch: main
     detached: false
     dirty: false
@@ -132,7 +132,7 @@ members:
     path: gyldan-log
     source_id: src_gyldan_log
     source_kind: git
-    commit: 1374a68f451a835cd024daa7e184bf6377bc8664
+    commit: 93abf12d6c561e78d8b94664e6c8775c2ca5d525
     branch: main
     detached: false
     dirty: false
