@@ -1,20 +1,13 @@
 # Round Two bug update
 
 18 November 2026. The [Round Two review](ROUND2.md) is the baseline. Of its
-33 open findings, **13 have previously recorded fixes, 15 have locally
-committed fixes, three were closed by disposition, and two remain unfixed**.
+33 open findings, **13 have previously recorded fixes, 16 have locally
+committed fixes, three were closed by disposition, and one remains unfixed**.
 
 The current release target for fixes in this update is alpha on `main`.
 
-## Open queue, in priority order
-
-This order weighs impact on current database and validation paths. The
-original rank is retained for discussion. The remaining unassigned finding
-was moved to the bottom group at the owner's direction.
-
-| Original rank | Finding | Why it matters now |
-| ---: | --- | --- |
-| 21 | **R2-009 · Core Python negation · P3+** | Invalid operands can return an integer instead of a named validation error. Reprioritized to last by the owner. |
+The unassigned queue is empty. Files fork teardown remains open pending a
+policy decision.
 
 ## Newly committed local fixes
 
@@ -83,6 +76,11 @@ address and undefined behavior sanitizers.
   original destination and discards the partial record. All 31 Log tests
   passed on Windows and on WSL with sanitizers. Log `93abf12`.
 
+- **R2-009 · Core Python negation · P3+.** The named factory uses the
+  validated condition constructor, which rejects invalid operands with
+  `NotAcceptable("invalid_condition")`. All 39 Core Python tests passed on
+  Windows and WSL. Core Python `9ca6950`.
+
 ## Work already being handled
 
 - **R1-013 · Files fork teardown** has a [fork policy study](FORK_POLICY_STUDY.md).
@@ -108,7 +106,7 @@ address and undefined behavior sanitizers.
 | **R2-011 · B+ tree inspection lifetimes** | Temporary contexts are rejected in `7bafa3b`. |
 | **R2-019 · Python reference creation order** | Local-first order agrees with Engine in `2da88df`. |
 | **R2-017 · Catalog reserved logs name** | Closed as intended behavior. CAT-57 reserves the name for diagnostic logging in `3f794cd`, with the review disposition in `518dd79`. |
-| **R2-016 · Memory fork coverage** | Closed by requirements change. MEM-14 uses the existing real POSIX fork test for session lifecycle coverage. |
+| **R2-016 · Memory fork coverage** | Closed by requirements change in `d5316f0`. MEM-14 uses the existing real POSIX fork test for session lifecycle coverage. |
 | **R2-008 · Core change-number binding** | Closed as a non-issue. Core can keep its fixed change-number type across the provider and handle APIs. |
 
 Round Two had already recorded **R1-001, R1-003, R1-006 and R1-007** as fixed
