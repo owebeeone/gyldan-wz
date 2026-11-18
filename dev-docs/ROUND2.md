@@ -15,7 +15,7 @@ release acceptance verdict or an implementation/remediation change.
 - **4 prior findings are source-remedied**; their dispositions and evidence
   are recorded explicitly. This does not imply fresh cross-platform certification.
 - **20 new findings** are numbered `R2-001` onward.
-- **33 open findings in total:** 1 P1, 29 P2 and 3 P3.
+- **33 open findings at the Round 2 checkpoint:** 1 P1, 29 P2 and 3 P3.
   P1 denotes high-priority correctness work, P2 an actionable correctness or
   contract defect, and P3 a bounded tooling, standards or coverage gap.
 
@@ -383,6 +383,11 @@ R2-001 concerns an earlier preparation phase outside that cleanup boundary.
 - **Correction and regression:** Offer a process-guard/probe assembly seam with unchanged defaults. Change a token on real sessions and retained results, then destroy an active transaction while asserting no journal/source callbacks.
 
 ### R2-017 — P2 — A valid member renamed logs disappears from inventory
+
+- **Disposition:** Closed as intended behavior. [CAT-57](../gyldan-catalog/dev-docs/REQUIREMENTS.md#names)
+  reserves `logs` exclusively for diagnostic logging and excludes it from
+  inventory before header inspection, regardless of entry type. The original
+  finding below is retained as a record of the review.
 
 - **Repository:** `gyldan-catalog`.
 - **Source:** [names.h](../gyldan-catalog/include/gyldan/catalog/names.h):128 and [catalog.h](../gyldan-catalog/include/gyldan/catalog/catalog.h):126.
