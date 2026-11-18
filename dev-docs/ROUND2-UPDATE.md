@@ -1,29 +1,22 @@
 # Round Two bug update
 
 18 November 2026. The [Round Two review](ROUND2.md) is the baseline. Of its
-33 open findings, **13 have fixes on member `main` branches, one was closed
-as intended behavior, and 19 are still unfixed**. This snapshot reflects
-member commits, source and work in progress.
+33 open findings, **13 have previously recorded fixes, eight have newly
+committed local fixes, one was closed as intended behavior, and 11 remain
+unfixed**. This snapshot reflects member commits and work in progress.
+
+The current release target for fixes in this update is alpha on `main`.
 
 ## Open queue, in priority order
 
 This order weighs impact on current database and validation paths. The
 coordination notes flag overlap with the active ReFS work. Start with
-**R2-004** for the highest-ranked finding without an active workstream.
-The original ranks are retained for discussion, with the empty GCI matrix
-moved to the bottom group by the owner.
+**R2-013** for the highest-ranked finding without an active workstream.
+The original ranks are retained for discussion. The empty GCI matrix and
+logging capture failure are in the bottom group at the owner's direction.
 
 | Original rank | Finding | Why it matters now |
 | ---: | --- | --- |
-| 4 | **R2-004 · Shared Python record names** | Embedded NULs can truncate names and collapse distinct properties on a read. Coordinate installed-wheel validation with the Shared Python ReFS work. |
-| 6 | **R1-012 · Files identity registry** | Long-running processes retain expired registry entries as distinct physical files come and go. Coordinate changes in Files. |
-| 7 | **R2-014 · Store allocation failure** | A failing layout hook in the plain store can consume placement or identity and return the wrong failure. |
-| 8 | **R2-003 · Log capture failures** | Replacing or disconnecting a route during capture can lose failure evidence or attribute it to the wrong destination. |
-| 9 | **R2-010 · GCI target architecture** | Host metadata can pass a target check for the wrong ABI. |
-| 10 | **R2-020 · Python reference inheritance** | The test provider accepts invalid inheritance keys, so it can give false confidence about schema validation. |
-| 11 | **R1-015 · Core Python entry selectors** | Wrapping a no-key value can bypass validation for keyed entry selection. |
-| 12 | **R2-015 · Object Table fixed references** | A retained reference can keep a stale address under a conforming provider that remaps between views. Current stable-address binding was unaffected in the review. |
-| 13 | **R1-011 · Core integer binding** | Key normalization bypasses the supplied integer type, undermining custom bindings. |
 | 14 | **R2-013 · BigInt custom allocators** | Assignment is unsafe with accepted unequal stateful allocators. Current always-equal bindings are unaffected. |
 | 15 | **R2-018 · Radix Map custom codecs** | Removal fails to compile for otherwise supported codecs without a null factory. |
 | 16 | **R2-012 · Base numeric codec** | Explicit cv-qualified boolean and character types can bypass integer-only constraints. |
@@ -32,7 +25,47 @@ moved to the bottom group by the owner.
 | 19 | **R2-008 · Core change-number binding** | The facade prevents narrow change-number bindings used to test exhaustion. |
 | 20 | **R1-017 · Source rule checker** | An unrelated loop can be mistaken for a do-while terminator, weakening the brace check. |
 | 5 | **R1-014 · GCI empty test matrix** | A profile with no presets can report success without running any tests. Moved to the bottom group by the owner. |
+| 8 | **R2-003 · Log capture failures · P3+** | Replacing or disconnecting a route during capture can lose failure evidence or attribute it to the wrong destination. Reprioritized from P2 by the owner. |
 | 21 | **R2-009 · Core Python negation · P3+** | Invalid operands can return an integer instead of a named validation error. Reprioritized to last by the owner. |
+
+## Newly committed local fixes
+
+- **R2-004 · Shared Python record names** has a tested local fix in the
+  [Validator workstream](../gyldan-validator/dev-docs/VALIDATOR_SYNTAX.md).
+  The standalone validator passed all 15 GCI profiles in Debug and
+  Release. Core and Engine enforce the built-in identifier rule.
+  The focused Shared Python check rejects NULs in both schema name
+  kinds and verifies a property rule after reopen. WSL Shared Python
+  checks covered the full suite across two runs, with 72 passing cases
+  and one platform skip. Commits: Validator `0577b59`, Core `73396f0`,
+  Engine `50dd670`, Core Python `7f8c523`, Test Python `af59875`, and
+  Shared Python `61bb9a1`.
+- **R1-012 · Files identity registry** has a tested local fix in Files and
+  Catalog. Rescans prune expired identities and preserve live ones. Catalog
+  passed 54 tests each on Windows and WSL. Files passed 91 on Windows with
+  one ReFS-only skip and 86 on WSL. Files `dba3d96` and Catalog `a11564b`.
+- **R2-014 · Store allocation failure** has a tested local fix. A failed
+  layout hook preserves placement and identity. All 60 tests passed on
+  Windows and WSL. Store `81b735f`.
+- **R2-010 · GCI target architecture** has a tested local fix. GCI reads the
+  compiler ABI artifact and rejects unverified targets. WSL passed 25 tests
+  including a real GNU 32-bit build. Windows passed 24 with the Linux-only
+  case skipped. GCI `8845630`.
+- **R2-020 · Python reference inheritance** has a tested local fix in the
+  Python test provider. Invalid keys leave the transaction and inheritance
+  unchanged. Windows installed-wheel validation passed 114 tests with one
+  POSIX-only fork skip. Test Python `af59875`.
+- **R1-015 · Core Python entry selectors** has a tested local fix. Keyed
+  selectors reject both bare and wrapped no-key values. All 36 Core Python
+  tests passed on Windows. Core Python `c423f08`.
+- **R2-015 · Object Table fixed references** has a tested local fix.
+  Resolve through the base store's fixed pointer in the current view.
+  Windows and WSL each passed 133 Object Table tests and seven Grow-list
+  tests, including the downstream prepared-write path. Object Table
+  `3dbd38a` and Grow-list `7959f31`.
+- **R1-011 · Core integer binding** has a tested local fix. Key normalization
+  uses the selected integer binding. Windows and WSL each passed 58 tests.
+  Core `73396f0`.
 
 ## Work already being handled
 
