@@ -177,7 +177,7 @@ members:
     path: gyldan-query
     source_id: src_gyldan_query
     source_kind: git
-    commit: 60dafe62ebe041b05ac704d5ac7dd6c27fbb2465
+    commit: cdff250881224b08d22f42c036470508484fb6b8
     branch: main
     detached: false
     dirty: false
