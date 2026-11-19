@@ -5,15 +5,11 @@ properties**, with typed references, versioned views and layered working
 branches. Its schema is ordinary database data: applications define concepts
 and property definitions, then create instances of those concepts.
 
-This workspace contains the C++ libraries, database assemblies, Python API and
-development tools. **The pure Python reference database and object layer work
-today. The native Engine/Memory database is being integrated, and the durable,
-multiprocess Shared database is the next assembly.** This checkout is a
-development workspace, rather than a completed native database release.
-
-Status reviewed on **17 November 2026**. See the
-[repository survey and roadmap](dev-docs/REPOSITORY_STATUS_AND_ROADMAP.md) for
-the evidence, limitations and work remaining in every member.
+This alpha workspace contains three database paths. The Python reference database
+runs in memory. Native C++ Memory uses the common Engine with heap storage, and
+native Shared uses the same Engine with durable files and multiprocess access.
+The Python object layer works with the reference provider and with native Shared
+through the Shared Python plugin.
 
 ## What GyldanDB provides
 
@@ -33,46 +29,43 @@ the evidence, limitations and work remaining in every member.
   was created. Changes can be merged back under the model's merge rules.
 - **History and provenance.** Changes retain their originating handle and local
   change number. Historical views, removals and inherited values have explicit
-  semantics. The C++ and Python history surfaces still need final native-binding
-  alignment, as explained in the survey.
+  semantics.
 - **Queries and Python objects.** The Python layer provides generated classes,
   attributes, references, collections, transaction contexts, fluent queries and
   folders. C++ supplies a shared Query condition/evaluation library and captured
   result metadata.
 
-The Python reference path demonstrates these model and object behaviors without
-building C++. It does not establish native file durability or interprocess
-recovery. Native first-build handles have one direct parent; the Python reference
-contract already supports richer ordered-parent operations.
+Native child handles support one direct parent. The Python reference provider
+also supports ordered multiple-parent operations.
 
 ## The implementations
 
 | Part | Current position |
 | --- | --- |
-| **Python reference system** | Installable Core Py, Test Py and the pure Python object/query/folder layer have joint installed-wheel validation. Useful now for model tests and application experiments. |
-| **C++ components** | Typed values, ordered keys, stores, radix maps, B+ trees, grow-only histories, object tables and query algorithms have implemented packages and recorded validation. |
-| **Memory database** | Engine and Memory now have normal source, façades and conformance fixtures. Integration, public capture/replay and final current-source qualification remain in progress. |
-| **Native storage components** | Files, Catalog, Journal, Mapped and Generations have implemented and tested interfaces. Their documented native acceptance limits remain visible. |
-| **Shared database** | The durable, multiprocess assembly is specified but still needs its implementation and end-to-end recovery qualification. It reuses the same Engine model. |
+| **Python reference database** | Core Py, Test Py and the object layer have joint installed-wheel validation. Test Py runs the in-memory model and uses Validator for schema rules. |
+| **C++ Memory database** | Shares Engine's model and exposes the Core API over heap storage. Supports logical journal capture and replay, with Core provider conformance tests. [Memory usage and build](gyldan-memory/README.md) |
+| **C++ Shared database** | Provides native creation, catalog discovery, mapped working state, per-unit journals, recovery and read-only access across processes. [Shared usage and build](gyldan-shared/README.md) |
+| **Shared Python** | Implements Core Py over Shared. Supports catalog creation and reopen, generated objects, queries, folders and history, plus a CLI. [Shared Python user guide](gyldan-shared-py/docs/README.md) |
 
-Shared's design makes journals authoritative and segment files a reconstructible
-working copy. A commit must become durable in the journal before its new state
-becomes visible. Recovery, rebuild, background sealing, replacement and
-read-only process behavior belong to this native assembly.
+Shared uses journals as the source of record and mapped segment files as a
+reconstructible working copy. A commit becomes durable in the journal before
+its new state becomes visible.
 
 ## Try the Python reference path
 
-Requires Python **3.12 or later**. From an existing populated workspace:
+Use Python **3.12 or later**. From the root of a populated workspace, install
+the local packages:
 
 ```sh
-python -m pip install -e ./gyldan-core-py -e ./gyldan-test-py -e ./gyldan-python
+python -m pip install ./gyldan-validator ./gyldan-core-py ./gyldan-test-py ./gyldan-python
 ```
 
-The object package declares its released YIDL and Astichi dependencies. This
-example uses the pure Python reference provider:
+Building Validator from source requires a C++ toolchain for its regex and
+Unicode primitives. The object package installs its YIDL and Astichi runtime
+dependencies. This example uses the Python reference provider:
 
 ```python
-from gyldan import ObjectHandle, instance_id, query
+from gyldan import ObjectHandle, query
 from gyldan_testing import MemoryStorage
 
 database = MemoryStorage()
@@ -95,11 +88,20 @@ See [the Python package](gyldan-python/README.md),
 [the reference provider](gyldan-test-py/dev-docs/IMPLEMENTATION.md), and
 [the Python model contract](gyldan-core-py/README.md).
 
+## Try the native Shared path
+
+The Shared Python guide covers wheel installation, source builds, creating and
+reopening a database through `gyldan_shared.Catalog`, and running the
+`gyldan-shared` CLI. See the [user guide](gyldan-shared-py/docs/README.md) and
+[Python examples](gyldan-shared-py/docs/getting-started.md).
+
+C++ applications use `gyldan::shared::create` and `gyldan::shared::open`.
+See the [C++ example and CMake package](gyldan-shared/README.md).
+
 ## Repository structure
 
-The workspace coordinates **23 member repositories**. Each member owns its
-requirements, build and validation. The workspace root is not a monolithic
-CMake project.
+The [workspace lockfile](gwz.conf/gwz.lock.yml) pins **27 member repositories**.
+Each member owns its requirements, build and validation.
 
 | Layer | Members |
 | --- | --- |
@@ -107,23 +109,17 @@ CMake project.
 | Storage structures | Store, Radix Map, B+ Tree, Grow List, Object Table, Generations |
 | Native files | Files, Catalog, Journal, Mapped |
 | C++ database | Core, Engine, Memory, Shared |
-| Python | Core Py, Test Py, Python |
+| Python | Core Py, Test Py, Python, Shared Python |
+| Schema validation and logging | Validator, Log |
 | Development support | Testing, GCI |
+| Product documentation | Docs |
 
 Most semantic and container libraries are header-only C++23. Files also has a
 compiled native adapter, and Core links one compiled Taut foundation owner.
 The native target platforms are Linux, macOS and Windows.
 
-[Open the dependency map](dev-docs/repo-map.svg) or read
-[the map guide](dev-docs/repo-map.md). Border colours mean:
-
-- **Light green:** complete component scope.
-- **Dark green:** stable delivered scope with deferred or open follow-up work.
-- **Amber:** implementation or integration in progress.
-
-Green node fill separately identifies members without another Gyldan production
-dependency. Planned native Python dependencies are distinguished from the
-delivered Python runtime dependencies.
+The [dependency map](dev-docs/repo-map.svg) and [map guide](dev-docs/repo-map.md)
+describe the 18 November workspace survey snapshot.
 
 ## Build and validation
 
@@ -147,38 +143,24 @@ gyldan-gci list
 gyldan-gci --repo gyldan-radix-map --dependency gyldan-base=gyldan-base --dependency gyldan-store=gyldan-store --dependency gyldan-testing=gyldan-testing --parallel
 ```
 
-The survey links existing validation reports; it did not rerun the suites or
-inspect GitHub Actions. Those reports qualify their recorded source and scope,
-not every concurrently changing file in this checkout.
+The multi-platform [Shared](gyldan-shared/dev-docs/Validation.md) and
+[Shared Python](gyldan-shared-py/dev-docs/VALIDATION.md) results qualify the
+source snapshots recorded in those reports. Round Four recorded focused
+verification of its published fixes. Its broader Shared native-open suite hit
+a timeout, and four long Shared Python stress cases fell outside the focused
+run. See the [Round Four summary](dev-docs/ROUND4-SUMMARY.md).
 
-Windows fresh database creation is now implemented and qualified on **local
-NTFS**, including missing ancestors and an existing-path retry. ReFS and remote
-Windows filesystems remain unsupported for this strict directory barrier.
-Both tested Windows hosts run Windows 11; actual Windows 10 qualification remains
-unverified. See the [creation validation](gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
-and [Files implementation rationale](gyldan-files/dev-docs/WINDOWS_DIRECTORY_DURABILITY.md).
-
-## Getting to the native database
-
-1. Finish and qualify Engine/Memory: real Core conformance, rollback, sessions,
-   captured history, logical journal capture/replay and package consumers.
-2. Assemble Shared: Catalog discovery, per-unit locks, native journal adaptation,
-   durable-before-visible publication, recovery, rebuild and retained readers.
-3. Close the native acceptance gaps, including the agreed transaction-head
-   layout and failure-state coordination. Preserve the local NTFS creation
-   boundary and qualify additional Windows environments separately.
-4. Bind Memory/Shared to the Python contract and run the full object/conformance
-   suites against those real backends.
-
-Migrations, query-index acceleration, replay snapshot files, reclamation,
-automatic larger segments and sealed-tail trimming have separate deferred
-scope. They should not delay the agreed first working Memory milestone.
+Strict fresh database creation on Windows is qualified on **local NTFS**,
+including missing ancestors and an existing-path retry. The qualification used
+Windows 11 hosts. Strict creation refuses ReFS and remote Windows filesystems.
+Local ReFS supports an explicit best-effort option with unconfirmed directory
+persistence. See the [creation validation](gyldan-shared-py/dev-docs/WINDOWS_CREATION_VALIDATION.md)
+and [creation options](gyldan-shared-py/docs/README.md).
 
 ## Documentation
 
-- [Repository status, deferred work and delivery roadmap](dev-docs/REPOSITORY_STATUS_AND_ROADMAP.md)
-- [Dependency map and status guide](dev-docs/repo-map.md)
-- [Member and dev-docs inventory](dev-docs/workspace-inventory.md)
+- [Repository status and delivery roadmap from the 18 November survey](dev-docs/REPOSITORY_STATUS_AND_ROADMAP.md)
+- [Member and dev-docs inventory from the same survey](dev-docs/workspace-inventory.md)
 - [C++ environments and layout standard](dev-docs/CPP_ENVIRONMENTS_AND_REPO_LAYOUT_STANDARD.md)
 - [C++ coding standards](dev-docs/CPP_CODING_STANDARDS.md)
 - [Deferred storage features](dev-docs/DEFERRED_STORAGE_FEATURES.md)

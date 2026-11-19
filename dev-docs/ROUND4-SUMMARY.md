@@ -4,7 +4,8 @@
 workspace revision `97517aa64916550d59b2a0c5be45866f7cb9a9d6`. Both reported
 **NO-GO** in that initial source review. All 12 findings have since been
 addressed and passed focused verification. The fixes target **alpha on
-`main`** and are local and uncommitted. The initial review ran no tests or builds.
+`main`** and were published in workspace revision `02b9456`, which records
+the member revisions in its lockfile. The initial review ran no tests or builds.
 
 ## Original findings in priority order
 
