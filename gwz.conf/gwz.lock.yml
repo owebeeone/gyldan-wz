@@ -2,6 +2,15 @@ schema: gwz.lock/v0
 workspace_id: ws_default
 manifest_schema: gwz.workspace/v0
 members:
+  mem_gyldan:
+    path: gyldan
+    source_id: src_gyldan
+    source_kind: git
+    commit: 4d610df42d081c3626d640bb31a9d579b9df99d8
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_base:
     path: gyldan-base
     source_id: src_gyldan_base
