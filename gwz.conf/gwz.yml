@@ -346,3 +346,15 @@ members:
     url: git@github.com:owebeeone/gyldan-validator.git
     fetch: true
     push: true
+- id: mem_gyldan
+  path: gyldan
+  type: git
+  source_id: src_gyldan
+  active: true
+  desired:
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan.git
+    fetch: true
+    push: true
