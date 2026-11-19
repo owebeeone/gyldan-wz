@@ -9,7 +9,7 @@ members:
     commit: 5885ce304036bc3cf0122d3253819c7d6092f59d
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_base:
     path: gyldan-base
