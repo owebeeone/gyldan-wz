@@ -13,9 +13,10 @@ described below. Neither build reached the test stage. The other evidence in
 this report comes from source inspection and targeted probes. No platform
 matrix was run.
 
-## Local fixes and verification
+## Fixes and verification
 
-The three initial fixes target alpha on `main` and are uncommitted.
+The three initial fixes target alpha on `main`. The workspace pins record
+Shared `4085847`, Engine `db6584d` and Python `2913988`.
 
 | Finding | Local correction and evidence |
 | --- | --- |
