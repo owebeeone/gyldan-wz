@@ -6,7 +6,7 @@ members:
     path: gyldan
     source_id: src_gyldan
     source_kind: git
-    commit: 6d3ae6e5df9c7f02d4d32be627d7937414edc340
+    commit: 5885ce304036bc3cf0122d3253819c7d6092f59d
     branch: main
     detached: false
     dirty: true
@@ -60,10 +60,10 @@ members:
     path: gyldan-core-py
     source_id: src_gyldan_core_py
     source_kind: git
-    commit: c5fc4ac0c96a17ff782fb62e5292592e00a775b4
+    commit: e4a9c6ee9d6d520efd9bbf1fd59e4b42b5fccbec
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_docs:
     path: gyldan-docs
@@ -96,10 +96,10 @@ members:
     path: gyldan-gci
     source_id: src_gyldan_gci
     source_kind: git
-    commit: 860c2a23666a497354c3ac643fb5b1e9c346fa77
+    commit: 191cb26824c76b5cfebdeb2c218812e76da09836
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_generations:
     path: gyldan-generations
@@ -177,10 +177,10 @@ members:
     path: gyldan-python
     source_id: src_gyldan_python
     source_kind: git
-    commit: 53ab2e67ad21e5f785f89b749c42ea854b2d8644
+    commit: fff5637ae41d1a43f64ffd57c247e41bfbc0fb83
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_query:
     path: gyldan-query
@@ -213,10 +213,10 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: 6188010c71718d48844ae2590ce13ba3c7fcb6f4
+    commit: ee95b082c155c0881d75919c8061af7ca7c675e0
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_store:
     path: gyldan-store
@@ -231,10 +231,10 @@ members:
     path: gyldan-test-py
     source_id: src_gyldan_test_py
     source_kind: git
-    commit: b36256aa87549c35607c81301b08fc6f95ba23f8
+    commit: 1db7bef5167626693518f6d96876b7015fa2d5fd
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_testing:
     path: gyldan-testing
@@ -249,8 +249,8 @@ members:
     path: gyldan-validator
     source_id: src_gyldan_validator
     source_kind: git
-    commit: f498beac38fb993fb4deb403a7e4a1ac2d5e3c16
+    commit: b4e743802bf00b95467a3dcaeafa888de242d85d
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
