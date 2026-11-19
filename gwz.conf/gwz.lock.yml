@@ -168,7 +168,7 @@ members:
     path: gyldan-python
     source_id: src_gyldan_python
     source_kind: git
-    commit: 2913988df6a62c2537c04971dd6468327fc20981
+    commit: 05d4dd14c5082fd3a6a362efc9513933f7f62cc6
     branch: main
     detached: false
     dirty: false
