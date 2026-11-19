@@ -6,7 +6,7 @@ members:
     path: gyldan
     source_id: src_gyldan
     source_kind: git
-    commit: 4d610df42d081c3626d640bb31a9d579b9df99d8
+    commit: 6244f7c6ca10688c77f80d6f24311e01e7a326d1
     branch: main
     detached: false
     dirty: false
@@ -186,7 +186,7 @@ members:
     path: gyldan-query
     source_id: src_gyldan_query
     source_kind: git
-    commit: cdff250881224b08d22f42c036470508484fb6b8
+    commit: 189cc476e8e0f2aa0b009a12e076116679cdd780
     branch: main
     detached: false
     dirty: false
