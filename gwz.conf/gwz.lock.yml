@@ -42,7 +42,7 @@ members:
     path: gyldan-core
     source_id: src_gyldan_core
     source_kind: git
-    commit: 73396f06d37c9fa54e6e324b668c6bff9233424c
+    commit: 9382a164222777badd9b8cc618332f8c4fd4d435
     branch: main
     detached: false
     dirty: false
@@ -51,7 +51,7 @@ members:
     path: gyldan-core-py
     source_id: src_gyldan_core_py
     source_kind: git
-    commit: 4dac9126e40007d0e811c71a10fb6bfbad95d2cd
+    commit: 45dc1bc1c2175719519e6949dcab51a27e6efdcc
     branch: main
     detached: false
     dirty: false
@@ -69,7 +69,7 @@ members:
     path: gyldan-engine
     source_id: src_gyldan_engine
     source_kind: git
-    commit: b8b4f6545eea72344106e8bc6ded955f5522d47f
+    commit: 1c647d1a228ff3fe582c8c241d988c3057e0636d
     branch: main
     detached: false
     dirty: false
@@ -87,7 +87,7 @@ members:
     path: gyldan-gci
     source_id: src_gyldan_gci
     source_kind: git
-    commit: 5a2a311506ace0262a1efbdd76836c8f1e9272d8
+    commit: 89999dfdf67e0b67a54b8608a50126a5a9fbebe6
     branch: main
     detached: false
     dirty: false
@@ -132,7 +132,7 @@ members:
     path: gyldan-log
     source_id: src_gyldan_log
     source_kind: git
-    commit: 1358b2223f864e882d1f1a788119f138932c10a4
+    commit: c9c56fc5195970f11542808db2db362634244773
     branch: main
     detached: false
     dirty: false
@@ -186,7 +186,7 @@ members:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
     source_kind: git
-    commit: d85d9ac8a02e1e6d9f12b6974e2721a78a5903ff
+    commit: ae2b9844c1902ce0f1b2c7d71319f1fdb49291f0
     branch: main
     detached: false
     dirty: false
@@ -195,7 +195,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 189dbb138789ce29dd919e6f807a49f2df8fb4e9
+    commit: 2dc70b0a4b76aeeaf4a582cbcbe98e72f6cdfc89
     branch: main
     detached: false
     dirty: false
@@ -204,7 +204,7 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: e0cd49c090efb70e8efb583098fc9d39ac0825bc
+    commit: 74028b0d8ee6265f737e07d2aa41af7b6b197b09
     branch: main
     detached: false
     dirty: false

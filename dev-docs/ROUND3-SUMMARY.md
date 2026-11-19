@@ -1,10 +1,11 @@
 # Round Three review summary
 
 19 November 2026. The [Round Three review](ROUND3.md) recorded 15 findings.
-Three fixes are published. This update covers fixes for the other
-**12 findings**, targeting alpha on `main`.
+All **15 fixes are published** for alpha on `main`. The first batch contained
+three fixes. The second batch contained 12 and was published in workspace
+revision `97517aa`.
 
-## Fixes in this update, in priority order
+## Second batch of published fixes, in priority order
 
 | Finding | Priority | Area | Correction |
 | --- | --- | --- | --- |
@@ -35,7 +36,7 @@ Three fixes are published. This update covers fixes for the other
 - GCI passed 32 tests in WSL and 31 with one skip on Windows. Docs passed
   all 15 tests on both and verified the bundled sources and reference pages.
 
-## Published fixes
+## First three published fixes
 
 | Finding | Disposition |
 | --- | --- |
