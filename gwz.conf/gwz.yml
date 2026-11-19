@@ -355,6 +355,6 @@ members:
     branch: main
   remotes:
   - name: origin
-    url: https://github.com/owebeeone/gyldan.git
+    url: git@github.com:owebeeone/gyldan.git
     fetch: true
     push: true
