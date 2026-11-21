@@ -119,9 +119,10 @@ The first part of this plan is implemented in `gyldan_core.graph` as a guard:
   set as `Dependencies`: slots read, records read as a whole (a concept and its
   property definitions, when a projection lists their fields), inward searches
   as (concept, property) pairs, and scanned concepts.
-- `touched_slots(handle, from, to)` collects the slots written by every change
-  in every layer between two versions, using `changed_properties`.
-- `advance(handle, tracked, to_version)` checks the touched slots against the
+- `changes_between(handle, from, to)` collects the slots written and the
+  instances created by every change in every layer between two versions, using
+  `changed_properties` and `created_instances`.
+- `advance(handle, tracked, to_version)` checks those changes against the
   dependencies. If nothing meets them, it returns an empty delta and the same
   result without evaluating again. If something does, it re-evaluates at the
   new version and compares.
@@ -129,13 +130,46 @@ The first part of this plan is implemented in `gyldan_core.graph` as a guard:
 A lens watch therefore costs only the dependency check for commits that do not
 concern it, which is the common case. A conformance case checks `advance`
 against a full delta over a sequence of related and unrelated commits on both
-providers. Partial re-evaluation, re-walking only from affected records, is the
-next refinement and belongs in the native evaluator.
+providers.
 
-The check relies on providers reporting every slot a commit writes. An instance
-created with no property set at all writes no slot through the Core Py
-interface, so it is invisible to the guard; the engine's publications already
-list creations separately, and a native check should use them.
+`created_instances(change)` is a new call on the handle seam, beside
+`changed_properties`, in C++ (`HandleProvider`) and Core Py (`Handle`). It
+exists because an instance created with no property set writes no slot, so a
+check based on slots alone missed it joining a scanned concept. Engine reads
+it from the publication's creation list, which it already kept; the Core Py
+memory provider derives it from each instance's first change. A layer case
+pins it on both providers, and a lens case checks that `advance` delivers such
+a record.
+
+### Native advance
+
+`graph::advance` in `gyldan/core/graph.h` is the partial re-evaluation of the
+plan above. `graph::evaluate_tracked` keeps, for each operator node (numbered
+by a pre-order walk of the rules) its result and the read set of producing
+it, including its inputs, and for each projected record the read set of its
+projection. `advance` then:
+
+1. collects the slots written and instances created between the tracked
+   version and the handle's view (`graph::changes_between`); a view that is
+   not at or after the tracked version in every layer reuses nothing;
+2. returns the tracked result unchanged when no change meets the overall read
+   set;
+3. otherwise evaluates the rules again, reusing every node whose own read set
+   no change meets (with the nodes under it) and every projection whose record
+   keeps its detail level and whose read set no change meets;
+4. compares the records with the tracked ones for the delta.
+
+The result equals a fresh evaluation; the C++ cases and the lens `advance`
+case check that, including the read sets. `graph::Advance` reports how many
+nodes and projections were evaluated and reused. Native Shared Py keeps the
+C++ tracked state in a capsule on Core Py's `Tracked.native`, and
+`gyldan_core.graph.advance` uses it when the provider offers
+`_advance_graph`; `Advance.work` carries the counts.
+
+A reused node is reused whole. Within a node that must run again, the walk
+starts over from its inputs; re-walking only from the touched records inside
+one node, and maintaining per-record distances, would cut that further and is
+not done.
 
 ### Waking a consumer
 
@@ -182,9 +216,10 @@ first-build fallback that reads slots.
 
 Bindings and checks:
 
-- Shared Py exposes it as the `graph_evaluate` operation. `gyldan_shared._graph`
-  encodes a Core Py selection into tuples, `native/graph_bridge.h` decodes them,
-  and `CoreHandle._evaluate_graph` is the provider hook.
+- Shared Py exposes it as the `graph_track` and `graph_advance` operations.
+  `gyldan_shared._graph` encodes a Core Py selection into tuples,
+  `native/graph_bridge.h` decodes them, and `CoreHandle._evaluate_graph` is the
+  provider hook.
 - `gyldan_core.graph.evaluate`, `delta`, `evaluate_tracked` and therefore
   `advance` and `watch_selection` use the hook when a provider offers it, and
   the reference evaluator otherwise or with `reference=True`. `evaluate_set`

@@ -261,14 +261,19 @@ Value joins between unrelated records are not required by any scenario.
   watch cases), and Core Py's own tests pass.
 - **Step 4, native operators: first stage done.** `gyldan/core/graph.h` evaluates
   the operator tree in C++ over Core's handle seam and records the read set.
-  Native Shared Py uses it through the `graph_evaluate` operation, so
-  `evaluate`, `delta`, `evaluate_tracked`, `advance` and `watch_selection` run
-  natively there. The C++ operator suite `conformance/graph_suite.h` (8 cases)
-  passes on Memory and on native Shared. A new lens case requires the native
-  and reference evaluators to agree on records, values and read sets; it passes
-  on both providers. With it, all 24 lens cases pass on native Shared (62
-  minutes on the Debug build, mostly fixture setup). Still to do in step 4: partial re-evaluation from the
-  touched slots, and using the engine's creation lists in the change check.
+  Native Shared Py uses it through the `graph_track` and `graph_advance`
+  operations, so `evaluate`, `delta`, `evaluate_tracked`, `advance` and
+  `watch_selection` run natively there. The C++ operator suite
+  `conformance/graph_suite.h` (8 cases) passes on Memory and on native Shared. A
+  new lens case requires the native and reference evaluators to agree on
+  records, values and read sets; it passes on both providers. With it, all 24
+  lens cases pass on native Shared (62 minutes on the Debug build, mostly
+  fixture setup). Since then: `created_instances` on the handle seam closes the
+  gap where a record created with no values was invisible to `advance`, and
+  `graph::advance` re-evaluates only the operator nodes and projections whose
+  read sets a change meets (11 C++ graph cases on Memory and native Shared; the
+  lens `advance` case checks reuse natively). Still open in step 4: re-walking
+  only from touched records inside a node that must run again.
 - **Change notifications:** `gyldan-fsmon` exists and passes on Windows, WSL and
   macOS; its measured platform behaviour is recorded in the change
   notifications proposal. Timer-based change handles exist in Core Py and
