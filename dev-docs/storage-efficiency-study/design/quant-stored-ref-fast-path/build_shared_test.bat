@@ -7,6 +7,7 @@ if not exist tests mkdir tests
 set W=E:\projects\limbo\gyldan-wz
 set INC=/I qsrinc /I %W%\gyldan-shared\tests /I %W%\gyldan-core\include\gyldan\core\generated /I %W%\gyldan-core\include\gyldan\core\generated\cpp
 for %%r in (base bigint store generations files catalog log mapped radix-map object-table bplus-tree grow-list key-encoding validator query core engine journal memory shared) do call set INC=%%INC%% /I %W%\gyldan-%%r\include
+set INC=%INC% /I %W%\gyldan-base\platforms\x86_64-msvc
 set FLAGS=/nologo /O2 /DNDEBUG /std:c++latest /EHsc /bigobj /permissive- /Zc:__cplusplus /Zc:preprocessor /MD /DNOMINMAX /DWIN32_LEAN_AND_MEAN /D_WIN32_WINNT=0x0A00 /D_CRT_SECURE_NO_WARNINGS
 set T=%1
 set V=%2

@@ -8,6 +8,7 @@ set W=E:\projects\limbo\gyldan-wz
 set GT=%W%\gyldan-base\build\release-Windows\_deps\googletest-src\googletest
 set INC=/I %~dp0ov /I %~dp0common /I %W%\gyldan-testing\include /I %GT%\include
 for %%r in (base bigint store generations files catalog log mapped radix-map object-table bplus-tree grow-list key-encoding validator query core engine) do call set INC=%%INC%% /I %W%\gyldan-%%r\include
+set INC=%INC% /I %W%\gyldan-base\platforms\x86_64-msvc
 set FLAGS=/nologo /O2 /DNDEBUG /std:c++latest /EHsc /bigobj /permissive- /Zc:__cplusplus /Zc:preprocessor /MD /DNOMINMAX /DWIN32_LEAN_AND_MEAN /D_WIN32_WINNT=0x0A00
 if not exist tests\gtest_all.obj (
   cl %FLAGS% /I %GT% /I %GT%\include /c %GT%\src\gtest-all.cc /Fo:tests\gtest_all.obj || exit /b 1

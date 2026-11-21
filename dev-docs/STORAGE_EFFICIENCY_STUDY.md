@@ -294,8 +294,9 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 - **Gain** (M microbenchmark on a real sealed segment):
   - 4 MiB resident: 1.40-1.49 → 0.16-0.21 ms;
   - admission through a fresh mapping: 2.63-2.75 → 1.28-1.34 ms (then bound by page faults);
-  - head decode: ~75 → ~10 ns.
+  - head decode: ~75 → ~10 ns estimated. As implemented, a 248-byte head measures ~68 → ~30 ns: inputs under 768 B take the serial instruction path, which is latency-bound, so the estimate is not reached. 4 MiB resident measures 1.29 → 0.17 ms.
   - E: about -16 ms per begin+commit at 10k (about 13 admissions) until 3.1 lands; ~-14 ms per open of the 4,000-commit history; background seal of 4 MiB ~1.4 → 0.2 ms.
+- **Requirement:** BASE-1 allowed only the C++ standard library. The hardware path also needs the compiler's CRC intrinsics and the processor capability query (`cpuid`; `getauxval` on Linux AArch64), so BASE-1 is amended with the change.
 - **Effort:** S.
 - **Verdict:** split out of persistent-writer-context by that candidate's verification. Measured component; not separately adversarially verified.
 
@@ -307,7 +308,7 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
   - Fall back to today's full refresh on `NotFound`, or when the physical identity does not match. Check identity before `read_header`.
   - Keep the `attach_root` scan and the inventory scan, and leave every other `attach_locked` caller as it is.
   - Do **not** skip `catalog.inspect` in `before_write` (`native_open.h:246-253`): that would move begin-time refusals.
-- **Gain** (C from measured scan costs; scans per begin N+3 → 3):
+- **Gain** (C from measured scan costs; scans per begin N+3 → 3). As implemented, a trusted writer begin does 4 scans: `Snapshot::latest` attaches the descriptor's segment through `attach_locked`, which keeps its own scan. The begin figures below are therefore one scan (0.12 ms + 43-96 µs per file) optimistic:
   - begin at N=12: 47.3 → 31.6-37.0 ms; at 10k (N=14): 66.3 → 45.8-52.8 ms; at N=1: -0.4 to -0.6 ms;
   - open: -21 to -48 ms;
   - 4,000-commit run: -17 to -27 s of 96 s total begin time.
@@ -501,12 +502,12 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 
 ### Phase 2: format and allocation-sequence changes
 
-Under the workspace release compatibility policy (`AGENTS.md`), alpha revisions get no backward compatibility, so each change replaces today's layout outright: no layout-version gate, no legacy readers, no migration. Databases written by earlier alphas are not readable afterwards. With each change, bump the root and segment catalog kind majors, so an earlier alpha file is refused with `unsupported_format` instead of being misdecoded or sent to DerivedRepair (`gyldan-catalog/include/gyldan/catalog/header.h:24-28, 230`; `native_open.h:866-870`).
+Under the workspace release compatibility policy (`AGENTS.md`), alpha revisions get no backward compatibility, so each change replaces today's layout outright: no layout-version gate, no legacy readers, no migration. Databases written by earlier alphas are not read in place. The catalog kind majors stay as they are: a bump would not refuse an earlier file, because Catalog files an unknown-major header under `Inventory::unassigned()` (`gyldan-catalog/include/gyldan/catalog/catalog.h:155-178`), Discovery refuses unassigned files only for the `only_database` selector (`discovery.h:335`), and a unit with no usable working set is then rebuilt (`working_set.h:305`). Each change's decoder rejects an earlier-alpha row with named damage instead. Under read-write access, the open rebuilds the working set from the journal through DerivedRepair; under read-only access it is refused with `not_trusted` (`native_open.h:776-780, 863-864`). Refusing such files with `unsupported_format` would need Shared to map an unassigned unknown-major root or segment of the selected database to that refusal.
 
 **2.1 Store the attempt UUID inline in the publication row** (attempt-uuid-inline)
 
 - **Change** (`model_layout.h:357-384`):
-  - The row layout `[word 0][16-byte UUID][prior]` replaces today's; the figures below were computed for it. Without a legacy decoder the leading word is no longer needed as a discriminator and can be dropped (-8 B per commit).
+  - The row layout `[word 0][16-byte UUID][prior]` replaces today's; the figures below were computed for it. Without a legacy decoder the leading word is no longer needed as a discriminator and can be dropped (-8 B per commit). As implemented, the row is `[16-byte UUID][prior length word][prior]`, so each commit is 8 B smaller than the figures show. An earlier-alpha row fails this decoder with `inconsistent` (or `cut_short` for a prior under 8 bytes), because Shared's prior follows its length-framed position with a flag byte.
   - One decoder. Every caller is unchanged (`database.h:228, 389`; `engine_recovery.h:109, 174, 213`; `native_open.h:448`; `native_factory.h:325`).
   - `PublicationLink` returns the same UUID. Later InternIds skip the attempt numbers; their relative order is preserved, and no API exposes them.
 - **Gain** (C; two independent attributions agree to the byte):
@@ -774,7 +775,7 @@ The scripts below are copied into [storage-efficiency-study/](storage-efficiency
 | # | Confirms | Scripts | Pass criterion |
 |---|---|---|---|
 | X1 | 2.1 really removes ~57% (1 instance) and ~46% (10k), and removes the drift | `storage-efficiency-study/empirical/c_updates.py`, `storage-efficiency-study/empirical/g_history.py`, `storage-efficiency-study/empirical/inspect_db.py`, `storage-efficiency-study/design/attempt-uuid-inline/causal_leaves.py`, `storage-efficiency-study/design/quant-attempt-uuid-inline/attribute.py`, `storage-efficiency-study/design/quant-attempt-uuid-inline/sim_touch.py` | census within ±3% of 4,368 / 8,261 B; flat bytes per commit over 4,000 commits; commits read 1 sealed segment |
-| X2 | Commit-path stack 1.1 + 1.3 + 1.4 + 1.12 | `storage-efficiency-study/design/quant-allocation-index-resume-scan/bench.cpp` (with its `build.bat`, `run.sh`), `storage-efficiency-study/design/quant-persistent-writer-context/exp_phases.py`, `storage-efficiency-study/design/quant-catalog-scan-once/trace_txn.py` | headers parsed per transaction, scans per begin (3), faults per commit, and begin/commit medians against the estimates in §1 |
+| X2 | Commit-path stack 1.1 + 1.3 + 1.4 + 1.12 | `storage-efficiency-study/design/quant-allocation-index-resume-scan/bench.cpp` (with its `build.bat`, `run.sh`), `storage-efficiency-study/design/quant-persistent-writer-context/exp_phases.py`, `storage-efficiency-study/design/quant-catalog-scan-once/trace_txn.py` | headers parsed per transaction, scans per begin (4), faults per commit, and begin/commit medians against the estimates in §1 |
 | X3 | Attribution of the ~4 ms per sealed segment (never profiled) | ETW CPU sampling around `c_updates.py` at 10k, plus `storage-efficiency-study/design/quant-persistent-writer-context/bench/ctx_bench.cpp` | the split between CRC, index rescans, faults and scans adds up to the measured commit time |
 | X4 | Bulk: 1.2(a), then (b) | `storage-efficiency-study/empirical/b2_insert_scaling.py`, `storage-efficiency-study/design/quant-bulk-commit-linear/marks.py`, `storage-efficiency-study/design/quant-bulk-commit-linear/model.py` | 2,000-instance commit ≤ 18 s with (a), ≤ 12 s with (b); identical allocation marks |
 | X5 | Read stack 1.7 + 1.10 + 1.11 + 1.6 end to end | `storage-efficiency-study/empirical/f_reads.py`, `storage-efficiency-study/design/quant-stored-ref-fast-path/bench2.cpp`, `storage-efficiency-study/design/quant-structural-read-memo/bench.cpp`, `storage-efficiency-study/design/quant-identity-and-view-caches/m_decompose.py`, `storage-efficiency-study/design/quant-schema-definition-cache/expA_read_decomposition.py` | `try_get` at 10k ≤ 35 µs; `instance_reading` ≤ 150 µs; identical result checksums |
