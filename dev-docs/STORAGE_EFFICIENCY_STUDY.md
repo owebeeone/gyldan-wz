@@ -55,7 +55,7 @@ Nothing is reclaimed:
 
 ### The changes that matter most
 
-1. **Stop interning the attempt UUID** (attempt-uuid-inline, S, behind a layout-version gate): -57% bytes per small commit at 1 instance, -46% at 10k, -64% over a 4,000-commit history (C). It removes the history-driven growth of bytes per commit.
+1. **Stop interning the attempt UUID** (attempt-uuid-inline, S, a format change): -57% bytes per small commit at 1 instance, -46% at 10k, -64% over a 4,000-commit history (C). It removes the history-driven growth of bytes per commit.
 2. **Remove per-transaction cold-context work on the commit path:**
    - resume AllocationIndex scans (S; measured -34% on begin+set+commit at 10k);
    - hardware CRC-32C (S);
@@ -78,7 +78,7 @@ Space effects compound until they hit the same allocation class, and then they o
 
 The chain below applies each step to the previous result. It does not add percentages.
 
-| Metric | Today (M) | Phase 1 (no format change) | Phase 2 (new working sets) | Phase 3 option |
+| Metric | Today (M) | Phase 1 (no format change) | Phase 2 (format changes) | Phase 3 option |
 |---|---|---|---|---|
 | Segment bytes per one-property commit, 1 instance | 10,189 B | identical | 10,189 → 4,368 (inline, C) → ~2.4-2.6 KB (anchor record, C, corrected for the infeasible Root fold) → **~1.95-2.15 KB** (framing V1, E) | delta chain on top: ~0.70-0.77 KB (C) |
 | Same, 10k instances | 15,372 B | identical | 15,372 → 8,261 → ~3.7-3.9 KB → **~3.0-3.3 KB** | ~1.9-2.2 KB (C) |
@@ -93,7 +93,7 @@ The chain below applies each step to the previous result. It does not add percen
 | Private commit per process at first open | 518-610 MiB | -512 MiB (M) | | |
 | History catalog RAM | ~865 B per revision | 68-140 B per revision (C) | | |
 
-Phase 2 changes the on-disk format. By default it applies only to working sets created after the release: new databases, new child units, and sets re-created by today's recovery rebuild. Existing sets keep today's bytes and growth unless you approve a migration path (D2).
+Phase 2 changes the on-disk format. Under the workspace release compatibility policy (`AGENTS.md`), alpha revisions get no backward compatibility, so each change replaces today's layout outright: no layout-version gate, no legacy readers, no migration. Databases written by earlier alphas are not readable afterwards.
 
 ---
 
@@ -247,8 +247,7 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 | 1.14 | Linear rebuild replay plus bounded memory | M | none | rebuild O(n²) → O(n) (E) | derived, measured problem |
 | 1.15 | Retire replaced segments, boot-gated | M | none | -4.26 MB per reboot per small unit (M, Linux/macOS) | confirmed, corrected |
 | 1.16 | Shrink the per-context arrays | S | none | -0.3 ms per `Space::open` (M) | derived, measured |
-| 2.0 | Layout-version gate | L | additive | enabler | confirmed, corrected |
-| 2.1 | Attempt UUID inline | S | breaking (gated) | -57% / -46% per small commit (C) | confirmed, corrected |
+| 2.1 | Attempt UUID inline | S | breaking | -57% / -46% per small commit (C) | confirmed, corrected |
 | 2.2 | Anchor commit record | L | breaking | ~-45% on top of 2.1 (C) | confirmed, corrected |
 | 2.3 | In-transaction dead-object reuse | M | allocation sequence | bulk -28% (C) | confirmed, corrected |
 | 2.4 | Compact framing, exact V1 | L | breaking | -17% update, -35% bulk on today's mix (E) | confirmed, corrected |
@@ -285,7 +284,7 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 
 - **Change:** `gyldan-shared/include/gyldan/shared/native_store.h:372`. Replace `reserve(size()+1)` with: when `size()==capacity()`, reserve `max(16, 2*capacity())`. It still happens before `invoke`, so the strong guarantee holds.
 - **Gain:** measured in-process on the same UCRT heap, the log costs 9.8-10.4 s at 28k operations and 2.2 ms after. Applied to the measured 2,000-instance decomposition: 28.4 → 16.0-18.3 s (C); 1,000 instances 8.73 → 6.5-7.4 s; batches of 250: -4 to -9% per commit; small commits: no change.
-- **Optional (b), M, needs D5a:** best-effort preparation of the next segment inside the live candidate when the tail has less than H (~64 KiB) free. It needs a read-only live-mark accessor (`gyldan-generations/include/gyldan/generations/store.h:90-92`) and an "is prepared" query. Failures are swallowed, and it is disabled under `private_spaces` so recovery stays byte-identical. It removes both replays: ~10-12 s at 2,000 instances (E). Placement and canonical bytes are unchanged (`allocation.h:81-134`, GEN-32). One file can appear up to H bytes of allocation earlier than today.
+- **Optional (b), M, needs D4a:** best-effort preparation of the next segment inside the live candidate when the tail has less than H (~64 KiB) free. It needs a read-only live-mark accessor (`gyldan-generations/include/gyldan/generations/store.h:90-92`) and an "is prepared" query. Failures are swallowed, and it is disabled under `private_spaces` so recovery stays byte-identical. It removes both replays: ~10-12 s at 2,000 instances (E). Placement and canonical bytes are unchanged (`allocation.h:81-134`, GEN-32). One file can appear up to H bytes of allocation earlier than today.
 - **Rejected:** 2^r over-preparation, which leaves up to 2x unused 4 MiB files kept across aborts (MAP-28), and `prepare_for` (`segment_files.h:1012-1047`), which has no caller, needs a plan the writer lacks and CRC-scans all history.
 - **Verdict:** confirmed with corrections. The log is 14 operations per instance (not 8), and it is the dominant cost.
 
@@ -474,13 +473,13 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 - **Effort:** M.
 - **Verdict:** confirmed with corrections; no LRU needed.
 
-**1.14 Linear rebuild replay and bounded rebuild memory** (derived from verification of layout-version-gate)
+**1.14 Linear rebuild replay and bounded rebuild memory** (derived from the format-policy verification)
 
 - **Change:**
   - A streaming cursor in `gyldan-shared/include/gyldan/shared/native_replay_plan.h:415-451, 501-547, 590-606, 659-662` and `native_replay.h:145-153`.
   - Inline sealing or context reuse during the rebuild, instead of holding the seal-job lock until `drain_seals` (`native_open.h:1572-1573, 1667`; `seal_executor.h:97-101`).
   - Application order is unchanged, so rebuilt bytes stay byte-identical (SHR-45).
-- **Gain:** today (M) 1,000 commits take 138-170 s and 15.2 GB; 4,000 commits are projected at ~24 min and ~113 GiB. After (E): ~160 s and <1 GB for 4,000 commits. This shortens today's crash/damage recovery path (SHR-43) and is a prerequisite for any future offline migration.
+- **Gain:** today (M) 1,000 commits take 138-170 s and 15.2 GB; 4,000 commits are projected at ~24 min and ~113 GiB. After (E): ~160 s and <1 GB for 4,000 commits. This shortens today's crash/damage recovery path (SHR-43).
 - **Effort:** M (E).
 
 **1.15 Retire replaced segment files, boot-gated** (retire-replaced-working-sets, exact variant)
@@ -500,36 +499,22 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
 - **Gain** (M): `Space::open` -0.28 to -0.33 ms, ~4% of begin at 1 instance. Subsumed by 3.1.
 - **Effort:** S.
 
-### Phase 2: format and allocation-sequence changes, gated
+### Phase 2: format and allocation-sequence changes
 
-These items apply to working sets created after the release unless D2 says otherwise.
-
-**2.0 Layout-version gate** (layout-version-gate, gate only)
-
-- **Change:**
-  - An immutable layout number in the root kind header, next to capacity and tier, covered by the root's immutable CRC (`ROOT_FORMAT_V2.md:17-18`; `types.h:183-260`).
-  - Bump the root and segment catalog kind majors, because readers match on the major only (`gyldan-catalog/include/gyldan/catalog/header.h:24-28, 230`). Old binaries then get `unsupported_format` instead of misdecoding or triggering DerivedRepair (`native_open.h:866-870`). Keep the old majors registered, as segment v1/v2 already are (`segment_header.h:195-238`).
-  - Carry the layout through UnitSpec into SegmentFiles, generations, store, B+, radix and object table, with dispatch once per unit, not per node.
-  - Replay, restart, repair and resume use the set's recorded layout. New sets use the newest; `prepare_replay` picks the newest (`native_open.h:1076-1077`).
-  - Restate SHR-45 as "same segment size and layout".
-  - Do not use the boot record, lineage slots, a minor version or `UnitMetadataVersion` for this.
-- **Gain:** 0 bytes by itself. It is the enabler for 2.1-2.5 and 3.2-3.5.
-- **Costs:** old encoders must stay byte-exact for as long as old sets are supported, and the SHR-45/47/48 suites must run per layout.
-- **Effort:** L.
-- **Verdict:** confirmed with corrections. The migration half is moved to D2.
+Under the workspace release compatibility policy (`AGENTS.md`), alpha revisions get no backward compatibility, so each change replaces today's layout outright: no layout-version gate, no legacy readers, no migration. Databases written by earlier alphas are not readable afterwards. With each change, bump the root and segment catalog kind majors, so an earlier alpha file is refused with `unsupported_format` instead of being misdecoded or sent to DerivedRepair (`gyldan-catalog/include/gyldan/catalog/header.h:24-28, 230`; `native_open.h:866-870`).
 
 **2.1 Store the attempt UUID inline in the publication row** (attempt-uuid-inline)
 
 - **Change** (`model_layout.h:357-384`):
-  - New row layout `[word 0][16-byte UUID][prior]`. A first word of 0 is a safe discriminator, because InternId 0 is invalid (`storage.h:29-33`).
-  - A dual decoder. Every caller is unchanged (`database.h:228, 389`; `engine_recovery.h:109, 174, 213`; `native_open.h:448`; `native_factory.h:325`).
+  - The row layout `[word 0][16-byte UUID][prior]` replaces today's; the figures below were computed for it. Without a legacy decoder the leading word is no longer needed as a discriminator and can be dropped (-8 B per commit).
+  - One decoder. Every caller is unchanged (`database.h:228, 389`; `engine_recovery.h:109, 174, 213`; `native_open.h:448`; `native_factory.h:325`).
   - `PublicationLink` returns the same UUID. Later InternIds skip the attempt numbers; their relative order is preserved, and no API exposes them.
 - **Gain** (C; two independent attributions agree to the byte):
   - 1 instance 10,189 → 4,368 B (-57.1%); 100: 12,381 → 6,320 B; 1k: 13,911 → 6,793 B; 10k: 15,372 → 8,261 B (-46.3%);
   - 4,000 commits 48.69 → 17.47 MB (-64%), 12 → 5 files, flat 4,368 B per commit;
   - allocations per commit 30.6 → ~15; bulk ~0.
   - E: a commit then reads only segment 1 instead of every sealed segment, and open drops ~40-100 ms at 4,000 commits. These time effects overlap 1.1, 1.3 and 3.1.
-- **Effort:** S plus the gate.
+- **Effort:** S.
 - **Verdict:** confirmed with corrections. The 10k saving is 46%, not 36-40%.
 
 **2.2 One Anchor-linked record per commit** (anchor-commit-record)
@@ -582,7 +567,7 @@ These items apply to working sets created after the release unless D2 says other
   - on today's mix: -1.73 KB per update commit (-17%) and -1.70 KB per bulk instance (-35%);
   - keeping `encoded_self`: ~-1.5 KB and -1.4 KB;
   - after 2.1 and 2.2: about -0.45 KB per small commit.
-- **Effort:** L (XL if old sets must be read in place).
+- **Effort:** L.
 - **Verdict:** confirmed with corrections. The candidate's 16+8 B form weakens damage detection, so the exact V1 form is recommended.
 
 **2.5 Geometric segment capacity** (geometric-segment-capacity)
@@ -598,7 +583,7 @@ These items apply to working sets created after the release unless D2 says other
   - empty database 4,267,872 → 270,176 B (-93.7%), or 155,488 B with a 128 KiB first segment and a 16 KiB root;
   - 100 instances 4.29 → 1.07 MB; 10-unit mock 42.8 → 7.3 MB;
   - long run: no change (4,000 commits -0.13%).
-- **Costs:** +5 files per large unit adds begin +10-22 ms and open +19-32 ms unless 1.4 lands first (then +0.6-0.8 ms). The per-unit byte ceiling drops by at most 20 MiB of ~256 GiB (D5d).
+- **Costs:** +5 files per large unit adds begin +10-22 ms and open +19-32 ms unless 1.4 lands first (then +0.6-0.8 ms). The per-unit byte ceiling drops by at most 20 MiB of ~256 GiB (D4d).
 - **Effort:** L.
 - **Verdict:** confirmed with corrections. The reserve-ahead option is impossible on NTFS and is dropped.
 
@@ -650,7 +635,7 @@ These items apply to working sets created after the release unless D2 says other
   - (b) capacity-63, 128-aligned interleaved ranges with the count at the end.
   - (c) stop maintaining the write-only Pool tree: reader-compatible; -18.5% at 1 instance today, ~1.5 KB per fresh UUID after 2.1.
 - **Effort:** XL (node images) / L (v2).
-- **Needs:** D3.
+- **Needs:** D2.
 
 **3.3 Hashed intern dictionary** (hashed-intern-dictionary)
 
@@ -665,7 +650,7 @@ These items apply to working sets created after the release unless D2 says other
   - E: `try_get` 1.8-2.7x.
 - **Order:** after 2.1 and 3.2(c), then re-measure.
 - **Effort:** L.
-- **Needs:** D3.
+- **Needs:** D2.
 
 **3.4 Delta-chain materialisation** (delta-chain-materialization; it absorbs cold-history-rebase's representation)
 
@@ -683,7 +668,7 @@ These items apply to working sets created after the release unless D2 says other
   - no bulk gain;
   - the commit that hits a full disk can differ, since a fold needs more space at once (total bytes are far lower).
 - **Effort:** XL.
-- **Needs:** D5c.
+- **Needs:** D4c.
 
 **3.5 Narrow (W16) directory nodes** (narrow-directory-nodes)
 
@@ -695,7 +680,7 @@ These items apply to working sets created after the release unless D2 says other
   - Reads: +1 radix level, measured get 1.12-1.59x slower without a memo.
 - **Order:** after 2.4 and 1.11.
 - **Effort:** M.
-- **Needs:** D5b.
+- **Needs:** D4b.
 
 **3.6 Filesystem compression of sealed segments, Windows NTFS** (sealed-segment-compression)
 
@@ -714,7 +699,7 @@ These items apply to working sets created after the release unless D2 says other
   - Any GENERIC_WRITE open rehydrates the file. The guard-retry path does exactly that (`segment_files.h:1358`).
   - No benefit on ReFS. This workspace's E: volume reports no file compression.
 - **Effort:** M.
-- **Needs:** D4.
+- **Needs:** D3.
 
 **3.7 Process-private equality value index** (equality-value-index, step 1 only)
 
@@ -725,7 +710,7 @@ These items apply to working sets created after the release unless D2 says other
   - Planning goes through gyldan-query with an engine-supplied exact interval policy.
 - **Gain** (E): selective find on an indexed generation ~5.7 ms at 10k (~330-470x); the first query per generation is a full scan; ~60-100 B of RAM per (instance, property).
 - **Effort:** L.
-- **Needs:** D6. Step 2 is in Appendix A.
+- **Needs:** D5. Step 2 is in Appendix A.
 
 ---
 
@@ -773,13 +758,12 @@ Combined read estimate (model built on measured storage-level ratios): `try_get`
 | # | Decision | Default in this study | Affects |
 |---|---|---|---|
 | D1 | Confirm that out-of-band modification of an already-mapped, already-validated published file is outside the error contract. Caches then skip re-validating immutable bytes they have already checked, just as reader contexts admit a sealed mapping once today. | assume yes; if no, 1.6, 1.7 (holder reuse is unaffected), 1.9-1.11 must re-validate and lose most of their gain | 1.6, 1.9-1.11, 3.2 |
-| D2 | Format policy: (a) new layouts only for new working sets, with old sets kept byte-regenerable forever; (b) additionally an explicit, offline migration operation (an API addition; needs 1.14 and segment retirement); or (c) design a per-generation switch point recorded outside segments, so existing sets' *new* commits use the new layout. Automatic migration at open is excluded: lock-free readers would see `rebuilding`/`replaced`. Also: is it acceptable that old binaries refuse new sets? | (a) | 2.x, 3.2-3.5 |
-| D3 | Reopen the 17 Nov 2026 B+ binding and interning decision ("every mutable field through its own versioned slot", the canonical-key Pool; `gyldan-bplus-tree/dev-docs/INTERNED_REFERENCE_KEYS.md:31-43, 72-90`; engine `DESIGN.md:117`). This is an internal design record, not semantics. | not reopened; 3.2/3.3 wait | 3.2, 3.3, slot-binding-v2 (c) |
-| D4 | May physical savings rely on NTFS WOF compression, after power-loss qualification? If yes, which codec: XPRESS16K (~4x, cheap) or LZX (~7.6x, ~80 ms CPU per segment, slower cold reads)? | not until qualified | 3.6 |
-| D5 | Trade-offs that affect only resources or performance: (a) one segment file created up to ~64 KiB of allocation early during bulk transactions; (b) W16 nodes: smaller small commits against +1-5% bulk bytes and one more read level; (c) delta-chain fold size K/B against fold-commit tail latency; (d) geometric capacity lowers each unit's lifetime byte ceiling by at most 20 MiB of ~256 GiB (16-bit segment numbers). This is the only item that moves a limit earlier per byte stored. | ask before each | 1.2b, 3.5, 3.4, 2.5 |
-| D6 | Equality index placement: a process-private derived index in the engine (needs an ENG-48 vs ENG-62/63 ruling) or in the provider layer; or none. Persisted and declared indexes are outside this study. | none until query path (1.9) lands | 3.7 |
-| D7 | Internal requirement wording to amend (process only): ENG-48/ENG-73 for process-private identity and schema caches; MAP-17/19 for the registry; GEN-35/MAP-12 for a single capacity; SHR-45 "same layout". | amend via the review loop | 1.5, 1.6, 1.10, 2.x |
-| D8 | Per-process budgets: private memory and commit charge per open database and per million revisions. These set the cache LRU sizes and the history-catalog target. | propose: caches ≤ 64 MiB per process | 1.6, 1.10-1.13 |
+| D2 | Reopen the 17 Nov 2026 B+ binding and interning decision ("every mutable field through its own versioned slot", the canonical-key Pool; `gyldan-bplus-tree/dev-docs/INTERNED_REFERENCE_KEYS.md:31-43, 72-90`; engine `DESIGN.md:117`). This is an internal design record, not semantics. | not reopened; 3.2/3.3 wait | 3.2, 3.3, slot-binding-v2 (c) |
+| D3 | May physical savings rely on NTFS WOF compression, after power-loss qualification? If yes, which codec: XPRESS16K (~4x, cheap) or LZX (~7.6x, ~80 ms CPU per segment, slower cold reads)? | not until qualified | 3.6 |
+| D4 | Trade-offs that affect only resources or performance: (a) one segment file created up to ~64 KiB of allocation early during bulk transactions; (b) W16 nodes: smaller small commits against +1-5% bulk bytes and one more read level; (c) delta-chain fold size K/B against fold-commit tail latency; (d) geometric capacity lowers each unit's lifetime byte ceiling by at most 20 MiB of ~256 GiB (16-bit segment numbers). This is the only item that moves a limit earlier per byte stored. | ask before each | 1.2b, 3.5, 3.4, 2.5 |
+| D5 | Equality index placement: a process-private derived index in the engine (needs an ENG-48 vs ENG-62/63 ruling) or in the provider layer; or none. Persisted and declared indexes are outside this study. | none until query path (1.9) lands | 3.7 |
+| D6 | Internal requirement wording to amend (process only): ENG-48/ENG-73 for process-private identity and schema caches; MAP-17/19 for the registry; GEN-35/MAP-12 for a single capacity. | amend via the review loop | 1.5, 1.6, 1.10, 2.x |
+| D7 | Per-process budgets: private memory and commit charge per open database and per million revisions. These set the cache LRU sizes and the history-catalog target. | propose: caches ≤ 64 MiB per process | 1.6, 1.10-1.13 |
 
 ---
 
@@ -799,10 +783,10 @@ The scripts below are copied into [storage-efficiency-study/](storage-efficiency
 | X8 | Writer mutation 1.8 is byte-identical | `storage-efficiency-study/design/quant-writer-mutation-amplification/make_overlays.py`, `storage-efficiency-study/design/quant-writer-mutation-amplification/run_ablation.sh` | equal allocation-sequence and content hashes; B+ CPU per commit ≤ 0.7x |
 | X9 | Recovery rebuild 1.14 | `storage-efficiency-study/design/layout-version-gate/rebuild_cost.py`, `storage-efficiency-study/design/layout-version-gate/compare_at.py` | 4,000-commit rebuild in minutes and under 1 GB; every `at(change)` equal; bytes equal to the original |
 | X10 | Dead-object census after 2.3 and framing after 2.4 | `storage-efficiency-study/design/quant-in-txn-dead-object-reuse/dead_census.py`, `storage-efficiency-study/design/quant-compact-allocation-framing/quant.py` | 0 dead allocations in bulk generations; framing bytes as computed |
-| X11 | Compression qualification (only if D4 = yes) | `storage-efficiency-study/design/quant-sealed-segment-compression/measure_real.py`, `storage-efficiency-study/design/quant-sealed-segment-compression/cold_read.py`, plus a VM hard-reset loop with a CRC sweep of every sealed segment | zero CRC failures over many forced resets; cold reads measured with an evicted cache |
+| X11 | Compression qualification (only if D3 = yes) | `storage-efficiency-study/design/quant-sealed-segment-compression/measure_real.py`, `storage-efficiency-study/design/quant-sealed-segment-compression/cold_read.py`, plus a VM hard-reset loop with a CRC sweep of every sealed segment | zero CRC failures over many forced resets; cold reads measured with an evicted cache |
 | X12 | Open time after 2.1 and 2.2 | `storage-efficiency-study/empirical/e2_open_time.py`, `storage-efficiency-study/design/quant-anchor-commit-record/m_open.py` | per-generation slope and error order equal to today's on damaged fixtures |
 
-For every format-changing item, also run the SHR-45/47/48 suites once per supported layout, and add a live-vs-replay byte-equality check (ENG-21).
+For every format-changing item, also run the SHR-45/47/48 suites against the new layout, and add a live-vs-replay byte-equality check (ENG-21).
 
 ---
 
@@ -810,7 +794,7 @@ For every format-changing item, also run the SHR-45/47/48 suites once per suppor
 
 - **cold-history-rebase (refuted).** It is delivered as a rebuild into a successor incarnation, which sets `ready=0` and later `replaced` in the shared root (`native_open.h:1086`; `segment_files.h:1527-1530`). Lock-free read-only processes, which take no lock (SHR-50; `native_open.h:1753-1755`), would see `rebuilding` and `replaced` on a healthy database, and concurrent read-write opens would get `busy`. Deleting the predecessor cannot be proven safe. Variant J reads the journal on the history read path, violating SHR-56. Step 2 needs cross-set addressing that does not exist. Its sparse-checkpoint and delta representation is folded into 3.4.
 - **tier-va-arena (doubtful).** Measured ≈0% read gain after 1.7; registry lookups are 1-2% of a get. The 512 MiB win belongs to 1.5, and the 0.3 ms open win belongs to 1.16. The FrozenReplay pin swap needs two mappings per segment number.
-- **layout-version-gate, migration half (withdrawn).** Migrating by full rebuild is infeasible today (O(n²) time, tens of GB of RAM), and any automatic trigger changes reader refusals. See D2 and 1.14.
+- **layout-version-gate (dropped).** The alpha compatibility policy (`AGENTS.md`) rules out versioned layouts, legacy readers and migrations, so format changes replace today's layout directly.
 - **equality-value-index step 2.** A persisted automatic index adds +11 to +37% to every update commit, against the space goal. Declared indexes are an API addition.
 - **retire-replaced-working-sets, original condition.** An exclusive open lock does not prove that no lock-free reader has the files mapped. Replaced by the boot-gated variant (1.15).
 - **persistent-writer-context: per-operation retry and protection downgrade/restore.** The retry is unsound, because TableStore state and Access records advance mid-operation (`table_store.h:476-481, 515-519`). Files has no protection restore (`gyldan-files/include/gyldan/files/files.h:191-200`).
