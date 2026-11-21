@@ -1,0 +1,18 @@
+﻿   250 segs=  1 used=     2.6MiB seg/commit=   10247 begin=  10.65ms set= 0.389ms commit=   2.85ms
+   500 segs=  2 used=     5.3MiB seg/commit=   11338 begin=  12.80ms set= 0.515ms commit=   4.29ms
+   750 segs=  3 used=     8.2MiB seg/commit=   12038 begin=  15.17ms set= 0.528ms commit=   5.75ms
+  1000 segs=  3 used=    11.0MiB seg/commit=   12014 begin=  16.83ms set= 0.545ms commit=   9.56ms
+  1250 segs=  4 used=    13.9MiB seg/commit=   12207 begin=  19.17ms set= 0.546ms commit=  10.61ms
+  1500 segs=  5 used=    16.9MiB seg/commit=   12385 begin=  18.41ms set= 0.548ms commit=  14.48ms
+  1750 segs=  5 used=    19.8MiB seg/commit=   12218 begin=  19.67ms set= 0.550ms commit=  17.62ms
+  2000 segs=  6 used=    22.8MiB seg/commit=   12497 begin=  20.74ms set= 0.563ms commit=  26.09ms
+  2250 segs=  7 used=    25.7MiB seg/commit=   12298 begin=  22.44ms set= 0.569ms commit=  29.72ms
+  2500 segs=  8 used=    28.7MiB seg/commit=   12375 begin=  24.60ms set= 0.586ms commit=  33.61ms
+  2750 segs=  8 used=    31.6MiB seg/commit=   12501 begin=  26.75ms set= 0.568ms commit=  29.49ms
+  3000 segs=  9 used=    34.6MiB seg/commit=   12413 begin=  29.55ms set= 0.607ms commit=  40.56ms
+  3250 segs= 10 used=    37.6MiB seg/commit=   12630 begin=  32.43ms set= 0.637ms commit=  42.05ms
+  3500 segs= 11 used=    40.6MiB seg/commit=   12691 begin=  35.00ms set= 0.643ms commit=  42.49ms
+  3750 segs= 11 used=    43.6MiB seg/commit=   12280 begin=  38.24ms set= 0.631ms commit=  42.52ms
+  4000 segs= 12 used=    46.6MiB seg/commit=   12639 begin=  42.89ms set= 0.645ms commit=  51.22ms
+files {'lock': 0, 'journal': 1193256, 'root': 65536, 'segment': 50331648} journal 1193256
+saved C:\Users\gianni\AppData\Local\Temp\claude\dc74584c21ebbee2\da41d9a0-900a-474d-ada7-0a3271717915\scratchpad\empirical\results\g_hist_k1_c4000_sdefault.json

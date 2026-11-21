@@ -1,0 +1,142 @@
+[
+ {
+  "done": 250,
+  "us_per_create": 217.16719993855804,
+  "commit_s": 0.7867886000021826,
+  "segment": 1206128,
+  "journal": 42440
+ },
+ {
+  "done": 500,
+  "us_per_create": 339.92000005673617,
+  "commit_s": 0.8978634999948554,
+  "segment": 1088120,
+  "journal": 42704
+ },
+ {
+  "done": 750,
+  "us_per_create": 362.8747999900952,
+  "commit_s": 0.9603687000053469,
+  "segment": 1101144,
+  "journal": 42712
+ },
+ {
+  "done": 1000,
+  "us_per_create": 351.44879994913936,
+  "commit_s": 1.565560999995796,
+  "segment": 1128536,
+  "journal": 42712
+ },
+ {
+  "done": 1250,
+  "us_per_create": 368.7691999366507,
+  "commit_s": 0.9339680999983102,
+  "segment": 1137288,
+  "journal": 42712
+ },
+ {
+  "done": 1500,
+  "us_per_create": 366.1347999004647,
+  "commit_s": 0.9966103000042494,
+  "segment": 1163496,
+  "journal": 42712
+ },
+ {
+  "done": 1750,
+  "us_per_create": 371.4132000459358,
+  "commit_s": 1.029998300014995,
+  "segment": 1196112,
+  "journal": 42712
+ },
+ {
+  "done": 2000,
+  "us_per_create": 367.9396000225097,
+  "commit_s": 1.200323600001866,
+  "segment": 1203960,
+  "journal": 42712
+ },
+ {
+  "done": 2250,
+  "us_per_create": 389.6707999520004,
+  "commit_s": 1.0352834000077564,
+  "segment": 1228816,
+  "journal": 42712
+ },
+ {
+  "done": 2500,
+  "us_per_create": 386.12839998677373,
+  "commit_s": 1.0397336999885738,
+  "segment": 1227912,
+  "journal": 42712
+ },
+ {
+  "done": 2750,
+  "us_per_create": 385.51559997722507,
+  "commit_s": 1.7079709999961779,
+  "segment": 1239360,
+  "journal": 42712
+ },
+ {
+  "done": 3000,
+  "us_per_create": 408.86319999117404,
+  "commit_s": 1.1255554000090342,
+  "segment": 1290664,
+  "journal": 42712
+ },
+ {
+  "done": 3250,
+  "us_per_create": 406.0651999898255,
+  "commit_s": 1.1155040000157896,
+  "segment": 1301824,
+  "journal": 42712
+ },
+ {
+  "done": 3500,
+  "us_per_create": 412.6115998951718,
+  "commit_s": 1.9809349000279326,
+  "segment": 1315032,
+  "journal": 42712
+ },
+ {
+  "done": 3750,
+  "us_per_create": 407.8908000374213,
+  "commit_s": 1.1390303999942262,
+  "segment": 1326416,
+  "journal": 42712
+ },
+ {
+  "done": 4000,
+  "us_per_create": 403.2575999153778,
+  "commit_s": 1.1959330000099726,
+  "segment": 1342136,
+  "journal": 42712
+ },
+ {
+  "done": 4250,
+  "us_per_create": 411.62719996646047,
+  "commit_s": 2.283098300016718,
+  "segment": 1361192,
+  "journal": 42712
+ },
+ {
+  "done": 4500,
+  "us_per_create": 450.05079999100417,
+  "commit_s": 1.1498170999984723,
+  "segment": 1369912,
+  "journal": 42712
+ },
+ {
+  "done": 4750,
+  "us_per_create": 415.2884000213817,
+  "commit_s": 1.160700500011444,
+  "segment": 1386120,
+  "journal": 42712
+ },
+ {
+  "done": 5000,
+  "us_per_create": 418.67919999640435,
+  "commit_s": 1.1786382000136655,
+  "segment": 1385808,
+  "journal": 42712
+ }
+]

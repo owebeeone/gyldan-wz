@@ -1,0 +1,466 @@
+[
+ {
+  "label": "b_one_txn_1_p1",
+  "n": 1,
+  "mode": "one_txn",
+  "nprops": 1,
+  "commits": 1,
+  "segment_bytes": 15504,
+  "segment_bytes_per_instance": 15504.0,
+  "journal_bytes": 376,
+  "journal_bytes_per_instance": 376.0,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 9256,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 9256,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 376,
+  "seconds": 0.013320099998963997,
+  "us_per_instance": 13320.099998963997,
+  "census_by_type": {
+   "tabobj": {
+    "count": 44,
+    "payload": 9024,
+    "headers": 2816,
+    "padding": 60
+   },
+   "radix": {
+    "count": 1,
+    "payload": 552,
+    "headers": 64,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 20,
+    "payload": 1590,
+    "headers": 1280,
+    "padding": 6
+   },
+   "enganchr": {
+    "count": 1,
+    "payload": 48,
+    "headers": 64,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_per_txn_1_p1",
+  "n": 1,
+  "mode": "per_txn",
+  "nprops": 1,
+  "commits": 1,
+  "segment_bytes": 15504,
+  "segment_bytes_per_instance": 15504.0,
+  "journal_bytes": 376,
+  "journal_bytes_per_instance": 376.0,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 9256,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 9256,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 376,
+  "seconds": 0.015248899988364428,
+  "us_per_instance": 15248.899988364428,
+  "census_by_type": {
+   "tabobj": {
+    "count": 44,
+    "payload": 9024,
+    "headers": 2816,
+    "padding": 60
+   },
+   "radix": {
+    "count": 1,
+    "payload": 552,
+    "headers": 64,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 20,
+    "payload": 1590,
+    "headers": 1280,
+    "padding": 6
+   },
+   "enganchr": {
+    "count": 1,
+    "payload": 48,
+    "headers": 64,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_one_txn_10_p1",
+  "n": 10,
+  "mode": "one_txn",
+  "nprops": 1,
+  "commits": 1,
+  "segment_bytes": 56056,
+  "segment_bytes_per_instance": 5605.6,
+  "journal_bytes": 1880,
+  "journal_bytes_per_instance": 188.0,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 10760,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 10760,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 1880,
+  "seconds": 0.031137899990426376,
+  "us_per_instance": 3113.7899990426376,
+  "census_by_type": {
+   "tabobj": {
+    "count": 217,
+    "payload": 20904,
+    "headers": 13888,
+    "padding": 405
+   },
+   "radix": {
+    "count": 1,
+    "payload": 552,
+    "headers": 64,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 150,
+    "payload": 10436,
+    "headers": 9600,
+    "padding": 95
+   },
+   "enganchr": {
+    "count": 1,
+    "payload": 48,
+    "headers": 64,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_per_txn_10_p1",
+  "n": 10,
+  "mode": "per_txn",
+  "nprops": 1,
+  "commits": 10,
+  "segment_bytes": 152568,
+  "segment_bytes_per_instance": 15256.8,
+  "journal_bytes": 3760,
+  "journal_bytes_per_instance": 376.0,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 12640,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 12640,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 3760,
+  "seconds": 0.15128440002445132,
+  "us_per_instance": 15128.440002445132,
+  "census_by_type": {
+   "tabobj": {
+    "count": 398,
+    "payload": 92760,
+    "headers": 25472,
+    "padding": 555
+   },
+   "radix": {
+    "count": 10,
+    "payload": 5520,
+    "headers": 640,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 182,
+    "payload": 14793,
+    "headers": 11648,
+    "padding": 60
+   },
+   "enganchr": {
+    "count": 10,
+    "payload": 480,
+    "headers": 640,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_one_txn_100_p1",
+  "n": 100,
+  "mode": "one_txn",
+  "nprops": 1,
+  "commits": 1,
+  "segment_bytes": 492528,
+  "segment_bytes_per_instance": 4925.28,
+  "journal_bytes": 16912,
+  "journal_bytes_per_instance": 169.12,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 25792,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 25792,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 16912,
+  "seconds": 0.26007920000120066,
+  "us_per_instance": 2600.7920000120066,
+  "census_by_type": {
+   "tabobj": {
+    "count": 2059,
+    "payload": 155888,
+    "headers": 131776,
+    "padding": 3825
+   },
+   "radix": {
+    "count": 1,
+    "payload": 552,
+    "headers": 64,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 1500,
+    "payload": 103046,
+    "headers": 96000,
+    "padding": 1265
+   },
+   "enganchr": {
+    "count": 1,
+    "payload": 48,
+    "headers": 64,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_per_txn_100_p1",
+  "n": 100,
+  "mode": "per_txn",
+  "nprops": 1,
+  "commits": 100,
+  "segment_bytes": 2042976,
+  "segment_bytes_per_instance": 20429.76,
+  "journal_bytes": 37600,
+  "journal_bytes_per_instance": 376.0,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 46480,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 46480,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "file_growth_total": 37600,
+  "seconds": 1.354620199999772,
+  "us_per_instance": 13546.20199999772,
+  "census_by_type": {
+   "tabobj": {
+    "count": 4771,
+    "payload": 1396576,
+    "headers": 305344,
+    "padding": 5505
+   },
+   "radix": {
+    "count": 100,
+    "payload": 55200,
+    "headers": 6400,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 1802,
+    "payload": 146823,
+    "headers": 115328,
+    "padding": 600
+   },
+   "enganchr": {
+    "count": 100,
+    "payload": 4800,
+    "headers": 6400,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_one_txn_1000_p1",
+  "n": 1000,
+  "mode": "one_txn",
+  "nprops": 1,
+  "commits": 1,
+  "segment_bytes": 4801272,
+  "segment_bytes_per_instance": 4801.272,
+  "journal_bytes": 169088,
+  "journal_bytes_per_instance": 169.088,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 177968,
+   "root": 65536,
+   "segment": 8388608
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 177968,
+   "root": 65536,
+   "segment": 8388608
+  },
+  "file_growth_total": 4363392,
+  "seconds": 8.973121200018795,
+  "us_per_instance": 8973.121200018795,
+  "census_by_type": {
+   "tabobj": {
+    "count": 20367,
+    "payload": 1456800,
+    "headers": 1303488,
+    "padding": 38025
+   },
+   "radix": {
+    "count": 1,
+    "payload": 552,
+    "headers": 64,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 15000,
+    "payload": 1029146,
+    "headers": 960000,
+    "padding": 12965
+   },
+   "enganchr": {
+    "count": 1,
+    "payload": 48,
+    "headers": 64,
+    "padding": 0
+   }
+  }
+ },
+ {
+  "label": "b_per_txn_1000_p1",
+  "n": 1000,
+  "mode": "per_txn",
+  "nprops": 1,
+  "commits": 1000,
+  "segment_bytes": 24308248,
+  "segment_bytes_per_instance": 24308.248,
+  "journal_bytes": 381968,
+  "journal_bytes_per_instance": 381.968,
+  "files_before": {
+   "lock": 0,
+   "journal": 8880,
+   "root": 65536,
+   "segment": 4194304
+  },
+  "files_open": {
+   "lock": 0,
+   "journal": 390848,
+   "root": 65536,
+   "segment": 25165824
+  },
+  "files_closed": {
+   "lock": 0,
+   "journal": 390848,
+   "root": 65536,
+   "segment": 25165824
+  },
+  "file_growth_total": 21353488,
+  "seconds": 36.49037680000765,
+  "us_per_instance": 36490.37680000765,
+  "census_by_type": {
+   "tabobj": {
+    "count": 53595,
+    "payload": 17468448,
+    "headers": 3430080,
+    "padding": 55005
+   },
+   "radix": {
+    "count": 1000,
+    "payload": 552000,
+    "headers": 64000,
+    "padding": 0
+   },
+   "<none>": {
+    "count": 18002,
+    "payload": 1467123,
+    "headers": 1152128,
+    "padding": 6000
+   },
+   "enganchr": {
+    "count": 1000,
+    "payload": 48000,
+    "headers": 64000,
+    "padding": 0
+   }
+  }
+ }
+]

@@ -1,0 +1,28 @@
+﻿-- open after build: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed #1: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- reopened writable #1: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed after writable reopen #1: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- reopened writable #2: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed after writable reopen #2: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- reopened writable #3: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed after writable reopen #3: files=6 logical=4300512 alloc=4300800 journal=40672 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 55, 'mark': (1, 1240008), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- after 1 commit post-reopen: files=6 logical=4300808 alloc=4304896 journal=40968 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 56, 'mark': (1, 1251904), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed after post-reopen commit: files=6 logical=4300808 alloc=4304896 journal=40968 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 56, 'mark': (1, 1251904), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+read-only value {'p0': -1}
+-- read-only open: files=6 logical=4300808 alloc=4304896 journal=40968 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 56, 'mark': (1, 1251904), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+-- closed after read-only: files=6 logical=4300808 alloc=4304896 journal=40968 units=[{'root': 'a05502a947e7882df3ccea7b1977.root.gyldan', 'generation': 56, 'mark': (1, 1251904), 'segments': 1}]
+   seals={'b1977.s0000000000000001.gyldan': {'sealed': False}}
+files added: []
+files removed: []
+saved C:\Users\gianni\AppData\Local\Temp\claude\dc74584c21ebbee2\da41d9a0-900a-474d-ada7-0a3271717915\scratchpad\empirical\results\e_reopen_k100.json

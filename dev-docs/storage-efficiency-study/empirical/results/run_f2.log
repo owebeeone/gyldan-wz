@@ -1,0 +1,16 @@
+﻿f_k10000: 10000 instances listed in 1.16s
+  prop p0   hot    try_get     93.0 us  instance_reading   1491.1 us  concept_of    47.4 us
+  prop p0   random try_get     97.8 us  instance_reading   1508.0 us  concept_of    50.5 us
+  prop p1   hot    try_get     92.9 us  instance_reading   1514.6 us  concept_of    48.3 us
+  prop p1   random try_get     98.2 us  instance_reading   1510.7 us  concept_of    49.4 us
+  read_record random 2737.1 us
+c_k1000_p50_randprop_number_batch: 1000 instances listed in 0.22s
+  prop p0   hot    try_get     82.7 us  instance_reading   9523.3 us  concept_of    42.0 us
+  prop p0   random try_get     97.0 us  instance_reading   9481.9 us  concept_of    42.8 us
+  prop p49  hot    try_get     81.3 us  instance_reading   9516.8 us  concept_of    42.3 us
+  prop p49  random try_get     85.7 us  instance_reading   9622.7 us  concept_of    42.8 us
+  read_record random 50685.4 us
+c_k1000_p1_random_number_batch: 1000 instances listed in 0.08s
+  prop p0   hot    try_get     61.2 us  instance_reading    838.6 us  concept_of    31.4 us
+  prop p0   random try_get     61.5 us  instance_reading    858.5 us  concept_of    32.3 us
+  read_record random 1017.4 us

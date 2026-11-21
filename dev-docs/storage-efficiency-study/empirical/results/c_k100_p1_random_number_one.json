@@ -1,0 +1,2410 @@
+{
+ "label": "c_k100_p1_random_number_one",
+ "k": 100,
+ "nprops": 1,
+ "commits": 200,
+ "target": "random",
+ "ptype": "number",
+ "load": {
+  "seconds": 0.2726367999857757,
+  "segment_bytes": 492528,
+  "journal_bytes": 16912,
+  "generation_after_load": 5
+ },
+ "segment_per_commit": {
+  "n": 200,
+  "mean": 12381.28,
+  "median": 11896.0,
+  "min": 11240,
+  "max": 21648,
+  "p10": 11240,
+  "p90": 13208,
+  "stdev": 1254.6972708984426
+ },
+ "journal_per_commit": {
+  "n": 200,
+  "mean": 296.0,
+  "median": 296.0,
+  "min": 296,
+  "max": 296,
+  "p10": 296,
+  "p90": 296,
+  "stdev": 0.0
+ },
+ "commit_ms": {
+  "n": 200,
+  "mean": 3.331750001088949,
+  "median": 3.3203499915543944,
+  "min": 2.789099991787225,
+  "max": 4.119600023841485,
+  "p10": 3.0721000221092254,
+  "p90": 3.6466000019572675,
+  "stdev": 0.2196146075959335
+ },
+ "set_ms": {
+  "n": 200,
+  "mean": 0.48592950028250925,
+  "median": 0.48064999282360077,
+  "min": 0.4453999863471836,
+  "max": 0.6643999950028956,
+  "p10": 0.46430001384578645,
+  "p90": 0.5094999796710908,
+  "stdev": 0.025532840502373172
+ },
+ "begin_ms": {
+  "n": 200,
+  "mean": 10.603327499848092,
+  "median": 10.183700011111796,
+  "min": 6.301499990513548,
+  "max": 26.513999997405335,
+  "p10": 7.91169999865815,
+  "p90": 12.619599991012365,
+  "stdev": 3.1214381728496057
+ },
+ "segment_curve_first10": [
+  12552,
+  13208,
+  13208,
+  12552,
+  17960,
+  11896,
+  11896,
+  12552,
+  11896,
+  12552
+ ],
+ "segment_curve_last10": [
+  11896,
+  11896,
+  11896,
+  12552,
+  12552,
+  12552,
+  12552,
+  15584,
+  12552,
+  12552
+ ],
+ "allocations_per_commit_by_type": {
+  "tabobj:engstate": {
+   "allocs_per_commit": 1.0,
+   "bytes_per_commit": 256.0
+  },
+  "radix": {
+   "allocs_per_commit": 1.0,
+   "bytes_per_commit": 616.0
+  },
+  "<none>": {
+   "allocs_per_commit": 7.0,
+   "bytes_per_commit": 1175.0
+  },
+  "tabobj:bptfield": {
+   "allocs_per_commit": 10.16,
+   "bytes_per_commit": 1252.2
+  },
+  "tabobj:radix": {
+   "allocs_per_commit": 13.69,
+   "bytes_per_commit": 8956.64
+  },
+  "enganchr": {
+   "allocs_per_commit": 1.0,
+   "bytes_per_commit": 112.0
+  },
+  "tabobj:bptnode": {
+   "allocs_per_commit": 0.08,
+   "bytes_per_commit": 13.44
+  }
+ },
+ "allocs_per_commit_total": 33.93,
+ "headers_per_commit_bytes": 2171.52,
+ "top_sizes": [
+  [
+   "tabobj:radix",
+   592,
+   2138
+  ],
+  [
+   "tabobj:bptfield",
+   56,
+   2032
+  ],
+  [
+   "tabobj:radix",
+   584,
+   600
+  ],
+  [
+   "tabobj:engstate",
+   192,
+   200
+  ],
+  [
+   "radix",
+   552,
+   200
+  ],
+  [
+   "<none>",
+   58,
+   200
+  ],
+  [
+   "<none>",
+   73,
+   200
+  ],
+  [
+   "<none>",
+   64,
+   200
+  ],
+  [
+   "<none>",
+   153,
+   200
+  ],
+  [
+   "<none>",
+   65,
+   200
+  ],
+  [
+   "<none>",
+   146,
+   200
+  ],
+  [
+   "enganchr",
+   48,
+   200
+  ],
+  [
+   "<none>",
+   168,
+   200
+  ],
+  [
+   "tabobj:bptnode",
+   104,
+   16
+  ]
+ ],
+ "final_mark": {
+  "generation": 205,
+  "mark_segment": 1,
+  "mark_offset": 3099408,
+  "used_linear": 3095312,
+  "capacity": 4194304
+ },
+ "files_closed": {
+  ".gyldan-2139ddcae2664cd5b86b78b351eb4dc6-2139ddcae2664cd5b86b78b351eb4dc6-seal.lock": 0,
+  ".gyldan-2139ddcae2664cd5b86b78b351eb4dc6-2139ddcae2664cd5b86b78b351eb4dc6-writer.lock": 0,
+  ".gyldan-2139ddcae2664cd5b86b78b351eb4dc6-open.lock": 0,
+  "db.jrnl": 84992,
+  "db.u2139ddcae2664cd5b86b78b351eb4dc6.w45f03b8b11624886a4935c9becd0e979.root.gyldan": 65536,
+  "db.u2139ddcae2664cd5b86b78b351eb4dc6.w45f03b8b11624886a4935c9becd0e979.s0000000000000001.gyldan": 4194304
+ },
+ "file_growth_on_close": 0,
+ "rows": [
+  {
+   "commit": 0,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4791000101249665,
+   "begin_ms": 11.579399986658245,
+   "commit_ms": 3.5365000076126307
+  },
+  {
+   "commit": 1,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.45720001799054444,
+   "begin_ms": 8.950199990067631,
+   "commit_ms": 3.743499983102083
+  },
+  {
+   "commit": 2,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4797000146936625,
+   "begin_ms": 21.22090000193566,
+   "commit_ms": 3.4564999805297703
+  },
+  {
+   "commit": 3,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47870000707916915,
+   "begin_ms": 11.709899990819395,
+   "commit_ms": 3.2627999898977578
+  },
+  {
+   "commit": 4,
+   "journal": 296,
+   "segment": 17960,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5076999950688332,
+   "begin_ms": 7.844199979444966,
+   "commit_ms": 4.021400003693998
+  },
+  {
+   "commit": 5,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4704000020865351,
+   "begin_ms": 12.900800007628277,
+   "commit_ms": 3.342299984069541
+  },
+  {
+   "commit": 6,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4597999795805663,
+   "begin_ms": 10.588000004645437,
+   "commit_ms": 3.3155000128317624
+  },
+  {
+   "commit": 7,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46430001384578645,
+   "begin_ms": 11.399300012271851,
+   "commit_ms": 3.0839999963063747
+  },
+  {
+   "commit": 8,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.44830000842921436,
+   "begin_ms": 8.43769998755306,
+   "commit_ms": 2.789099991787225
+  },
+  {
+   "commit": 9,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4862999776378274,
+   "begin_ms": 6.693100003758445,
+   "commit_ms": 3.10250002075918
+  },
+  {
+   "commit": 10,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.457499991171062,
+   "begin_ms": 10.66609998815693,
+   "commit_ms": 2.981600002385676
+  },
+  {
+   "commit": 11,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46350000775419176,
+   "begin_ms": 10.826599987922236,
+   "commit_ms": 2.900399995269254
+  },
+  {
+   "commit": 12,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.461199990240857,
+   "begin_ms": 11.00389999919571,
+   "commit_ms": 3.0264999950304627
+  },
+  {
+   "commit": 13,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4484000091906637,
+   "begin_ms": 9.82449998264201,
+   "commit_ms": 3.0660000047646463
+  },
+  {
+   "commit": 14,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4731999943032861,
+   "begin_ms": 9.411400009412318,
+   "commit_ms": 3.1614000035915524
+  },
+  {
+   "commit": 15,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.454699998954311,
+   "begin_ms": 9.332300018286332,
+   "commit_ms": 2.963899984024465
+  },
+  {
+   "commit": 16,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4737999988719821,
+   "begin_ms": 9.018699987791479,
+   "commit_ms": 3.1481000187341124
+  },
+  {
+   "commit": 17,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49970002146437764,
+   "begin_ms": 6.301499990513548,
+   "commit_ms": 3.059899987420067
+  },
+  {
+   "commit": 18,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.45789999421685934,
+   "begin_ms": 10.886200005188584,
+   "commit_ms": 3.1830999942030758
+  },
+  {
+   "commit": 19,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4650999908335507,
+   "begin_ms": 6.309299991698936,
+   "commit_ms": 3.1324000156018883
+  },
+  {
+   "commit": 20,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4453999863471836,
+   "begin_ms": 8.174999995389953,
+   "commit_ms": 3.1079000036697835
+  },
+  {
+   "commit": 21,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46679997467435896,
+   "begin_ms": 9.470100019825622,
+   "commit_ms": 2.997000003233552
+  },
+  {
+   "commit": 22,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.45950000640004873,
+   "begin_ms": 7.165599992731586,
+   "commit_ms": 3.001600009156391
+  },
+  {
+   "commit": 23,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46439998550340533,
+   "begin_ms": 9.804900008020923,
+   "commit_ms": 3.2759000023361295
+  },
+  {
+   "commit": 24,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4830000107176602,
+   "begin_ms": 8.840199996484444,
+   "commit_ms": 3.156999999191612
+  },
+  {
+   "commit": 25,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4811999970115721,
+   "begin_ms": 9.53110001864843,
+   "commit_ms": 3.1386000046040863
+  },
+  {
+   "commit": 26,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47140000970102847,
+   "begin_ms": 10.074399993754923,
+   "commit_ms": 3.1684999994467944
+  },
+  {
+   "commit": 27,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4681999853346497,
+   "begin_ms": 9.956900001270697,
+   "commit_ms": 3.119500004686415
+  },
+  {
+   "commit": 28,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.468299986096099,
+   "begin_ms": 11.001400009263307,
+   "commit_ms": 3.4625999978743494
+  },
+  {
+   "commit": 29,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47900000936351717,
+   "begin_ms": 9.536099998513237,
+   "commit_ms": 3.215799981262535
+  },
+  {
+   "commit": 30,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48249997780658305,
+   "begin_ms": 11.001400009263307,
+   "commit_ms": 3.2355000148527324
+  },
+  {
+   "commit": 31,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.520200002938509,
+   "begin_ms": 10.832999978447333,
+   "commit_ms": 3.135700011625886
+  },
+  {
+   "commit": 32,
+   "journal": 296,
+   "segment": 14928,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.45939997653476894,
+   "begin_ms": 11.012500006472692,
+   "commit_ms": 3.3656000159680843
+  },
+  {
+   "commit": 33,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4656999954022467,
+   "begin_ms": 8.685899985721335,
+   "commit_ms": 3.010800021002069
+  },
+  {
+   "commit": 34,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5151999939698726,
+   "begin_ms": 14.43969999672845,
+   "commit_ms": 3.2079000084195286
+  },
+  {
+   "commit": 35,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47010002890601754,
+   "begin_ms": 7.6400999969337136,
+   "commit_ms": 3.0488999909721315
+  },
+  {
+   "commit": 36,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.44720000005327165,
+   "begin_ms": 10.160600009839982,
+   "commit_ms": 2.9346999945119023
+  },
+  {
+   "commit": 37,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47030000132508576,
+   "begin_ms": 10.914200014667585,
+   "commit_ms": 3.2612999784760177
+  },
+  {
+   "commit": 38,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.44639999396167696,
+   "begin_ms": 8.862799993949011,
+   "commit_ms": 2.81360000371933
+  },
+  {
+   "commit": 39,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47160001122392714,
+   "begin_ms": 6.742500001564622,
+   "commit_ms": 3.0014999792911112
+  },
+  {
+   "commit": 40,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4715000104624778,
+   "begin_ms": 8.519999973941594,
+   "commit_ms": 3.0430000042542815
+  },
+  {
+   "commit": 41,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47709999489597976,
+   "begin_ms": 10.854499996639788,
+   "commit_ms": 3.185600013239309
+  },
+  {
+   "commit": 42,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46949999523349106,
+   "begin_ms": 10.15650000772439,
+   "commit_ms": 3.038599999854341
+  },
+  {
+   "commit": 43,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4721000150311738,
+   "begin_ms": 7.201899978099391,
+   "commit_ms": 3.081300004851073
+  },
+  {
+   "commit": 44,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47500000800937414,
+   "begin_ms": 10.861799994017929,
+   "commit_ms": 3.206499997759238
+  },
+  {
+   "commit": 45,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5828000139445066,
+   "begin_ms": 7.349399995291606,
+   "commit_ms": 3.2823999936226755
+  },
+  {
+   "commit": 46,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49180001951754093,
+   "begin_ms": 10.627099982229993,
+   "commit_ms": 3.1654000049456954
+  },
+  {
+   "commit": 47,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47030000132508576,
+   "begin_ms": 9.9845000077039,
+   "commit_ms": 3.032100008567795
+  },
+  {
+   "commit": 48,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4709000058937818,
+   "begin_ms": 12.651099998038262,
+   "commit_ms": 3.193999989889562
+  },
+  {
+   "commit": 49,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47530001029372215,
+   "begin_ms": 9.804899978917092,
+   "commit_ms": 3.17360000917688
+  },
+  {
+   "commit": 50,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4757000133395195,
+   "begin_ms": 9.080199990421534,
+   "commit_ms": 3.135400009341538
+  },
+  {
+   "commit": 51,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4783000040333718,
+   "begin_ms": 10.306400014087558,
+   "commit_ms": 3.334899985929951
+  },
+  {
+   "commit": 52,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48499999684281647,
+   "begin_ms": 10.887000011280179,
+   "commit_ms": 3.1230000022333115
+  },
+  {
+   "commit": 53,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4697999975178391,
+   "begin_ms": 9.067899984074757,
+   "commit_ms": 3.278199990745634
+  },
+  {
+   "commit": 54,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4801000177394599,
+   "begin_ms": 13.056600000709295,
+   "commit_ms": 3.283400001237169
+  },
+  {
+   "commit": 55,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4883000219706446,
+   "begin_ms": 12.139799975557253,
+   "commit_ms": 3.1808999774511904
+  },
+  {
+   "commit": 56,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5022000113967806,
+   "begin_ms": 11.782399989897385,
+   "commit_ms": 3.372000006493181
+  },
+  {
+   "commit": 57,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4813999985344708,
+   "begin_ms": 11.031699978047982,
+   "commit_ms": 3.2359000178985298
+  },
+  {
+   "commit": 58,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4876999882981181,
+   "begin_ms": 11.536000005435199,
+   "commit_ms": 3.3713000011630356
+  },
+  {
+   "commit": 59,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47709999489597976,
+   "begin_ms": 10.596600011922419,
+   "commit_ms": 3.3568000071682036
+  },
+  {
+   "commit": 60,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46449998626485467,
+   "begin_ms": 11.894900002516806,
+   "commit_ms": 3.473800024949014
+  },
+  {
+   "commit": 61,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48710001283325255,
+   "begin_ms": 10.992900002747774,
+   "commit_ms": 3.1347000040113926
+  },
+  {
+   "commit": 62,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4959000216331333,
+   "begin_ms": 12.014499981887639,
+   "commit_ms": 3.1889999809209257
+  },
+  {
+   "commit": 63,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4982000100426376,
+   "begin_ms": 10.964299988700077,
+   "commit_ms": 3.29359999159351
+  },
+  {
+   "commit": 64,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49229999422095716,
+   "begin_ms": 10.82009999663569,
+   "commit_ms": 3.2330999965779483
+  },
+  {
+   "commit": 65,
+   "journal": 296,
+   "segment": 14272,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4674999800045043,
+   "begin_ms": 10.648700001183897,
+   "commit_ms": 3.4783000010065734
+  },
+  {
+   "commit": 66,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5197999998927116,
+   "begin_ms": 12.07810000050813,
+   "commit_ms": 3.560800018021837
+  },
+  {
+   "commit": 67,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4715000104624778,
+   "begin_ms": 9.467299998505041,
+   "commit_ms": 3.1466000073123723
+  },
+  {
+   "commit": 68,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47369999811053276,
+   "begin_ms": 9.988300007535145,
+   "commit_ms": 3.119700006209314
+  },
+  {
+   "commit": 69,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47259998973459005,
+   "begin_ms": 11.520600004587322,
+   "commit_ms": 3.3088999916799366
+  },
+  {
+   "commit": 70,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4725000180769712,
+   "begin_ms": 8.7962000106927,
+   "commit_ms": 3.0944999889470637
+  },
+  {
+   "commit": 71,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4746000049635768,
+   "begin_ms": 8.517999987816438,
+   "commit_ms": 3.396200016140938
+  },
+  {
+   "commit": 72,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49409997882321477,
+   "begin_ms": 9.941800002707168,
+   "commit_ms": 3.1614000035915524
+  },
+  {
+   "commit": 73,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4776999994646758,
+   "begin_ms": 10.072999983094633,
+   "commit_ms": 3.0721000221092254
+  },
+  {
+   "commit": 74,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4959999932907522,
+   "begin_ms": 12.068800017004833,
+   "commit_ms": 3.298499999800697
+  },
+  {
+   "commit": 75,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46529999235644937,
+   "begin_ms": 10.539599985349923,
+   "commit_ms": 3.1208000145852566
+  },
+  {
+   "commit": 76,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5047000013291836,
+   "begin_ms": 24.40779999596998,
+   "commit_ms": 3.503399988403544
+  },
+  {
+   "commit": 77,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49000000581145287,
+   "begin_ms": 16.642500006128103,
+   "commit_ms": 3.28619999345392
+  },
+  {
+   "commit": 78,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4631000047083944,
+   "begin_ms": 7.908200001111254,
+   "commit_ms": 3.2113000052049756
+  },
+  {
+   "commit": 79,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4780000017490238,
+   "begin_ms": 7.286000007297844,
+   "commit_ms": 3.397899999981746
+  },
+  {
+   "commit": 80,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4752000095322728,
+   "begin_ms": 11.86030000098981,
+   "commit_ms": 3.3463999861851335
+  },
+  {
+   "commit": 81,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5093000072520226,
+   "begin_ms": 10.13720000628382,
+   "commit_ms": 3.5420999920461327
+  },
+  {
+   "commit": 82,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4802999901585281,
+   "begin_ms": 8.162599988281727,
+   "commit_ms": 3.118599997833371
+  },
+  {
+   "commit": 83,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49330000183545053,
+   "begin_ms": 12.068400013959035,
+   "commit_ms": 3.498200007015839
+  },
+  {
+   "commit": 84,
+   "journal": 296,
+   "segment": 17960,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47369999811053276,
+   "begin_ms": 10.470300010638312,
+   "commit_ms": 3.651799983344972
+  },
+  {
+   "commit": 85,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4741000011563301,
+   "begin_ms": 9.687999991001561,
+   "commit_ms": 3.3623000199440867
+  },
+  {
+   "commit": 86,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5041999975219369,
+   "begin_ms": 23.7042999942787,
+   "commit_ms": 3.204999986337498
+  },
+  {
+   "commit": 87,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4876999882981181,
+   "begin_ms": 11.703100026352331,
+   "commit_ms": 3.3485000021755695
+  },
+  {
+   "commit": 88,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5421000241767615,
+   "begin_ms": 8.959999977378175,
+   "commit_ms": 3.6647999950218946
+  },
+  {
+   "commit": 89,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5481000116560608,
+   "begin_ms": 7.91169999865815,
+   "commit_ms": 3.82689997786656
+  },
+  {
+   "commit": 90,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5505000008270144,
+   "begin_ms": 9.76820001960732,
+   "commit_ms": 3.4666999999899417
+  },
+  {
+   "commit": 91,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5033999914303422,
+   "begin_ms": 9.059600008185953,
+   "commit_ms": 3.6527000193018466
+  },
+  {
+   "commit": 92,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4800999886356294,
+   "begin_ms": 9.735400002682582,
+   "commit_ms": 3.115700004855171
+  },
+  {
+   "commit": 93,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46919999294914305,
+   "begin_ms": 10.925100010354072,
+   "commit_ms": 3.3936999971047044
+  },
+  {
+   "commit": 94,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4819000023417175,
+   "begin_ms": 13.248000002931803,
+   "commit_ms": 3.335799992782995
+  },
+  {
+   "commit": 95,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4876999882981181,
+   "begin_ms": 13.421000010566786,
+   "commit_ms": 3.6121000011917204
+  },
+  {
+   "commit": 96,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48069999320432544,
+   "begin_ms": 12.815499998396263,
+   "commit_ms": 3.4588999988045543
+  },
+  {
+   "commit": 97,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49429998034611344,
+   "begin_ms": 10.600400011753663,
+   "commit_ms": 3.447399998549372
+  },
+  {
+   "commit": 98,
+   "journal": 296,
+   "segment": 15584,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4659999976865947,
+   "begin_ms": 9.23039999906905,
+   "commit_ms": 3.545200015651062
+  },
+  {
+   "commit": 99,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48149999929592013,
+   "begin_ms": 8.90889999573119,
+   "commit_ms": 3.373899991856888
+  },
+  {
+   "commit": 100,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46129999100230634,
+   "begin_ms": 9.635900001740083,
+   "commit_ms": 3.3989000075962394
+  },
+  {
+   "commit": 101,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4689999914262444,
+   "begin_ms": 11.736499989638105,
+   "commit_ms": 3.0966000049374998
+  },
+  {
+   "commit": 102,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.464899989310652,
+   "begin_ms": 6.650600000284612,
+   "commit_ms": 3.2593999931123108
+  },
+  {
+   "commit": 103,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47420000191777945,
+   "begin_ms": 7.079500006511807,
+   "commit_ms": 3.2749999954830855
+  },
+  {
+   "commit": 104,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4869000113103539,
+   "begin_ms": 11.515499994857237,
+   "commit_ms": 3.32469999557361
+  },
+  {
+   "commit": 105,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4802999901585281,
+   "begin_ms": 11.196899984497577,
+   "commit_ms": 3.629500017268583
+  },
+  {
+   "commit": 106,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5054999783169478,
+   "begin_ms": 6.990399997448549,
+   "commit_ms": 3.4783000010065734
+  },
+  {
+   "commit": 107,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5188999930396676,
+   "begin_ms": 9.239999984856695,
+   "commit_ms": 3.386500000488013
+  },
+  {
+   "commit": 108,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.506300013512373,
+   "begin_ms": 8.801499992841855,
+   "commit_ms": 3.476999991107732
+  },
+  {
+   "commit": 109,
+   "journal": 296,
+   "segment": 11240,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4780000017490238,
+   "begin_ms": 7.536199991591275,
+   "commit_ms": 3.0322000093292445
+  },
+  {
+   "commit": 110,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4755000118166208,
+   "begin_ms": 8.98899999447167,
+   "commit_ms": 3.4149999846704304
+  },
+  {
+   "commit": 111,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4859000036958605,
+   "begin_ms": 10.586599993985146,
+   "commit_ms": 3.427999996347353
+  },
+  {
+   "commit": 112,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47439997433684766,
+   "begin_ms": 11.445700016338378,
+   "commit_ms": 3.3221000048797578
+  },
+  {
+   "commit": 113,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4774999979417771,
+   "begin_ms": 10.248500009765849,
+   "commit_ms": 3.272400004789233
+  },
+  {
+   "commit": 114,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47549998271279037,
+   "begin_ms": 10.435200005304068,
+   "commit_ms": 3.3044000156223774
+  },
+  {
+   "commit": 115,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47140000970102847,
+   "begin_ms": 9.441000001970679,
+   "commit_ms": 3.2930999877862632
+  },
+  {
+   "commit": 116,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4707000043708831,
+   "begin_ms": 9.429199999431148,
+   "commit_ms": 3.2925000123213977
+  },
+  {
+   "commit": 117,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49840001156553626,
+   "begin_ms": 8.52229999145493,
+   "commit_ms": 3.440699976636097
+  },
+  {
+   "commit": 118,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49149998812936246,
+   "begin_ms": 12.61140001588501,
+   "commit_ms": 3.61660000635311
+  },
+  {
+   "commit": 119,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4957999917678535,
+   "begin_ms": 7.621800003107637,
+   "commit_ms": 3.4325000015087426
+  },
+  {
+   "commit": 120,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49199999193660915,
+   "begin_ms": 10.945100017124787,
+   "commit_ms": 3.4511999983806163
+  },
+  {
+   "commit": 121,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47420000191777945,
+   "begin_ms": 8.005499985301867,
+   "commit_ms": 3.246700012823567
+  },
+  {
+   "commit": 122,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48000001697801054,
+   "begin_ms": 10.934899997664616,
+   "commit_ms": 3.5309999948367476
+  },
+  {
+   "commit": 123,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46969999675638974,
+   "begin_ms": 10.703700012527406,
+   "commit_ms": 3.4642000100575387
+  },
+  {
+   "commit": 124,
+   "journal": 296,
+   "segment": 13208,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47060000360943377,
+   "begin_ms": 10.226599988527596,
+   "commit_ms": 3.25070001417771
+  },
+  {
+   "commit": 125,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.45220000902190804,
+   "begin_ms": 8.558700006688014,
+   "commit_ms": 3.5020000068470836
+  },
+  {
+   "commit": 126,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4986999847460538,
+   "begin_ms": 26.513999997405335,
+   "commit_ms": 3.7988000258337706
+  },
+  {
+   "commit": 127,
+   "journal": 296,
+   "segment": 17304,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4856000014115125,
+   "begin_ms": 22.545000014360994,
+   "commit_ms": 3.72179999249056
+  },
+  {
+   "commit": 128,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47569998423568904,
+   "begin_ms": 10.121800005435944,
+   "commit_ms": 3.1835999980103225
+  },
+  {
+   "commit": 129,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4778000002261251,
+   "begin_ms": 8.164400001987815,
+   "commit_ms": 3.426799987209961
+  },
+  {
+   "commit": 130,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4768000217154622,
+   "begin_ms": 7.254399999510497,
+   "commit_ms": 3.6918999976478517
+  },
+  {
+   "commit": 131,
+   "journal": 296,
+   "segment": 21648,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47209998592734337,
+   "begin_ms": 9.136200009379536,
+   "commit_ms": 3.8561999972444028
+  },
+  {
+   "commit": 132,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48639997839927673,
+   "begin_ms": 11.062000005040318,
+   "commit_ms": 3.4050000249408185
+  },
+  {
+   "commit": 133,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5896999791730195,
+   "begin_ms": 11.025100015103817,
+   "commit_ms": 3.794300020672381
+  },
+  {
+   "commit": 134,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4844999930355698,
+   "begin_ms": 8.666400011861697,
+   "commit_ms": 3.2076000061351806
+  },
+  {
+   "commit": 135,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.467699981527403,
+   "begin_ms": 9.667200007243082,
+   "commit_ms": 3.062200004933402
+  },
+  {
+   "commit": 136,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4977000062353909,
+   "begin_ms": 12.0038999884855,
+   "commit_ms": 3.3048999903257936
+  },
+  {
+   "commit": 137,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47369999811053276,
+   "begin_ms": 9.038699994562194,
+   "commit_ms": 3.168399998685345
+  },
+  {
+   "commit": 138,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4734000249300152,
+   "begin_ms": 10.81279999925755,
+   "commit_ms": 3.2722999749239534
+  },
+  {
+   "commit": 139,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47500000800937414,
+   "begin_ms": 9.420699992915615,
+   "commit_ms": 3.1589999853167683
+  },
+  {
+   "commit": 140,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5222000181674957,
+   "begin_ms": 10.899799992330372,
+   "commit_ms": 3.6745999823324382
+  },
+  {
+   "commit": 141,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4727999912574887,
+   "begin_ms": 9.354600013466552,
+   "commit_ms": 3.0475000094156712
+  },
+  {
+   "commit": 142,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4557000065688044,
+   "begin_ms": 9.513999975752085,
+   "commit_ms": 3.347499994561076
+  },
+  {
+   "commit": 143,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4675000091083348,
+   "begin_ms": 8.102099993266165,
+   "commit_ms": 3.353599982801825
+  },
+  {
+   "commit": 144,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48740001511760056,
+   "begin_ms": 8.144099992932752,
+   "commit_ms": 3.1618000066373497
+  },
+  {
+   "commit": 145,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4702000005636364,
+   "begin_ms": 7.594900002004579,
+   "commit_ms": 3.318599978229031
+  },
+  {
+   "commit": 146,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49149998812936246,
+   "begin_ms": 23.06720000342466,
+   "commit_ms": 3.243700019083917
+  },
+  {
+   "commit": 147,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5094999796710908,
+   "begin_ms": 26.482600020244718,
+   "commit_ms": 3.6715000169351697
+  },
+  {
+   "commit": 148,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4883000219706446,
+   "begin_ms": 11.030800000298768,
+   "commit_ms": 3.657199995359406
+  },
+  {
+   "commit": 149,
+   "journal": 296,
+   "segment": 18616,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47400000039488077,
+   "begin_ms": 9.572999988449737,
+   "commit_ms": 3.7765000015497208
+  },
+  {
+   "commit": 150,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4805999924428761,
+   "begin_ms": 9.183400019537657,
+   "commit_ms": 3.2848000118974596
+  },
+  {
+   "commit": 151,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46320000546984375,
+   "begin_ms": 9.638799994718283,
+   "commit_ms": 3.186100017046556
+  },
+  {
+   "commit": 152,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4878999898210168,
+   "begin_ms": 10.937000013655052,
+   "commit_ms": 3.314200002932921
+  },
+  {
+   "commit": 153,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4822000046260655,
+   "begin_ms": 9.183700021822006,
+   "commit_ms": 3.2642000005580485
+  },
+  {
+   "commit": 154,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.46350000775419176,
+   "begin_ms": 10.511000000406057,
+   "commit_ms": 3.3642000053077936
+  },
+  {
+   "commit": 155,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4813999985344708,
+   "begin_ms": 9.002000006148592,
+   "commit_ms": 3.577499999664724
+  },
+  {
+   "commit": 156,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47939998330548406,
+   "begin_ms": 9.148700017249212,
+   "commit_ms": 3.1481000187341124
+  },
+  {
+   "commit": 157,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4758999857585877,
+   "begin_ms": 6.997200020123273,
+   "commit_ms": 3.183499997248873
+  },
+  {
+   "commit": 158,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5015999777242541,
+   "begin_ms": 10.971900017466396,
+   "commit_ms": 3.41220002155751
+  },
+  {
+   "commit": 159,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5020000098738819,
+   "begin_ms": 8.6035999993328,
+   "commit_ms": 3.8765999779570848
+  },
+  {
+   "commit": 160,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5530000198632479,
+   "begin_ms": 12.054799997713417,
+   "commit_ms": 3.795299999183044
+  },
+  {
+   "commit": 161,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4980000085197389,
+   "begin_ms": 7.999299996299669,
+   "commit_ms": 3.4422000171616673
+  },
+  {
+   "commit": 162,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4906000103801489,
+   "begin_ms": 7.94879999011755,
+   "commit_ms": 3.5232999944128096
+  },
+  {
+   "commit": 163,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.517400010721758,
+   "begin_ms": 8.637499995529652,
+   "commit_ms": 3.5288000071886927
+  },
+  {
+   "commit": 164,
+   "journal": 296,
+   "segment": 15584,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.6643999950028956,
+   "begin_ms": 8.047299983445555,
+   "commit_ms": 4.119600023841485
+  },
+  {
+   "commit": 165,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5227000219747424,
+   "begin_ms": 8.55779999983497,
+   "commit_ms": 3.3423999848309904
+  },
+  {
+   "commit": 166,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4951000155415386,
+   "begin_ms": 10.14889997895807,
+   "commit_ms": 3.384099982213229
+  },
+  {
+   "commit": 167,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5418000218924135,
+   "begin_ms": 9.828399983234704,
+   "commit_ms": 3.4650999878067523
+  },
+  {
+   "commit": 168,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5173999816179276,
+   "begin_ms": 9.427700017113239,
+   "commit_ms": 3.3033000072464347
+  },
+  {
+   "commit": 169,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4817000008188188,
+   "begin_ms": 8.55920001049526,
+   "commit_ms": 3.1475999858230352
+  },
+  {
+   "commit": 170,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49360000411979854,
+   "begin_ms": 10.397100006230175,
+   "commit_ms": 3.2429000129923224
+  },
+  {
+   "commit": 171,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48889999743551016,
+   "begin_ms": 10.899099987000227,
+   "commit_ms": 3.344900003867224
+  },
+  {
+   "commit": 172,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48379998770542443,
+   "begin_ms": 10.189300024649128,
+   "commit_ms": 3.177500009769574
+  },
+  {
+   "commit": 173,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48290000995621085,
+   "begin_ms": 11.237099999561906,
+   "commit_ms": 3.3251999993808568
+  },
+  {
+   "commit": 174,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49330000183545053,
+   "begin_ms": 12.060700013535097,
+   "commit_ms": 3.276100003859028
+  },
+  {
+   "commit": 175,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5072999920230359,
+   "begin_ms": 9.32680000551045,
+   "commit_ms": 3.575600014301017
+  },
+  {
+   "commit": 176,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.49080001190304756,
+   "begin_ms": 15.73449998977594,
+   "commit_ms": 3.329999977722764
+  },
+  {
+   "commit": 177,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5030999891459942,
+   "begin_ms": 16.79710001917556,
+   "commit_ms": 3.377200016984716
+  },
+  {
+   "commit": 178,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5329000123310834,
+   "begin_ms": 11.461899994174019,
+   "commit_ms": 3.3676000020932406
+  },
+  {
+   "commit": 179,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5148999916855246,
+   "begin_ms": 11.130600003525615,
+   "commit_ms": 3.565499995602295
+  },
+  {
+   "commit": 180,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5636000132653862,
+   "begin_ms": 12.619599991012365,
+   "commit_ms": 3.468000009888783
+  },
+  {
+   "commit": 181,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48580000293441117,
+   "begin_ms": 11.136699991766363,
+   "commit_ms": 3.1173000170383602
+  },
+  {
+   "commit": 182,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5062000127509236,
+   "begin_ms": 16.118200001074,
+   "commit_ms": 3.3996999845840037
+  },
+  {
+   "commit": 183,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48919999971985817,
+   "begin_ms": 9.948399994755164,
+   "commit_ms": 3.3300000068265945
+  },
+  {
+   "commit": 184,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5036999937146902,
+   "begin_ms": 10.704099986469373,
+   "commit_ms": 3.3887000172398984
+  },
+  {
+   "commit": 185,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4996999923605472,
+   "begin_ms": 12.190300010843202,
+   "commit_ms": 3.3290999999735504
+  },
+  {
+   "commit": 186,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48430002061650157,
+   "begin_ms": 10.906599985901266,
+   "commit_ms": 3.544399980455637
+  },
+  {
+   "commit": 187,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47369999811053276,
+   "begin_ms": 10.269799997331575,
+   "commit_ms": 3.6466000019572675
+  },
+  {
+   "commit": 188,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4810999962501228,
+   "begin_ms": 10.989900009008124,
+   "commit_ms": 3.3984000037889928
+  },
+  {
+   "commit": 189,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48919999971985817,
+   "begin_ms": 10.178099997574463,
+   "commit_ms": 3.399199980776757
+  },
+  {
+   "commit": 190,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4907000111415982,
+   "begin_ms": 11.096300004282966,
+   "commit_ms": 3.3451000053901225
+  },
+  {
+   "commit": 191,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48970000352710485,
+   "begin_ms": 12.295199994696304,
+   "commit_ms": 3.364300006069243
+  },
+  {
+   "commit": 192,
+   "journal": 296,
+   "segment": 11896,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.47969998558983207,
+   "begin_ms": 11.185300012584776,
+   "commit_ms": 3.2346000079996884
+  },
+  {
+   "commit": 193,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4940000071655959,
+   "begin_ms": 11.757700005546212,
+   "commit_ms": 3.44770000083372
+  },
+  {
+   "commit": 194,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5014000053051859,
+   "begin_ms": 11.618499993346632,
+   "commit_ms": 3.519099991535768
+  },
+  {
+   "commit": 195,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.5002999969292432,
+   "begin_ms": 12.64259999152273,
+   "commit_ms": 3.5960000241175294
+  },
+  {
+   "commit": 196,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4901999782305211,
+   "begin_ms": 10.556699999142438,
+   "commit_ms": 3.5769000241998583
+  },
+  {
+   "commit": 197,
+   "journal": 296,
+   "segment": 15584,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4810000245925039,
+   "begin_ms": 10.1548999955412,
+   "commit_ms": 3.6763999960385263
+  },
+  {
+   "commit": 198,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.4872000135947019,
+   "begin_ms": 8.547200006432831,
+   "commit_ms": 3.515699994750321
+  },
+  {
+   "commit": 199,
+   "journal": 296,
+   "segment": 12552,
+   "file_delta_by_kind": {
+    "journal": 296
+   },
+   "set_ms": 0.48279998009093106,
+   "begin_ms": 7.645600009709597,
+   "commit_ms": 3.421600005822256
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "commits_done": 250,
+  "segments": 1,
+  "used_linear": 2703696,
+  "seg_bytes_per_commit": 10246.656,
+  "begin_ms_median": 10.646700015058741,
+  "set_ms_median": 0.3890999942086637,
+  "commit_ms_median": 2.852700010407716
+ },
+ {
+  "commits_done": 500,
+  "segments": 2,
+  "used_linear": 5538176,
+  "seg_bytes_per_commit": 11337.92,
+  "begin_ms_median": 12.797149989637546,
+  "set_ms_median": 0.5151999939698726,
+  "commit_ms_median": 4.287299991119653
+ },
+ {
+  "commits_done": 750,
+  "segments": 3,
+  "used_linear": 8547776,
+  "seg_bytes_per_commit": 12038.4,
+  "begin_ms_median": 15.165950011578389,
+  "set_ms_median": 0.5280499899527058,
+  "commit_ms_median": 5.753549994551577
+ },
+ {
+  "commits_done": 1000,
+  "segments": 3,
+  "used_linear": 11551296,
+  "seg_bytes_per_commit": 12014.08,
+  "begin_ms_median": 16.827299987198785,
+  "set_ms_median": 0.5447000003186986,
+  "commit_ms_median": 9.557450001011603
+ },
+ {
+  "commits_done": 1250,
+  "segments": 4,
+  "used_linear": 14602952,
+  "seg_bytes_per_commit": 12206.624,
+  "begin_ms_median": 19.169399995007552,
+  "set_ms_median": 0.5455999926198274,
+  "commit_ms_median": 10.607999996864237
+ },
+ {
+  "commits_done": 1500,
+  "segments": 5,
+  "used_linear": 17699200,
+  "seg_bytes_per_commit": 12384.992,
+  "begin_ms_median": 18.408100004307926,
+  "set_ms_median": 0.5477499798871577,
+  "commit_ms_median": 14.478300014161505
+ },
+ {
+  "commits_done": 1750,
+  "segments": 5,
+  "used_linear": 20753736,
+  "seg_bytes_per_commit": 12218.144,
+  "begin_ms_median": 19.671550006023608,
+  "set_ms_median": 0.5501499981619418,
+  "commit_ms_median": 17.615999997360632
+ },
+ {
+  "commits_done": 2000,
+  "segments": 6,
+  "used_linear": 23877952,
+  "seg_bytes_per_commit": 12496.864,
+  "begin_ms_median": 20.738699997309595,
+  "set_ms_median": 0.5627500067930669,
+  "commit_ms_median": 26.08509999117814
+ },
+ {
+  "commits_done": 2250,
+  "segments": 7,
+  "used_linear": 26952424,
+  "seg_bytes_per_commit": 12297.888,
+  "begin_ms_median": 22.43905000796076,
+  "set_ms_median": 0.5690000107279047,
+  "commit_ms_median": 29.720499995164573
+ },
+ {
+  "commits_done": 2500,
+  "segments": 8,
+  "used_linear": 30046240,
+  "seg_bytes_per_commit": 12375.264,
+  "begin_ms_median": 24.598100018920377,
+  "set_ms_median": 0.585550005780533,
+  "commit_ms_median": 33.61475000565406
+ },
+ {
+  "commits_done": 2750,
+  "segments": 8,
+  "used_linear": 33171448,
+  "seg_bytes_per_commit": 12500.832,
+  "begin_ms_median": 26.749349999590777,
+  "set_ms_median": 0.5684500210918486,
+  "commit_ms_median": 29.490149987395853
+ },
+ {
+  "commits_done": 3000,
+  "segments": 9,
+  "used_linear": 36274816,
+  "seg_bytes_per_commit": 12413.472,
+  "begin_ms_median": 29.552899999544024,
+  "set_ms_median": 0.6072499963920563,
+  "commit_ms_median": 40.559699991717935
+ },
+ {
+  "commits_done": 3250,
+  "segments": 10,
+  "used_linear": 39432240,
+  "seg_bytes_per_commit": 12629.696,
+  "begin_ms_median": 32.43029999430291,
+  "set_ms_median": 0.6368500035023317,
+  "commit_ms_median": 42.05070000898559
+ },
+ {
+  "commits_done": 3500,
+  "segments": 11,
+  "used_linear": 42604880,
+  "seg_bytes_per_commit": 12690.56,
+  "begin_ms_median": 34.99734999786597,
+  "set_ms_median": 0.6426499894587323,
+  "commit_ms_median": 42.48939998797141
+ },
+ {
+  "commits_done": 3750,
+  "segments": 11,
+  "used_linear": 45674896,
+  "seg_bytes_per_commit": 12280.064,
+  "begin_ms_median": 38.24129998974968,
+  "set_ms_median": 0.6309000018518418,
+  "commit_ms_median": 42.52474999520928
+ },
+ {
+  "commits_done": 4000,
+  "segments": 12,
+  "used_linear": 48834696,
+  "seg_bytes_per_commit": 12639.2,
+  "begin_ms_median": 42.894150014035404,
+  "set_ms_median": 0.6448999920394272,
+  "commit_ms_median": 51.21809999400284
+ }
+]

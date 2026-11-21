@@ -1,0 +1,578 @@
+[
+ {
+  "tag": "open after build",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "closed #1",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "reopened writable #1",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "closed after writable reopen #1",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "reopened writable #2",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "closed after writable reopen #2",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "reopened writable #3",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "closed after writable reopen #3",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40672,
+    40960
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300512,
+  "total_alloc": 4300800,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 55,
+    "mark": [
+     1,
+     1240008
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40672
+ },
+ {
+  "tag": "after 1 commit post-reopen",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40968,
+    45056
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300808,
+  "total_alloc": 4304896,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 56,
+    "mark": [
+     1,
+     1251904
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40968
+ },
+ {
+  "tag": "closed after post-reopen commit",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40968,
+    45056
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300808,
+  "total_alloc": 4304896,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 56,
+    "mark": [
+     1,
+     1251904
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40968
+ },
+ {
+  "tag": "read-only open",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40968,
+    45056
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300808,
+  "total_alloc": 4304896,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 56,
+    "mark": [
+     1,
+     1251904
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40968
+ },
+ {
+  "tag": "closed after read-only",
+  "files": {
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-seal.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-7f8ee72b64854f62bda9deff51e18f8e-writer.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\.gyldan-7f8ee72b64854f62bda9deff51e18f8e-open.lock": [
+    0,
+    0
+   ],
+   ".gyldan\\db.jrnl": [
+    40968,
+    45056
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.root.gyldan": [
+    65536,
+    65536
+   ],
+   ".gyldan\\db.u7f8ee72b64854f62bda9deff51e18f8e.wd21da05502a947e7882df3ccea7b1977.s0000000000000001.gyldan": [
+    4194304,
+    4194304
+   ]
+  },
+  "total_logical": 4300808,
+  "total_alloc": 4304896,
+  "units": [
+   {
+    "root": "a05502a947e7882df3ccea7b1977.root.gyldan",
+    "generation": 56,
+    "mark": [
+     1,
+     1251904
+    ],
+    "segments": 1
+   }
+  ],
+  "seals": {
+   "b1977.s0000000000000001.gyldan": {
+    "sealed": false
+   }
+  },
+  "journal": 40968
+ }
+]
