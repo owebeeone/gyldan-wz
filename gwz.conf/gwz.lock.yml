@@ -51,7 +51,7 @@ members:
     path: gyldan-core
     source_id: src_gyldan_core
     source_kind: git
-    commit: b58360fb547051f63a7cb77bc80818b2dee36297
+    commit: 343599af4f00b4ec6076fcd5d81734c4f918453e
     branch: main
     detached: false
     dirty: false
@@ -60,7 +60,7 @@ members:
     path: gyldan-core-py
     source_id: src_gyldan_core_py
     source_kind: git
-    commit: 43b83477ce3c19b4983b90441d11f68232ca5593
+    commit: ace84d2c3250bc7469a0ab9f074629a3178ea735
     branch: main
     detached: false
     dirty: false
@@ -177,7 +177,7 @@ members:
     path: gyldan-memory
     source_id: src_gyldan_memory
     source_kind: git
-    commit: c21a75fe896abd0c72fe355bf6f0f23a565d5f7b
+    commit: b25f887a1cca540b8f70425a4b9b0bcf9ae9668a
     branch: main
     detached: false
     dirty: false
@@ -222,7 +222,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 4cee42dd546ace3c8271f96efcfd50cfe11abb93
+    commit: 80dc2de5cd96294ebb08437d3680b0066d84d3d2
     branch: main
     detached: false
     dirty: false
@@ -231,7 +231,7 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: 7ada06de4194cce11cc75cf83b4d3dc26b0c3cc3
+    commit: c42399a538a15abd938accdc56f364c22d32dbeb
     branch: main
     detached: false
     dirty: false

@@ -1,10 +1,11 @@
 # Lens query design: graph selections and deltas
 
-Design draft for review, lane `lens-conformance`, 2026-11-22. This is step 3 of
-the [lens conformance plan](LENS_CONFORMANCE_PLAN.md). A first-stage reference
-implementation exists in `gyldan-core-py/src/gyldan_core/graph.py` so the
-acceptance cases can run against both providers today. The operator set, its
-names and the Python shape are proposals; none of it is a committed public API.
+Lane `lens-conformance`, 2026-11-22. This is step 3 of the
+[lens conformance plan](LENS_CONFORMANCE_PLAN.md). The design was reviewed and
+accepted on 2026-11-22. A reference evaluator exists in
+`gyldan-core-py/src/gyldan_core/graph.py`, and a native evaluator in
+`gyldan-core/include/gyldan/core/graph.h` (see [Native evaluator](#native-evaluator)).
+The names and the Python and C++ shapes are not yet a committed public API.
 
 ## Goal
 
@@ -47,6 +48,8 @@ hierarchy is one repeated step, and hops are the length of a path.
 
 `fanout=N` keeps, for each source record, at most `N` reached records in
 identity order (decision D2). It applies to the records at the end of the path.
+Identity order is the byte order of the UUID, which is also the order of its
+lowercase text form, so both evaluators order the same way.
 
 Predicates:
 
@@ -67,7 +70,9 @@ field list for each concept name. Detail levels are:
 - `REF`: the identity only.
 
 A record reached by several rules is delivered once at the highest level among
-them (D2). `evaluate(handle, selection, params)` returns, for each selected
+them (D2). A FULL projection depends on the record's concept, its property
+definitions and the concepts it extends; it does not depend on the concepts
+its references target, even though the schema descriptor graph reaches them. `evaluate(handle, selection, params)` returns, for each selected
 identity, its concept identity, detail level and projected values, plus the
 view's `Version`.
 
@@ -158,6 +163,44 @@ This exists in reference form:
 Filesystem wakeups are the next stage: the Shared monitor calls `wake()` when
 `gyldan-fsmon` reports activity, and the periodic check stays as the guarantee.
 
+## Native evaluator
+
+`gyldan-core/include/gyldan/core/graph.h` is the operator tree in C++
+(`graph::Node`, `Step`, `Predicate`, `Rule`, `Selection`) and an evaluator,
+`graph::evaluate(handle, selection, parameters)`, written as a header template
+over Core's handle seam (`BasicHandle<Traits>`). That settles open question 5
+for this stage: the evaluator sits above Engine and Query, at the seam every
+provider implements, so the same code runs on Memory and on native Shared. It
+captures one view for the whole evaluation (`ReadCapture`), memoises reads,
+computes each condition's matching set once per concept, and returns the
+records, the view's `Version` and the read set (`graph::Dependencies`).
+
+Engine-specific acceleration stays possible behind the same entry point: an
+inward step is one `find` with a `one_of` over references, which is where an
+index on reference values would apply first, and `Engine`'s `find` is still the
+first-build fallback that reads slots.
+
+Bindings and checks:
+
+- Shared Py exposes it as the `graph_evaluate` operation. `gyldan_shared._graph`
+  encodes a Core Py selection into tuples, `native/graph_bridge.h` decodes them,
+  and `CoreHandle._evaluate_graph` is the provider hook.
+- `gyldan_core.graph.evaluate`, `delta`, `evaluate_tracked` and therefore
+  `advance` and `watch_selection` use the hook when a provider offers it, and
+  the reference evaluator otherwise or with `reference=True`. `evaluate_set`
+  stays on the reference evaluator.
+- `gyldan-core/include/gyldan/core/conformance/graph_suite.h` is a typed
+  GoogleTest suite of eight operator cases on a small chain, mirroring
+  `test_graph_selection.py`. It is instantiated in Memory's and Shared's
+  conformance tests and passes on both (Windows, MSVC, Debug).
+- The lens case `test_native_and_reference_evaluators_agree` runs three
+  selections that use every operator and requires the native and reference
+  results, projected values and read sets to be equal. On native Shared it
+  found one difference, which was a reference-evaluator over-approximation: a
+  FULL projection recorded every concept in the schema descriptor graph,
+  including reference targets. The reference evaluator now records the
+  concept's lineage only, as the native one does.
+
 ## Why these operators
 
 The five role lenses in the conformance cases (director, manager, reviewer,
@@ -196,6 +239,15 @@ batches of 20 records, which brings the build to about 160 seconds with the same
 final state. This is worth a look independently of lenses. A Release build has
 not been measured, because building the Release wheels needs package downloads.
 
+With the native evaluator, all 24 lens cases pass on native Shared in 62
+minutes on the same Debug build. Fixture setup accounts for about 52 of them,
+because each case builds the fixture afresh (95 to 155 seconds each). The
+longest case bodies are the `advance` case (211 seconds, including its
+commits) and the agreement case (196 seconds, which also runs the reference
+evaluator through Python). The five role lenses take 3 to 32 seconds each. A
+class-scoped fixture with per-case rollback, or a Release build, would shorten
+the run; neither is done yet.
+
 ## Open questions
 
 1. Whether `Compare` should compare reached identity sets, as now, or also
@@ -205,5 +257,6 @@ not been measured, because building the Release wheels needs package downloads.
 3. Counts per anchor for the director view (deferred by D2).
 4. How a client marks a rule as the focus, so the session protocol can report
    "removed from context" separately from "changed".
-5. Whether the native evaluator lives in Engine beside `find`, or in Query as a
-   template over Engine's readers like the existing planner.
+5. Settled for the first native stage: the evaluator is a Core header over the
+   handle seam (see [Native evaluator](#native-evaluator)). Partial
+   re-evaluation and index use may later move parts of it into Engine.

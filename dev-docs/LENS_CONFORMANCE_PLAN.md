@@ -239,9 +239,8 @@ Value joins between unrelated records are not required by any scenario.
   cases, 10 scenarios and 5 role lenses). Wired into the in-memory provider
   (`gyldan-test-py/tests/test_lens_conformance.py`) and native Shared
   (`TestNativeLens` in `gyldan-shared-py/tests/test_core_provider.py`).
-- **Step 3: drafted for review** in [Lens query design](LENS_QUERY_DESIGN.md),
-  with a first-stage reference evaluator in `gyldan_core.graph`. The scenario
-  cases now run against it instead of skipping.
+- **Step 3: done.** [Lens query design](LENS_QUERY_DESIGN.md) was reviewed and
+  accepted on 2026-11-22. The reference evaluator is `gyldan_core.graph`.
 - **In-memory provider:** 23 of 23 lens cases pass, including two that check
   the incremental `advance` against full deltas.
 - **Native Shared:** all 21 scenario, role and shape cases pass (47 minutes on
@@ -260,7 +259,16 @@ Value joins between unrelated records are not required by any scenario.
   operator's semantics on a small chain (8 cases, passing). The whole in-memory
   suite passes (130 passed, 1 skipped, including 9 change handle and lens
   watch cases), and Core Py's own tests pass.
-- **Step 4, native operators: not started.** It waits for review of the design.
+- **Step 4, native operators: first stage done.** `gyldan/core/graph.h` evaluates
+  the operator tree in C++ over Core's handle seam and records the read set.
+  Native Shared Py uses it through the `graph_evaluate` operation, so
+  `evaluate`, `delta`, `evaluate_tracked`, `advance` and `watch_selection` run
+  natively there. The C++ operator suite `conformance/graph_suite.h` (8 cases)
+  passes on Memory and on native Shared. A new lens case requires the native
+  and reference evaluators to agree on records, values and read sets; it passes
+  on both providers. With it, all 24 lens cases pass on native Shared (62
+  minutes on the Debug build, mostly fixture setup). Still to do in step 4: partial re-evaluation from the
+  touched slots, and using the engine's creation lists in the change check.
 - **Change notifications:** `gyldan-fsmon` exists and passes on Windows, WSL and
   macOS; its measured platform behaviour is recorded in the change
   notifications proposal. Timer-based change handles exist in Core Py and
