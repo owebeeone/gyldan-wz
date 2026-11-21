@@ -358,3 +358,19 @@ members:
     url: git@github.com:owebeeone/gyldan.git
     fetch: true
     push: true
+- id: mem_gyldan_json
+  path: gyldan-json
+  type: git
+  source_id: src_gyldan_json
+  active: true
+  desired:
+    local_only: true
+  remotes: []
+- id: mem_gyldan_fsmon
+  path: gyldan-fsmon
+  type: git
+  source_id: src_gyldan_fsmon
+  active: true
+  desired:
+    local_only: true
+  remotes: []
