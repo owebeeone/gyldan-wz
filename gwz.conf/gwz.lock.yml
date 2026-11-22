@@ -33,7 +33,7 @@ members:
     path: gyldan-bplus-tree
     source_id: src_gyldan_bplus_tree
     source_kind: git
-    commit: 19fd56c98b58a0473d3013126aff6e02ded716e3
+    commit: 38ed62b75c249c044cee90fe76539bb20eaacb39
     branch: main
     detached: false
     dirty: false
@@ -195,7 +195,7 @@ members:
     path: gyldan-radix-map
     source_id: src_gyldan_radix_map
     source_kind: git
-    commit: afe024fa66f92f5e06fe876ad23eceeb4ea6327e
+    commit: 20e5c2f3018ff41c6edf0ec8b463333126ffcdce
     branch: main
     detached: false
     dirty: false
