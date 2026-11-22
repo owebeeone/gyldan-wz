@@ -72,17 +72,55 @@ field list for each concept name. Detail levels are:
 A record reached by several rules is delivered once at the highest level among
 them (D2). A FULL projection depends on the record's concept, its property
 definitions and the concepts it extends; it does not depend on the concepts
-its references target, even though the schema descriptor graph reaches them. `evaluate(handle, selection, params)` returns, for each selected
-identity, its concept identity, detail level and projected values, plus the
-view's `Version`.
+its references target, even though the schema descriptor graph reaches them.
+`evaluate(handle, selection, params)` returns a `Record` for each selected
+identity, plus the view's `Version`.
+
+## Delivery
+
+A `Record` is `(concept, detail, values, changes, rules)`:
+
+- `concept`, `detail` and `values` as above.
+- `changes`: the record's last change in each layer of the view that changed
+  it, in the view's layer order (`LayerChange` values). This is the edit
+  precondition a client hands back with an edit. Change numbers are
+  layer-local, so a single number cannot order changes across layers. A list
+  per layer lets an edit against a child fail when an ancestor moved the
+  record. `gyld-gyldan-db` builds the same coordinates in `record_change`
+  today, as a digest of the same list.
+- `rules`: the names of the rules that reached the record, in selection order.
+
+The latest change covers the whole record, not only the projected fields.
+That is what an edit precondition needs. It means a SUMMARY or FULL record
+also depends on the record as a whole, so a write to a field the projection
+leaves out still shows up as an update, with the same values and new
+`changes`. A REF record carries no values and no changes, and so does not
+depend on writes to it. A client that wants to edit a REF record reads it
+first.
+
+The changes come from the history the handle seam already has, so no new
+seam call is needed. The reference evaluator calls `last_change_number(record,
+layer_uuid=...)` for each layer of the view. The native evaluator walks
+`instance_history` from the newest entry, and stops once every layer of the
+view is seen.
+
+`rules` answers the question of how a client marks its focus. It doesn't
+have to: Gyldan knows no focus. The client names its rules, and reads
+membership from each record. A record that leaves the focus rule but stays
+selected through another rule is an update with a shorter `rules` list, and
+usually a lower `detail`. A record no rule reaches any more is in `removed`.
+"Changed" is an update whose `values` or `changes` differ. In native advance,
+a reused projection takes the rule list of the new evaluation, so membership
+is never stale.
 
 ## Deltas
 
 `delta(handle, selection, from_version, to_version, params)` returns
 `added`, `removed` and `updated` between two versions of one handle. A record is
-updated when its detail level or any projected value changed. Every revision
-stays queryable, so a session that records the version it last acknowledged
-can resume from it after a restart and miss nothing.
+updated when any field of its `Record` changed: detail, values, latest
+changes or rules. Every revision stays queryable, so a session that records
+the version it last acknowledged can resume from it after a restart and miss
+nothing.
 
 The reference implementation evaluates both versions in full and compares.
 That defines the semantics; it is not the intended native cost.
@@ -290,8 +328,9 @@ the run; neither is done yet.
 2. Whether a step should also accept a property-definition identity, so a lens
    stays valid across a property rename.
 3. Counts per anchor for the director view (deferred by D2).
-4. How a client marks a rule as the focus, so the session protocol can report
-   "removed from context" separately from "changed".
+4. Settled: a client doesn't mark a focus. Each record carries the rules that
+   reached it, so leaving the focus rule shows as a change in `rules` (see
+   [Delivery](#delivery)).
 5. Settled for the first native stage: the evaluator is a Core header over the
    handle seam (see [Native evaluator](#native-evaluator)). Partial
    re-evaluation and index use may later move parts of it into Engine.

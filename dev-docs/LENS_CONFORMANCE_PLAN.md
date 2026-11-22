@@ -274,6 +274,12 @@ Value joins between unrelated records are not required by any scenario.
   read sets a change meets (11 C++ graph cases on Memory and native Shared; the
   lens `advance` case checks reuse natively). Still open in step 4: re-walking
   only from touched records inside a node that must run again.
+- **Delivery:** each delivered record carries its latest change in each layer of
+  the view (the client's edit precondition) and the rules that reached it, so
+  a client can tell a record leaving its focus rule from one whose values
+  changed ([Delivery](LENS_QUERY_DESIGN.md#delivery)). The C++ graph case
+  `RecordsCarryTheirLatestChangeAndRules` and four lens cases pin it,
+  including a layered view.
 - **Change notifications:** `gyldan-fsmon` exists and passes on Windows, WSL and
   macOS; its measured platform behaviour is recorded in the change
   notifications proposal. Timer-based change handles exist in Core Py and
