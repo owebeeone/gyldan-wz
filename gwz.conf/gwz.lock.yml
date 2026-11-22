@@ -105,7 +105,7 @@ members:
     path: gyldan-generations
     source_id: src_gyldan_generations
     source_kind: git
-    commit: bf5202140a4bc21572fc8165150871c64810204b
+    commit: 913d38b481c16e35f96903fb36e31777407f6149
     branch: main
     detached: false
     dirty: false
@@ -168,7 +168,7 @@ members:
     path: gyldan-object-table
     source_id: src_gyldan_object_table
     source_kind: git
-    commit: 7943d11f25d7c68e280b5aa48c6aefe01e10963b
+    commit: 6da45545d6663a7cc1137f5a611161aae582b7fb
     branch: main
     detached: false
     dirty: false
