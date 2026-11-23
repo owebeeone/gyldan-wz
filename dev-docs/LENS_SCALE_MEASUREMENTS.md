@@ -109,13 +109,130 @@ The single-record commits themselves took 23 to 35 ms at 1 copy and 119 to
    not the change. One new project costs the director 4.2 s at 64 copies,
    against 1.9 ms for a change it didn't read. Scan-rooted rules gain most.
 3. **Inward lookups set the floor.** Anchored lenses cost hundreds of
-   milliseconds and grow with the database. Making inward steps follow the
-   targets, not the concept's instances, would help a full evaluation and
-   any node that re-runs. That is likely worth more than the partial re-walk
-   for anchored lenses, and it should be investigated first.
+   milliseconds and grow with the database. Each `find` pays a fixed cost to
+   build schema descriptors the evaluator doesn't use, then scans the whole
+   concept. See [Why inward steps cost what they do](#why-inward-steps-cost-what-they-do).
 4. **Creating many records in one transaction is superlinear.** This belongs
    to the commit-path performance work. It also makes fixtures much beyond
    64 copies impractical to build today.
+
+## Why inward steps cost what they do
+
+Investigated 2026-11-23 on the same Release build, with probes run outside
+the test suite.
+
+### The path
+
+The evaluator (`gyldan/core/graph.h`) turns each inward step and each `Scan`
+into one `handle.find(concept, condition)`. On native Shared this is
+`make_query_cursor` in `gyldan-engine/include/gyldan/engine/query.h`, the
+engine's first-build query path. Engine indexes are deferred for alpha
+(ENG-62 and ENG-63, "Later"; engine DESIGN.md, "First-build queries scan
+candidates"). `gyldan-query` already has the index planner (QRY-20 to
+QRY-25), but no provider uses it. Each `find` does the following:
+
+1. Validates the condition against the schema.
+2. Captures the complete schema descriptor graph for the result. That means
+   the concept and every concept reachable through reference targets, each
+   with its name, parents and property definitions.
+3. Lists the concept's instances. To find derived concepts, the listing walks
+   every visible concept, and de-duplicates by searching a vector (quadratic
+   in the result size).
+4. For each candidate, reads its concept and the condition's property, and
+   compares the value with each target in turn.
+
+The evaluator uses only the identities. The descriptor graph is discarded.
+
+### What each part costs
+
+| Probe | Result |
+| --- | --- |
+| `find` with 1 target on a concept of 100 / 400 / 1,600 / 6,400 instances | 13 / 49 / 219 / 1,026 ms |
+| The same with 64 targets instead of 1 | 9 to 14% more |
+| `find` on a fixed 100-instance concept while 0 / 1,600 / 6,400 other records are added | 14 / 17 / 20 ms |
+| `Scan` with no references to follow: Project (2 instances), Agent (4) | 5.4 ms, 5.9 ms |
+| `Scan` TaskComponent (4 instances; references to Task and Component) | 12.4 ms |
+| `Scan` Finding (2 instances; a long reference chain) | 21.3 ms |
+| Manager lens at 1 copy: as written / every rule at REF detail | 427 ms / 407 ms |
+| One record at FULL / SUMMARY / REF detail | 3.4 / 0.4 / ~0 ms |
+| One property read from Python | 0.7 to 1.0 ms |
+
+So `find` has two costs:
+
+- **A fixed cost per call of 5 to 21 ms.** It follows the size of the schema
+  reachable from the concept, which points to the descriptor graph and the
+  concept walk. At small scale this dominates. The manager lens spends 407 of
+  its 427 ms selecting records and about 20 ms projecting them.
+- **About 140 µs per candidate.** That is several storage lookups each. The
+  cost follows the concept's size, and the rest of the database adds a
+  little.
+
+### Fix options
+
+1. **An identity-only find for the evaluator.** Add a handle-seam call that
+   returns matching identities without capturing descriptors. Core would
+   provide a default through `find`, and engine would implement it directly.
+   It could also resolve derived concepts once per evaluation. This removes
+   most of the fixed cost, so lenses at today's sizes should get several
+   times faster. It stays within Core and engine, with no stored-format
+   change.
+2. **A reference index (ENG-62).** This removes the per-candidate scan, so an
+   inward step costs what it returns. Engine and query own it, it changes the
+   stored format, and the engine design defers query indexes past alpha. It
+   needs a decision.
+3. **The per-lookup cost.** About 140 µs per candidate and up to a
+   millisecond per call from Python. This is read-path work, like the
+   commit-path work in `gyldan-wz`.
+
+## After the identity-only find
+
+Implemented 2026-11-23. `HandleProvider` gains `instance_ids(concept)` and
+`find_ids(concept, condition)`, which return the identities `instances_of`
+and `find` return, in the same order. The defaults read those cursors.
+Engine answers them with `matching_instances` (`query.h`), which validates
+the condition, lists the instances and filters them. It builds no
+descriptor graph and doesn't read each candidate's concept. `graph.h` uses
+them for scans, inward steps and condition predicates. The C++ graph case
+`IdentityQueriesMatchTheCursors` requires them to match the cursors,
+including derived concepts, pending creations and refused conditions. It
+passes on Memory and native Shared.
+
+The same probes and scale run, on Release:
+
+| | Before | After |
+| --- | ---: | ---: |
+| `Scan` Project (2; no references) | 5.4 ms | 6.9 ms |
+| `Scan` TaskComponent (4; references) | 12.4 ms | 7.8 ms |
+| `Scan` Finding (2; a long reference chain) | 21.3 ms | 8.5 ms |
+| One inward step | 13.7 ms | 10.0 ms |
+| Manager lens at 1 copy / every rule at REF | 427 / 407 ms | 331 / 285 ms |
+| Evaluate at 1 copy: director, manager, reviewer | 143, 438, 566 ms | 106, 308, 246 ms |
+| Evaluate at 64 copies: director, manager, reviewer | 4.8, 2.4, 1.6 s | 3.3, 1.6, 0.8 s |
+| Advance at 64 copies: new project (director), focus move (manager) | 4.2 s, 732 ms | 2.7 s, 491 ms |
+| Full delta at 64 copies: director, manager, reviewer | 9.5, 4.6, 3.1 s | 6.7, 3.1, 1.6 s |
+
+The cost that depended on the reachable schema is gone: Finding and Project
+now cost about the same. Two things remain:
+
+- **A fixed cost of about 7 to 9 ms per `find`, whatever the concept.** The
+  likely cause, not yet measured, is the listing itself. To include derived
+  concepts, `instances_of` (`model_view.h`) lists every concept and checks
+  each against the queried one on every call.
+- **The per-candidate scan.**
+
+The single-record commits in this run took 35 to 56 ms at 1 copy, against 23
+to 35 ms before. Absolute times vary between runs, so compare within one run.
+
+After that, the lane took in `gyldan-bplus-tree` `26985a9` (directory values
+remembered across a transaction's mutations). The same probe then gave:
+
+- building the 80-record fixture: 1.37 s;
+- each `Scan`: 4.1 to 5.1 ms, and one inward step: 5.7 ms;
+- the manager lens: 205 ms, or 185 ms at REF.
+
+The 29 native lens cases ran in 17.7 s, against about 25 s before. These are
+single runs, so treat them as indicative. The fixed cost per `find` is still
+there, now at about 4 to 5 ms.
 
 ## Revisions
 
@@ -126,7 +243,7 @@ work before measuring:
 | --- | --- |
 | gyldan-base | fast-forward to `53c9dce` |
 | gyldan-generations | fast-forward to `913d38b` |
-| gyldan-bplus-tree | fast-forward to `38ed62b` (includes `19fd56c`) |
+| gyldan-bplus-tree | fast-forward to `38ed62b` (includes `19fd56c`); later to `26985a9`, after the scale runs |
 | gyldan-object-table | fast-forward to `6da4554` |
 | gyldan-mapped | fast-forward to `ae3bbfe` |
 | gyldan-radix-map | fast-forward to `20e5c2f` |

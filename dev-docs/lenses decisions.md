@@ -164,7 +164,8 @@ the database grows.
 
 | Option | What it gives |
 | --- | --- |
-| **Inward lookups, recommended** | Find out why an inward step's cost follows the concept's instance count on native Shared, and make it follow the targets. This sets the floor for anchored lenses and for every node that runs again. |
+| **Derived-concept listing, recommended** | Done 2026-11-23: `instance_ids` and `find_ids` let the evaluator skip the schema descriptors each `find` built. See [After the identity-only find](LENS_SCALE_MEASUREMENTS.md#after-the-identity-only-find). About 4 to 5 ms per `find` remains, likely from listing every concept to find derived ones on each call. Not measured yet. |
+| Reference index | Removes the scan itself (ENG-62). Engine design defers query indexes past alpha, so it needs your decision. |
 | Partial re-walk | Faster advance inside a node that must run again. The measurement shows it is worth doing, mostly for scan-rooted rules: one new project costs the director 4.2 s at 64 copies. |
 | Client adoption | The point of the effort: replace `lens_runner.py`'s own walking with Gyldan selections and deltas. It touches `gyld-gyldan-db`, so it needs your go-ahead to change the client. |
 | C++ lens cases | See D-3. |
