@@ -234,6 +234,73 @@ The 29 native lens cases ran in 17.7 s, against about 25 s before. These are
 single runs, so treat them as indicative. The fixed cost per `find` is still
 there, now at about 4 to 5 ms.
 
+## After remembering derived concepts
+
+Implemented 2026-11-23.
+
+**Cause confirmed.** A probe added concepts to the 80-record fixture and timed
+a REF `Scan`. Its cost followed the number of concepts, about 0.15 ms per
+concept on every `find`:
+
+| Concepts | `Scan` Project | `Scan` Issue |
+| ---: | ---: | ---: |
+| 23 | 4.0 ms | 5.0 ms |
+| 63 | 10.0 ms | 10.9 ms |
+| 223 | 36.3 ms | 37.2 ms |
+
+Each listing ran a full ancestry walk for every visible concept, to find the
+ones derived from the queried concept.
+
+**The change.**
+
+- `ConceptDescendants` (`model_view.h`) holds the strict descendants of every
+  visible concept, each list in `visible_concepts()` order. It builds them on
+  first use, with one ancestry walk per concept. A `ModelView` that carries one
+  lists derived instances from it.
+- The engine `Handle` keeps one cache, keyed by the committed version and the
+  pending delta. Committed layers don't change for a given version. A pending
+  delta is immutable, and the cache holds it, so its address can't be reused.
+- `instances_of`, `find`, `instance_ids` and `find_ids` read through the cache.
+- A captured read handle shares its source's cache. The key is checked on
+  every listing, so a capture and its source can sit at different states
+  safely.
+- `exact_instances` now removes duplicates with a set instead of a linear
+  search.
+
+The new C++ graph case `ListingsFollowSchemaChanges` checks that listings
+follow concepts created in a pending transaction, a rollback and a commit, at
+two levels of inheritance. It also checks that a captured read keeps its own
+view.
+
+**Results**, from the same probes and scale run on Release:
+
+| | Before | After |
+| --- | ---: | ---: |
+| `Scan` Project, 23 / 63 / 223 concepts | 4.0 / 10.0 / 36.3 ms | 1.1 / 2.3 / 7.4 ms |
+| `Scan` TaskComponent / Finding / Issue | 4.6 / 5.1 / 5.0 ms | 1.7 / 2.1 / 2.1 ms |
+| One inward step | 5.7 ms | 2.8 ms |
+| Manager lens at 1 copy / every rule at REF | 205 / 185 ms | 92 / 77 ms |
+| Evaluate at 1 copy: director, manager, reviewer | 106, 308, 246 ms | 31, 92, 75 ms |
+| Evaluate at 16 copies: director, manager, reviewer | 741, 1,615, 1,452 ms (first run) | 369, 437, 226 ms |
+| Evaluate at 64 copies: director, manager, reviewer | 3.3, 1.6, 0.8 s | 3.3, 1.6, 0.8 s |
+| Advance at 64 copies: new project (director), focus move (manager) | 2.7 s, 491 ms | 2.6 s, 501 ms |
+| Native lens cases (29) | 17.7 s | 16.1 s |
+| Fixture build at 64 copies | 1,126 s (first run) | 920 s |
+
+The "before" values for the probes and the native lens cases are from
+`gyldan-bplus-tree` `26985a9`. The 1- and 64-copy evaluate and advance values
+are from the identity-only find run. The 16-copy values are from the first
+scale run, because no 16-copy run was recorded in between.
+
+**What this says.**
+
+- At fixture scale, the fixed cost per `find` is gone, and lenses are three to
+  four times faster. The `Scan` cost still rises slightly with the number of
+  concepts, by about 30 µs per concept. That is not investigated.
+- At 64 copies, nothing changed. There, the cost is the per-candidate scan:
+  about 140 µs per candidate, on every inward step and every `Exists`.
+  Removing it needs the reference index (ENG-62) or a cheaper storage lookup.
+
 ## Revisions
 
 The lens lane's members were brought up to the `gyldan-wz` commit-path

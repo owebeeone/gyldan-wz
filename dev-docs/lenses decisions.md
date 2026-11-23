@@ -164,9 +164,9 @@ the database grows.
 
 | Option | What it gives |
 | --- | --- |
-| **Derived-concept listing, recommended** | Done 2026-11-23: `instance_ids` and `find_ids` let the evaluator skip the schema descriptors each `find` built. See [After the identity-only find](LENS_SCALE_MEASUREMENTS.md#after-the-identity-only-find). About 4 to 5 ms per `find` remains, likely from listing every concept to find derived ones on each call. Not measured yet. |
-| Reference index | Removes the scan itself (ENG-62). Engine design defers query indexes past alpha, so it needs your decision. |
-| Partial re-walk | Faster advance inside a node that must run again. The measurement shows it is worth doing, mostly for scan-rooted rules: one new project costs the director 4.2 s at 64 copies. |
+| Derived-concept listing | Done 2026-11-23, in two steps. First, `instance_ids` and `find_ids` let the evaluator skip the schema descriptors each `find` built. Second, the engine handle now remembers derived concepts for each schema state. Lenses at fixture scale are three to four times faster. See [After remembering derived concepts](LENS_SCALE_MEASUREMENTS.md#after-remembering-derived-concepts). |
+| **Reference index, recommended** | Removes the scan itself (ENG-62). At 64 copies the per-candidate scan is now the whole cost, and the derived-concept work didn't change it. Engine design defers query indexes past alpha, so it needs your decision. |
+| Partial re-walk | Faster advance inside a node that must run again. The measurement shows it is worth doing, mostly for scan-rooted rules: one new project costs the director 2.6 s at 64 copies (4.2 s before the derived-concept work). |
 | Client adoption | The point of the effort: replace `lens_runner.py`'s own walking with Gyldan selections and deltas. It touches `gyld-gyldan-db`, so it needs your go-ahead to change the client. |
 | C++ lens cases | See D-3. |
 
