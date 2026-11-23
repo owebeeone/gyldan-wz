@@ -168,7 +168,7 @@ members:
     path: gyldan-object-table
     source_id: src_gyldan_object_table
     source_kind: git
-    commit: 6da45545d6663a7cc1137f5a611161aae582b7fb
+    commit: 8fa1c66f74363db375c7726733e1dcb924ec4bc1
     branch: main
     detached: false
     dirty: false
