@@ -1,0 +1,100 @@
+﻿K=100: build 0.4s files={'lock': 0, 'journal': 65288, 'root': 65536, 'segment': 4194304}
+   first_read_after_open_us          59.50 us
+   noop_core_call_us                  0.26 us
+   try_get_us                        51.85 us
+   instance_reading_us              832.19 us
+   read_record_us                  1527.50 us
+   concept_of_us                     27.15 us
+   provider_get_property_us         863.64 us
+   historical_try_get_us             50.22 us
+   find_equals_ms                   13.223 ms
+   instances_of_ms                  10.472 ms
+   begin_rollback_ms                 2.851 ms
+   begin_set_commit_ms              13.874 ms
+   at_view_ms                        0.003 ms
+   snapshot_ms                       0.003 ms
+   find hits 9/20, instances_of count 100
+         70001 function calls in 1.779 seconds
+
+   Ordered by: internal time
+   List reduced from 28 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4000    1.754    0.000    1.754    0.000 {built-in method gyldan_shared._native.core_call}
+     2000    0.003    0.000    0.005    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:142(__init__)
+     2000    0.002    0.000    1.709    0.001 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:536(get_keyed_property)
+     2000    0.002    0.000    0.005    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:28(_unvalue)
+     2000    0.002    0.000    0.071    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:262(get_instance)
+     4000    0.002    0.000    1.758    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:165(_core)
+     2000    0.001    0.000    0.008    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_core\values.py:51(_uuid)
+     2000    0.001    0.000    0.001    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:283(__str__)
+
+
+
+K=1000: build 6.0s files={'lock': 0, 'journal': 303512, 'root': 65536, 'segment': 8388608}
+   first_read_after_open_us          69.90 us
+   noop_core_call_us                  0.26 us
+   try_get_us                        61.58 us
+   instance_reading_us              981.45 us
+   read_record_us                  1804.53 us
+   concept_of_us                     31.85 us
+   provider_get_property_us        1022.99 us
+   historical_try_get_us             59.80 us
+   find_equals_ms                  127.871 ms
+   instances_of_ms                  80.215 ms
+   begin_rollback_ms                 6.893 ms
+   begin_set_commit_ms              24.309 ms
+   at_view_ms                        0.003 ms
+   snapshot_ms                       0.003 ms
+   find hits 19/20, instances_of count 1000
+         70001 function calls in 2.070 seconds
+
+   Ordered by: internal time
+   List reduced from 28 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4000    2.041    0.001    2.041    0.001 {built-in method gyldan_shared._native.core_call}
+     2000    0.004    0.000    0.006    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:142(__init__)
+     2000    0.002    0.000    1.982    0.001 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:536(get_keyed_property)
+     2000    0.002    0.000    0.006    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:28(_unvalue)
+     2000    0.002    0.000    0.002    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:283(__str__)
+     2000    0.002    0.000    0.088    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:262(get_instance)
+     2000    0.002    0.000    0.010    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_core\values.py:51(_uuid)
+     4000    0.002    0.000    2.046    0.001 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:165(_core)
+
+
+
+K=10000: build 75.3s files={'lock': 0, 'journal': 2687000, 'root': 65536, 'segment': 67108864}
+   first_read_after_open_us         120.50 us
+   noop_core_call_us                  0.27 us
+   try_get_us                        93.68 us
+   instance_reading_us             1478.25 us
+   read_record_us                  2683.44 us
+   concept_of_us                     47.10 us
+   provider_get_property_us        1530.82 us
+   historical_try_get_us             95.37 us
+   find_equals_ms                 1908.515 ms
+   instances_of_ms                1131.645 ms
+   begin_rollback_ms                49.363 ms
+   begin_set_commit_ms             116.585 ms
+   at_view_ms                        0.003 ms
+   snapshot_ms                       0.002 ms
+   find hits 20/20, instances_of count 10000
+         70001 function calls in 3.197 seconds
+
+   Ordered by: internal time
+   List reduced from 28 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4000    3.167    0.001    3.167    0.001 {built-in method gyldan_shared._native.core_call}
+     2000    0.004    0.000    0.006    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:142(__init__)
+     2000    0.002    0.000    3.064    0.002 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:536(get_keyed_property)
+     2000    0.002    0.000    0.006    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:28(_unvalue)
+     2000    0.002    0.000    0.002    0.000 C:\Users\gianni\AppData\Local\Programs\Python\Python313\Lib\uuid.py:283(__str__)
+     2000    0.002    0.000    0.133    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:262(get_instance)
+     2000    0.002    0.000    0.010    0.000 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_core\values.py:51(_uuid)
+     4000    0.002    0.000    3.171    0.001 E:\projects\limbo\gyldan-wz\.gwz\gyldan-docs-check\Lib\site-packages\gyldan_shared\core_provider.py:165(_core)
+
+
+
+saved C:\Users\gianni\AppData\Local\Temp\claude\dc74584c21ebbee2\da41d9a0-900a-474d-ada7-0a3271717915\scratchpad\empirical\results\f_reads_100_1000_10000.json

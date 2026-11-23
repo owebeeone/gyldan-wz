@@ -1,0 +1,11 @@
+# Databases and build outputs that the scripts recreate
+dbs/
+__pycache__/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.exp
+build/
+out/

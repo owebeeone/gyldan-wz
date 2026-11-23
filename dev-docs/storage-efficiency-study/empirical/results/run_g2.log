@@ -1,0 +1,14 @@
+﻿   250 segs=  1 used=     2.6MiB seg/commit=   10258 begin=  26.38ms set= 0.421ms commit=   2.96ms
+   500 segs=  1 used=     5.3MiB seg/commit=   11269 begin=  27.56ms set= 0.542ms commit=   4.14ms
+   750 segs=  1 used=     8.1MiB seg/commit=   11986 begin=  25.61ms set= 0.536ms commit=   4.49ms
+  1000 segs=  1 used=    11.0MiB seg/commit=   12007 begin=  25.77ms set= 0.547ms commit=   4.93ms
+  1250 segs=  1 used=    13.9MiB seg/commit=   12241 begin=  31.14ms set= 0.570ms commit=   6.11ms
+  1500 segs=  1 used=    16.9MiB seg/commit=   12356 begin=  31.57ms set= 0.578ms commit=   6.66ms
+  1750 segs=  1 used=    19.8MiB seg/commit=   12189 begin=  31.90ms set= 0.573ms commit=   7.20ms
+  2000 segs=  1 used=    22.7MiB seg/commit=   12496 begin=  30.88ms set= 0.564ms commit=   7.51ms
+  2250 segs=  1 used=    25.7MiB seg/commit=   12352 begin=  30.63ms set= 0.563ms commit=   7.90ms
+  2500 segs=  1 used=    28.7MiB seg/commit=   12466 begin=  31.40ms set= 0.556ms commit=   7.75ms
+  2750 segs=  1 used=    31.6MiB seg/commit=   12373 begin=  32.35ms set= 0.557ms commit=   8.27ms
+  3000 segs=  1 used=    34.6MiB seg/commit=   12477 begin=  33.31ms set= 0.571ms commit=   8.78ms
+files {'lock': 0, 'journal': 897256, 'root': 65536, 'segment': 67108864} journal 897256
+saved C:\Users\gianni\AppData\Local\Temp\claude\dc74584c21ebbee2\da41d9a0-900a-474d-ada7-0a3271717915\scratchpad\empirical\results\g_hist_k1_c3000_s67108864.json

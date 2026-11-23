@@ -1,0 +1,63 @@
+[
+ {
+  "done": 250,
+  "us_per_create": 218.05320004932582,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 0
+ },
+ {
+  "done": 500,
+  "us_per_create": 246.8475999776274,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 65600
+ },
+ {
+  "done": 750,
+  "us_per_create": 229.85320002771914,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 0
+ },
+ {
+  "done": 1000,
+  "us_per_create": 244.33400004636496,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 65616
+ },
+ {
+  "done": 1250,
+  "us_per_create": 239.02360000647604,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 0
+ },
+ {
+  "done": 1500,
+  "us_per_create": 248.3479999937117,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 65616
+ },
+ {
+  "done": 1750,
+  "us_per_create": 260.31000004149973,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 0
+ },
+ {
+  "done": 2000,
+  "us_per_create": 280.6692000012845,
+  "commit_s": 0.0,
+  "segment": 0,
+  "journal": 65616
+ },
+ {
+  "final_commit_s": 28.370769600005588,
+  "segment": 9570336,
+  "journal": 79496
+ }
+]
