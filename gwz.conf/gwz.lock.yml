@@ -92,6 +92,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_fsmon:
+    path: gyldan-fsmon
+    source_id: src_gyldan_fsmon
+    source_kind: git
+    commit: 6a292d090b134afc08fdc767ea392f471f740c18
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_gci:
     path: gyldan-gci
     source_id: src_gyldan_gci
@@ -124,6 +133,15 @@ members:
     source_id: src_gyldan_journal
     source_kind: git
     commit: a448acb4ef589ab84107519b6c6dd6729bf4f934
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_json:
+    path: gyldan-json
+    source_id: src_gyldan_json
+    source_kind: git
+    commit: 003b4391254767ec352d0121bd9c9c8c33a7907a
     branch: main
     detached: false
     dirty: false
