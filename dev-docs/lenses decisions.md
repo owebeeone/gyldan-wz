@@ -147,7 +147,9 @@ Not done:
   latency of 15 ms across processes. The timer stays as the guarantee. See
   the status note under step 3 of the change notifications proposal. Linux
   and macOS runs through Shared, and the Raspberry Pi qualification, are
-  still to do. The `gyldan-fsmon` repository is still local-only (D-5).
+  still to do. `gyldan-fsmon` and `gyldan-json` got private GitHub
+  repositories under `owebeeone` on 23 November 2026, so this lane has no
+  local-only members left.
 - **Client adoption.** `gyld-gyldan-db` is unchanged, as agreed.
 - **C++ lens cases.** The scenarios exist in Python only (see decision D-3).
 
