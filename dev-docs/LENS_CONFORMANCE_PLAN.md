@@ -287,6 +287,12 @@ Value joins between unrelated records are not required by any scenario.
   turns a change handle into a stream of lens deltas. Shared is not yet wired
   to `gyldan-fsmon` for faster wakeups.
 
+- **Step 5: first measurement done, 2026-11-23.** `lens_scale.py` builds the
+  fixture repeated N times and measures the director, manager and reviewer
+  lenses, `advance` and full deltas. It checks each lens against the oracle
+  and each advance against a full delta. Results for 1 to 64 copies on
+  Release are in [Lens scale measurements](LENS_SCALE_MEASUREMENTS.md).
+
 ## Open questions
 
 - Whether counts per anchor belong in the first operator set or later.

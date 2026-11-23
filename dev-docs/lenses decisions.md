@@ -135,7 +135,7 @@ Against the plan's order of work:
 | 2. Scenarios with an independent oracle | Done (Python) |
 | 3. Operator and lens design | Done; accepted 2026-11-22 |
 | 4. Operators, change sets, query deltas | Done, except the partial re-walk (below) |
-| 5. Scaled fixture to measure cost | Not started |
+| 5. Scaled fixture to measure cost | First measurement done, 2026-11-23: [Lens scale measurements](LENS_SCALE_MEASUREMENTS.md) |
 
 Not done:
 
@@ -157,11 +157,16 @@ accept them. This work doesn't touch that file.
 
 ### D-1. What comes next
 
+Step 5 is measured (2026-11-23). An advance that a commit doesn't touch
+costs milliseconds at every scale. Evaluating a lens, or re-running a node,
+costs hundreds of milliseconds to seconds, and anchored lenses get slower as
+the database grows.
+
 | Option | What it gives |
 | --- | --- |
-| **Scaled fixture (step 5), recommended** | Measured cost as selections grow, on a Release build. It tells us whether the partial re-walk is worth doing, and whether the native path is fast enough for real lenses. |
+| **Inward lookups, recommended** | Find out why an inward step's cost follows the concept's instance count on native Shared, and make it follow the targets. This sets the floor for anchored lenses and for every node that runs again. |
+| Partial re-walk | Faster advance inside a node that must run again. The measurement shows it is worth doing, mostly for scan-rooted rules: one new project costs the director 4.2 s at 64 copies. |
 | Client adoption | The point of the effort: replace `lens_runner.py`'s own walking with Gyldan selections and deltas. It touches `gyld-gyldan-db`, so it needs your go-ahead to change the client. |
-| Partial re-walk | Faster advance inside a node that must run again. Best done after step 5 shows it is needed. |
 | C++ lens cases | See D-3. |
 
 ### D-2. Changing the client
