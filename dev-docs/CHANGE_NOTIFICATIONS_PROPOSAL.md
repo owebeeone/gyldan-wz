@@ -334,6 +334,31 @@ the event loop because native operations release the GIL. [Writer authority](../
    open/close, and inherited watch disposal. Check that application timers
    continue to run while a watch is idle. Measure notification latency and
    idle probe cost with both native events and timer-only operation.
+
+   **Status, 23 November 2026, lens lane:**
+   - **Wired in:** `gyldan-shared-py` links `gyldan-fsmon`. The native module
+     exposes a watch that waits without the GIL, and `gyldan_shared.changes`
+     runs one waker per catalog directory. `open_changes(notify=False)` keeps
+     the timer only.
+   - **The event comes before the publication.** On Windows, a commit's
+     activity arrives with the journal append, before readers can see the
+     new version. Publication through the mapped file raises no event. So
+     after any activity the waker wakes the monitors again at 10 ms, 50 ms,
+     250 ms and 1 s.
+   - **Latency:** median 15 ms across processes (p90 17.5 ms, 20 commits,
+     Release), against a 30 s periodic check.
+   - **Covered on Windows only:**
+     - cross-process wakeup, through both `read_sync()` and asyncio `read()`;
+     - timer-only operation;
+     - quiet handles when another database in the directory commits;
+     - teardown and reopen;
+     - scripted rescan, loss, replacement and backend failure;
+     - the native watch's stop and identity check.
+   - **Not done:**
+     - Linux and macOS runs;
+     - the stopped-writer case (I3), real directory replacement under a live
+       monitor (I5), the burst bound (I7) and fork (I9);
+     - idle cost.
 4. Run an end-to-end listener against a separate writer and exercise its query
    and action handoff. Include the normal Raspberry Pi Shared Python Release
    qualification on external XFS using four test processes with separate

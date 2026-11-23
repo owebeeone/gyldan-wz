@@ -142,9 +142,12 @@ Not done:
 - **Partial re-walk.** When a commit forces an operator node to run again, the
   node restarts from its inputs. It should restart only from the records the
   commit touched. This only makes things faster; results don't change.
-- **Filesystem wakeups.** Shared still wakes watchers on a timer. `gyldan-fsmon`
-  exists and passes on Windows, WSL and macOS, but isn't wired into Shared yet.
-  The change notifications work is finishing its validation first.
+- **Filesystem wakeups.** Wired in on 23 November 2026, but qualified on
+  Windows only. Change handles now wake through `gyldan-fsmon`, with a median
+  latency of 15 ms across processes. The timer stays as the guarantee. See
+  the status note under step 3 of the change notifications proposal. Linux
+  and macOS runs through Shared, and the Raspberry Pi qualification, are
+  still to do. The `gyldan-fsmon` repository is still local-only (D-5).
 - **Client adoption.** `gyld-gyldan-db` is unchanged, as agreed.
 - **C++ lens cases.** The scenarios exist in Python only (see decision D-3).
 

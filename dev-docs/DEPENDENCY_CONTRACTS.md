@@ -22,6 +22,7 @@ provider's design is the single detailed definition of its contract.
 | Dense numeric map | gyldan-radix-map | Object table and engine; use AllocationStore to avoid recursion. |
 | Stable object IDs and copying-store adapter | gyldan-object-table | Engine; radix map over fixed allocations beneath the copying adapter. |
 | Files, locks, mappings, durable sync, staged creation, boot identity | gyldan-files | Catalog/journal/mapped/shared; no model knowledge. |
+| Activity hints for one directory | gyldan-fsmon | Shared Py change handles, which watch the catalog's `.gyldan` folder. Depends on Files for paths, identity and errors. It makes native change-notification calls, the only member besides Files that does. It doesn't interpret names, journals or databases. |
 | Common file identity/header, membership and relationships | gyldan-catalog | Journal/mapped/shared; catalog does not interpret model payloads. |
 | Framing, append outcome, replay cursor and tail validation | gyldan-journal | Shared; model record payload is opaque. |
 | Mapped segment space, seals and address registry | gyldan-mapped | Shared; implements generations' space contract. |
