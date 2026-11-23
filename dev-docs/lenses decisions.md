@@ -96,7 +96,7 @@ test data:
 | Core `core_tests` | C++ | 51 passed |
 | In-memory Python (`gyldan-test-py`) | Reference provider | 137 passed, 1 skipped |
 | Core Py unit tests | Python | 40 passed |
-| Lens cases on native Shared (`TestNativeLens`) | Native Shared, through the C++ evaluator | All passed in the last full run (62 min, before the delivery round); the 10 cases the delivery round affects passed after it (21 min) |
+| Lens cases on native Shared (`TestNativeLens`) | Native Shared, through the C++ evaluator | 29 passed in a full run after the delivery round (11 min 18 s, Debug) |
 
 How to run them:
 
@@ -107,8 +107,10 @@ How to run them:
   `build/lens-native/Debug/shared_py_fixture.exe` and `PYTHONPATH` to
   `../gyldan-core-py/src`, then run
   `build/lens-native/python-checks/Debug/environment/Scripts/python.exe -m pytest tests/test_core_provider.py -k TestNativeLens`.
-  Most of the time is fixture setup, about 90 seconds per case on the Debug
-  build.
+  The fixture is built once per pytest session (about 87 s on the Debug
+  build) and each case opens its own copy of that closed catalog. Two cases,
+  the advance and evaluator-agreement checks, take most of the remaining time
+  (about 277 s and 164 s).
 - C++ graph suite: `tests/Debug/gyldan_memory_conformance_test.exe` in
   `gyldan-memory/build/lens-graph` and
   `tests/conformance/Debug/gyldan_shared_conformance_test.exe` in
@@ -145,8 +147,6 @@ Not done:
   The change notifications work is finishing its validation first.
 - **Client adoption.** `gyld-gyldan-db` is unchanged, as agreed.
 - **C++ lens cases.** The scenarios exist in Python only (see decision D-3).
-- **Full native run after the delivery round.** Only the affected cases were
-  rerun.
 
 Unrelated, found in passing: the full `gyldan-shared` Debug build fails to
 compile `shared_working_set_binding_test`. The `inspect` call in
