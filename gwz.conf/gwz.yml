@@ -364,5 +364,9 @@ members:
   source_id: src_gyldan_space_probe
   active: true
   desired:
-    local_only: true
-  remotes: []
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-space-probe.git
+    fetch: true
+    push: true
