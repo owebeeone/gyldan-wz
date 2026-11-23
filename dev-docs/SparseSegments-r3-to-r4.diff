@@ -1,0 +1,550 @@
+--- C:/Users/gianni/AppData/Local/Temp/claude/f3981fdfbba4c461/4fa084ad-3945-40d3-8f59-b9276cbaebf3/scratchpad/SPARSE_SEGMENTS_AMENDMENT.r3d.md	2026-11-23 11:12:24.529452700 +1100
++++ dev-docs/SPARSE_SEGMENTS_AMENDMENT.md	2026-11-23 12:18:38.386282500 +1100
+@@ -1,7 +1,6 @@
+ # Sparse segments: amendment to FILES-43 and MAP-12
+ 
+-Status: draft for review, revision 3, with decisions D1–D8 taken on
+-2026-11-23. Each earlier revision went through an adversarial review; see
++Status: draft for review, revision 4 (2026-11-23), with decisions D1–D9. Each earlier revision went through an adversarial review; see
+ "Revision notes" at the end.
+ 
+ Nothing here has been applied to the requirement files. The amendment changes
+@@ -72,6 +71,7 @@
+ - **MAP-40, MAP-41, MAP-46: segment files are derived; the journals are the
+   truth.** Segments are not made durable at each commit. An unsealed segment is
+   trusted only within the boot that wrote it, and is rebuilt after a restart.
++  MAP-40 gains a cross-reference to V1 (below); nothing else in these changes.
+ - **GEN-33, GEN-65: a commit writes only objects it allocated.** These lie above
+   the mark of the generation it builds on. So every store that can need new
+   storage belongs to the open commit, and none of them is reachable from a
+@@ -127,7 +127,9 @@
+   The report says which way was used. Nothing on the path that writes through
+   a mapping asks the system for storage page by page: no call, reservation or
+   pre-touch for each page written. Running out of storage for a write through
+-  a writable mapping that is not fully allocated is handled as FILES-74 says.
++  a writable mapping is handled as FILES-74 says, on either route: on a
++  copy-on-write file system even an overwrite of allocated storage can need
++  new storage.
+   Making a file can wait on a sync in progress on the same volume, so a caller
+   makes it ahead of need.
+ 
+@@ -136,10 +138,17 @@
+ - **FILES-74.** A thread can open a store scope over a set of its own writable
+   mappings, which the caller supplies.
+   - **What a scope covers.** Mappings join and leave the set only on the
+-    scope's own thread. They can join while the scope is open, and a mapping
+-    leaves every scope before it is unmapped or made read-only.
++    scope's own thread. They can join while the scope is open. A mapping
++    leaves every scope before it is unmapped or made read-only: unmapping it,
++    or making it read-only, while it is in a scope is refused by name.
++  - **Opening, checking and closing.** A scope is opened and closed on its own
++    thread. `check()` reports the mark, and stays valid after the scope is
++    closed. A scope whose owner is destroyed on another thread is only marked
++    closed there: the handler treats a closed scope as absent, and its own
++    thread discards it, and puts back its signal mask, when it next opens or
++    closes a scope.
+   - **Nesting.** Scopes on one thread nest. Closing the inner scope leaves the
+-    outer one in force.
++    outer one in force. The handler consults every open scope on the thread.
+   - **Checks when a scope opens.** Opening a scope checks that Gyldan's fault
+     handling is in place on that thread, and puts it back if not (DESIGN rule
+     2).
+@@ -151,6 +160,11 @@
+       the thread learns of the failure at its next check of the scope;
+     - on Windows, the store does not complete, and the named exception is
+       raised from it as a C++ exception (D7).
++  - **The limit, on POSIX.** The fault is declined, and the process ends, when
++    the file's bytes for the page cannot be read in full, when the system
++    cannot supply the memory or mapping needed to replace the page, or when
++    the page faults again after its one replacement with anonymous memory
++    (DESIGN rules 4 and 5).
+   - **What stays marked.** The mark stays with the mapping until it is restored
+     (FILES-75). Every later check reports it, including a check of a scope the
+     mapping has since left, and so does every scope opened over that mapping.
+@@ -166,6 +180,12 @@
+     - a read;
+     - a write to a mapping that is read-only;
+     - any fault that is not a store the system could not back.
++  - **One exception: SIGBUS handlers installed later.** On POSIX, a SIGBUS
++    handler installed after Gyldan's is replaced by Gyldan's when a scope next
++    opens. A fault meant for it is then passed to the action Gyldan first
++    displaced, not to it, and its recovery and diagnostics are lost (for
++    example Python's `faulthandler` enabled after Gyldan). gyldan-python
++    documents this.
+ 
+ ### FILES-75 (new): restoring a mapping after a failed store
+ 
+@@ -178,8 +198,13 @@
+     that the failed stores are not in the file.
+   - **What it disturbs.** Nothing else: pages that were not replaced, and the
+     threads reading them, are untouched.
+-  - **If restoring fails,** the mapping stays marked and its owner treats it as
+-    lost (MAP-96).
++  - **Pages armed for a test.** Restoring also removes any page armed by
++    FILES-76 that was never written.
++  - **If a restore call fails,** the process ends. A failed fixed remap can
++    leave the range unmapped under readers, so nothing safe is left to
++    continue with. This is the same limit as FILES-74's. On Windows, where
++    nothing was replaced, restoring cannot fail. Restoring never throws, so
++    abandonment stays `noexcept`.
+   - **A failed sync is a different state, "sync-failed".** It is the latch of
+     gyldan-files' API ("Failed mapping sync latches refusal of later
+     make_durable calls"), and restoring does not clear it.
+@@ -190,6 +215,9 @@
+   fail as FILES-74 describes, on any file system.
+   - **How it fails.** The fault arrives through the same handler path as a real
+     shortage, and the error reports it as injected.
++  - **What a test may arm.** Only a page that holds no published bytes and
++    that no other thread reads. Unlike a real shortage, a read of an armed
++    page before it is written also faults, and ends the process.
+   - **Windows** is exempt: there the hook refuses by name. The Windows SEH path
+     is covered by native tests on full volumes.
+   - **Native tests on full volumes** remain acceptance work on every system
+@@ -219,8 +247,8 @@
+   - In memory the failure is asked for (FILES-66).
+   - The report names the route.
+ - Where the file system can neither make a qualified sparse file nor
+-  allocate, simulated in memory and by the native fallback codes, making the
+-  file fails with the named error, and nothing is left (D8).
++  allocate, checked through the native route selection with each fallback
++  code, making the file fails with the named error, and nothing is left (D8).
+ 
+ **Added: FILES-74 on each file system where the store faults.** That is the
+ sparse route on Linux, NTFS and ReFS, on a nearly full volume. A store that
+@@ -236,12 +264,19 @@
+   else;
+ - a fault on another thread;
+ - a fault outside a scope;
+-- a write to a mapping made read-only in place while a scope is open
+-  (FILES-48), including on macOS;
+-- a declined fault after Python's `faulthandler` was enabled after Gyldan.
++- a write to a mapping that is read-only and in no scope (FILES-48),
++  including on macOS;
++- a declined fault after Python's `faulthandler` was enabled after Gyldan;
++- a declined fault when SIGBUS was ignored before Gyldan.
+ 
+ Further POSIX cases:
+-- Repeated faults on one page do not loop.
++- Making a mapping read-only, or unmapping it, while it is in a scope is
++  refused by name.
++- Repeated faults on one page do not loop, including after the record is full
++  on a full tmpfs.
++- A scope closed from another thread, when its owner is destroyed there, is
++  treated as absent, and its thread discards it at its next scope.
++- A failure in a nested scope is reported by the outer scope's check.
+ - A store into a mapping that joined the scope after it opened is contained.
+ - A failure in a mapping that has since left the scope is still reported by
+   the scope's check.
+@@ -260,6 +295,8 @@
+ - After restoring, every replaced page reads the file's bytes and is shared
+   with other processes again, and a write to it reaches the file. That holds
+   for a run of many replaced pages, including more than the record holds.
++- A page armed by FILES-76 and never written reads the file's bytes after
++  restoring.
+ 
+ **Added:** FILES-76 is used by the tests of gyldan-mapped and gyldan-shared on
+ POSIX.
+@@ -273,31 +310,44 @@
+   - Ordinary failure on any route is an I/O error.
+   - A failed sparse creation never falls back to another route.
+   - Where neither route is available, `allocate` fails with a named error,
+-    proposed as `AllocationUnsupported`: an `IoError` carrying the file system
+-    and the system's own code. The native fallbacks to `ftruncate` or
++    proposed as `AllocationUnsupported`: a subclass of `IoError` with the
++    existing `IoFault::allocate`, the file as its subject, the system's own
++    code from the refused call, and an accessor naming the file system. The
++    native fallbacks to `ftruncate` or
+     end-of-file on `EOPNOTSUPP`/`ENOSYS` (Linux), `ENOTSUP`/`EOPNOTSUPP`/
+     `EINVAL` (macOS) and `ERROR_NOT_SUPPORTED`/`ERROR_INVALID_FUNCTION`
+     (Windows) are removed (D8).
+-- **Which route each caller uses:**
+-  - segments: `sparse_if_qualified`;
+-  - the root file: `allocated` (MAP-33);
+-  - replay's private images: `allocated`, until D4 sizes them.
+-
+-  The callers are `segment_files.h` (root and segment) and `frozen_replay.h`
+-  (replay image).
+-- **A named error,** proposed as `MappedStoreFailed`. It is an `IoError` that
+-  carries:
+-  - the mapping;
++- **Which route each caller uses** (gyldan-mapped at `ae3bbfe`):
++
++  | Call site | File | Route |
++  |---|---|---|
++  | `segment_files.h:703` | root file | `allocated` (MAP-33) |
++  | `segment_files.h:1101` | new segment | `sparse_if_qualified` |
++  | `frozen_replay.h:204` | replay's private segment image | `allocated`, until D4 sizes it |
++  | `frozen_replay.h:285` | replay's private root image | `allocated` |
++  | `frozen_replay.h:563`, `:580` | segment installed by rebuild | `sparse_if_qualified` |
++  | `frozen_replay.h:633` | repaired sealed segment (SHR-48) | `sparse_if_qualified` |
++  | `physical_recovery.h:303` | root file written by recovery | `allocated` |
++
++  Installing and repairing copy a segment's whole capacity, so such a
++  segment takes its full capacity on disk whatever its route. That is a D4
++  cost.
++- **A named error,** proposed as `MappedStoreFailed`: a subclass of `IoError`
++  with a new `IoFault::mapped_store`, the mapping's file as its subject, and
++  accessors for:
+   - the offset of the first failed page;
+-  - whether the failure was injected (FILES-76);
+-  - the system's own code: the NTSTATUS on Windows, for example
+-    `STATUS_DISK_FULL`, and the signal and `si_code` on POSIX. This is the one
+-    case where FILES-8's "the system's own error code" is not an `errno`,
+-    because the system gives none.
++  - whether the failure was injected (FILES-76).
++
++  Its `std::error_code` is the system's own code in a category Gyldan
++  defines: the NTSTATUS on Windows, for example `STATUS_DISK_FULL`, and the
++  `si_code` of the SIGBUS on POSIX. Neither is an `errno`, as Win32 codes in
++  existing errors are not.
+ - **The scope.** `StoreScope`, opened on the writing thread over a set of
+-  mappings that the caller supplies, with `check()`, `join(mapping)` and
+-  `leave(mapping)`. gyldan-files knows nothing of segments; gyldan-mapped
+-  keeps the set equal to a segment space's writable mappings.
++  mappings that the caller supplies, with `join(mapping)`, `leave(mapping)`,
++  `close()` and `check()`. The destructor closes a scope not yet closed.
++  `check()` stays valid after `close()` and reports the same mark.
++  gyldan-files knows nothing of segments; gyldan-mapped keeps the set equal
++  to a segment space's writable mappings.
+ - **Restoring:** a mapping's `restore()`.
+ - **Test support:** a native hook on a writable mapping, `fail_page(offset)`.
+   It works on POSIX, and refuses by name on Windows. The existing fault plan
+@@ -319,7 +369,14 @@
+   - The coverage row for FILES-43.
+   - The AllocationReport row.
+   - The summary line "Mapping uses one complete preallocated file".
+-  - Section 17's "fallback routes of … FILES-43".
++  - Section 13, at 643–645: "fallback routes of … FILES-43".
++  - Section 16, at 795: the `prop4/posix_linux/posix_backing.h` row, "Retain
++    only unsupported fallback", which D8 removes.
++  - Section 18, at 852–854: the "Implemented native routes" list, which gains
++    the sparse route.
++
++**In gyldan-generations:** DESIGN.md 621, "One capacity describes first-build
++physical storage". Like GEN-35, it should speak of physical length.
+ 
+ ### DESIGN.md (gyldan-files): the mechanism
+ 
+@@ -351,8 +408,9 @@
+    - It is installed with `SA_SIGINFO | SA_ONSTACK` the first time a scope
+      opens.
+    - It records the action it displaced at that first installation. For every
+-     fault it declines, it chains to that original action, or to the default
+-     action if there was none.
++     fault it declines, it chains to that original action. If that action was
++     `SIG_DFL` or `SIG_IGN`, or there was none, it restores the default action
++     and returns, so the fault recurs and ends the process.
+    - It never chains to an action installed later. Such a handler (Python's
+      `faulthandler`, a crash reporter) may have saved Gyldan's handler as its
+      own previous one, so chaining to it would loop.
+@@ -367,10 +425,11 @@
+    - that SIGBUS is unblocked on the thread. The previous mask comes back when
+      the scope closes.
+ 3. **When it acts.** It acts only when all of these hold:
+-   - the faulting thread is inside a scope;
+-   - the address lies in one of the scope's mappings, and that mapping is
+-     writable now. `make_read_only` updates the registry before it calls
+-     `mprotect`;
++   - the faulting thread is inside a scope that is not marked closed. Every
++     open scope on the thread is consulted, not only the innermost;
++   - the address lies in one of those scopes' mappings. Such a mapping is
++     always writable, because making it read-only, or unmapping it, while it
++     is in a scope is refused (FILES-74);
+    - `si_code` is `BUS_ADRERR`, which is measured on Linux. On macOS it is to
+      be measured (V6). If it differs there, macOS decides from the exception
+      state alone;
+@@ -392,13 +451,17 @@
+    see that replacement atomically, on Linux and on macOS.
+    - If that page faults again (tmpfs), it is replaced once with anonymous
+      memory holding the contents, using `mremap` with `MREMAP_FIXED` on Linux.
+-   - A further fault on the same page is declined.
++   - A further fault on the same page is declined. The refault guard of rule
++     6 decides this.
+    - Copying into anonymous memory with `MAP_FIXED` is never used on macOS,
+      because other threads read zeros during the copy.
+    - **When the call fails.** If the replacement call itself fails, for want
+      of memory or of mapping slots, the fault is declined and the process ends.
+-     This is the limit of the guarantee. Checking often (D2) keeps the number
+-     of replaced pages far below it.
++     This is the limit of the guarantee. At today's 4 MiB segments, checking
++     at each rollover (D2) keeps the number of replaced pages far below it. At
++     1 GiB it may not on tmpfs, where each page replaced with anonymous memory
++     costs about two mappings against Linux's default `vm.max_map_count` of
++     65,530; D5 settles that before the size rises.
+ 6. **Recording every replaced page.** Each one is recorded with its offset, and
+    with whether it is a private file page or anonymous memory.
+    - **Where the record lives.** It is held with the mapping, not with the
+@@ -408,7 +471,10 @@
+      "whole". Faulting pages are still replaced one at a time, and a page
+      already replaced is never replaced again. Restoring then remaps the whole
+      mapping.
+-   - The refault guard uses the same record.
++   - **The refault guard does not use the record.** Each thread keeps the last
++     page it replaced and how, in its registry entry. Rule 5's "once with
++     anonymous memory, then decline" uses that, whether or not the record is
++     full, as the probe did.
+ 7. **What it costs.** There is no cost on each store. A scope opens once for
+    each commit, and the registry is consulted only inside the handler. How
+    much private memory a failed commit can fill before its check is bounded by
+@@ -431,9 +497,10 @@
+   it, and may suppress it.
+ 
+ **Restoring (FILES-75).**
+-- POSIX: `MAP_SHARED | MAP_FIXED` of each recorded page, or of the whole
+-  mapping if it is flagged whole, from the mapping's own descriptor and at its
+-  current protection. Then the mark and the record are cleared.
++- POSIX: `MAP_SHARED | MAP_FIXED` of each recorded page, and of each page
++  armed by FILES-76, or of the whole mapping if it is flagged whole, from the
++  mapping's own descriptor and at its current protection. Then the mark and
++  the record are cleared. If a call fails, the process ends (FILES-75).
+ - Windows: nothing was replaced, so only the mark is cleared.
+ 
+ **The test hook (FILES-76) on POSIX.**
+@@ -471,13 +538,19 @@
+   including after sealing. No segment EOF trim is in the first build.
+   - **On the allocated route,** a full disk is an error from making the file.
+   - **Where the store faults,** running out of storage while a commit writes
+-    into a segment is an error to that commit, and never ends the process
+-    (MAP-96).
++    into a segment is an error to that commit, and does not end the process,
++    within the limit FILES-74 states (MAP-96).
+   - **Where it does not** (APFS, and cloned or snapshotted blocks), the
+     shortage shows up at the seal's body sync (MAP-21). For a segment that is
+     not sealed in this boot, it does not show up at all. MAP-40 holds there
+     only as far as V1 establishes.
+ 
++### MAP-40 (cross-reference added)
++
++"Within one boot of the system every process sees what any process wrote,
++synced or not" gains: "Where a full volume shows up only at write-back (MAP-12),
++this holds as far as V1 of the sparse segments amendment establishes."
++
+ ### MAP-33 (one sentence changed)
+ 
+ "Like a segment file it is made whole, at a length that gyldan-files can map
+@@ -503,6 +576,11 @@
+   - **Which writers.** This includes live commits, bootstrap, merge, catch-up
+     (MAP-95), rebuild and restart replay, and repair, which all write through
+     the same commits.
++  - **One thread (D9).** While a commit's scope is open, every write into the
++    commit, its publish and an explicit abandon run on the thread that opened
++    the scope. A write call from another thread is refused by name.
++    Destruction on another thread still abandons and restores, and closes the
++    scope as FILES-74 allows.
+   - **How long the scope lasts.** It runs from the commit's first store through
+     the initialization of its generation descriptor in publish. It closes at a
+     point that gyldan-generations provides (D2).
+@@ -517,12 +595,13 @@
+     its mappings have since been restored. The only thing left to do with it is
+     abandon it.
+   - **Restoring happens at abandonment.** Abandoning a commit, for whatever
+-    reason, restores every failed mapping of its segment space (FILES-75). This
+-    happens before abandonment returns, before the writer's lock is released,
+-    before this open takes any newer snapshot, and before any of those segments
+-    is sealed.
+-  - **If restoring fails,** the open can no longer write: it goes stale, as
+-    after a commit I/O failure (SHR-100).
++    reason, restores every failed mapping of its segment space (FILES-75). That
++    includes abandonment by destroying the commit, and by destroying or
++    releasing the writer while its commit is open or failed (D2). This happens
++    before abandonment returns, before the writer's lock is released, before
++    this open takes any newer snapshot, and before any of those segments is
++    sealed.
++  - **If a restore call fails,** the process ends (FILES-75).
+   - **What stays as it was.** The segment keeps its number, capacity and file
+     (MAP-13). The space the failed commit used is reused as after any abandoned
+     commit (GEN-64, GEN-95).
+@@ -540,7 +619,7 @@
+ - **MAP-13**: the physical EOF stays at capacity.
+ - **MAP-20**: the next segment is still made ahead of need.
+ - **MAP-26**: logical sealing.
+-- **MAP-40, MAP-41.**
++- **MAP-41.**
+ 
+ ### Tests (gyldan-mapped)
+ 
+@@ -561,6 +640,12 @@
+   - the segment is restored at abandonment;
+   - the next commit, once space is free, succeeds and reuses the space.
+ - **Retrying publication is refused,** both before and after a restore.
++- **A failed commit destroyed without an explicit abandon.** The exception
++  destroys the commit, and the writer is released. The restore has run before
++  the lock was released; another process then publishes into the page, this
++  process reads its bytes, and this process's next commit succeeds.
++- **A write from another thread** while a commit's scope is open is refused by
++  name (D9).
+ - **A failure in a segment the commit rolled past** is reported at the
+   rollover, before the first store into the next segment and before that
+   segment is made read-only (D2).
+@@ -617,15 +702,20 @@
+ **Decided (2026-11-23): the session stays usable.** A `MappedStoreFailed`,
+ however it reaches the commit (from MAP-96's check, or raised from a store on
+ Windows), follows CORE-149. The transaction is abandoned, its segments are
+-restored, and the session stays usable. If the abort chunk or the restore
+-fails, the session goes stale as it would today (SHR-100). That needs:
++restored, and the session stays usable. If the abort chunk fails, the session
++goes stale as it would today (SHR-100); if a restore call fails, the process
++ends (FILES-75). That needs:
+ - CORE-149 extended to a known-not-committed failure reported during commit,
+   before the journal commit is written. It currently covers only "An I/O
+   failure while staging a record";
+ - CORE-13, CORE-143, ENG-32, ENG-34, ENG-37, ENG-38 and SHR-100 amended to
+   except it;
+ - gyldan-python mapping the error, with tests of `faulthandler` enabled before
+-  the import, enabled after it, and disabled (PY-68).
++  the import, enabled after it, and disabled;
++- gyldan-python documenting what still ends the interpreter: the FILES-74
++  limit, a SIGBUS handler installed after Gyldan (FILES-74), the root store
++  on a full copy-on-write volume (D3), and a read of an unwritten page on a
++  full tmpfs (D6).
+ 
+ The alternative that was not taken: treat it as any commit I/O failure, so the
+ session goes stale under SHR-100 and the caller reopens.
+@@ -633,13 +723,18 @@
+ **A separate case: replay of an already committed transaction** (SHR-23,
+ SHR-43, SHR-90). The failure there is not "not committed". The working copy
+ stays behind the journal, the open reports the named error, and it is caught
+-up again under SHR-22 or SHR-102 once space is available.
++up again under SHR-23, or rebuilt under SHR-43, once space is available.
+ 
+ ### D2. Generations: the failed commit, the scope and heap segments
+ 
+-- **GEN-63 and GEN-66 are amended.**
+-  - A commit whose scope reported `MappedStoreFailed` refuses publish and any
+-    further write by name. Today GEN-63 lets a failed publish be retried.
++- **GEN-63, GEN-64 and GEN-66 are amended.**
++  - A commit whose scope reported `MappedStoreFailed` reports a fourth state,
++    `failed`. It refuses publish and any further write by name. Today GEN-63
++    lets a failed publish be retried.
++  - A failed commit can still be abandoned, which moves it to `abandoned`.
++  - Destroying a commit that is open or failed abandons it (GEN-64), and so
++    does destroying or releasing the writer while its commit is open or
++    failed. Each runs `Space::abandon_publication`, which stays `noexcept`.
+   - Abandoning a commit runs MAP-96's restore before the writer's lock can be
+     released.
+ - **A provider hook point in publish.** It comes after the descriptor is
+@@ -650,7 +745,8 @@
+   the scope before its first store into the new segment, and a failure fails
+   the commit there. On POSIX this bounds how much private memory a failed
+   commit can fill, and how many pages it can replace, to about one segment,
+-  far below the limit of rule 5. The check reads the scope's mark; it adds no
++  far below the limit of rule 5 at today's segment size (D5). The check reads
++  the scope's mark; it adds no
+   system call. The alternative that was not taken: check only at the publish
+   hook.
+ - **Heap segments** stand in for mappings in tests. They need the same failure,
+@@ -693,7 +789,10 @@
+ - replay clones unsealed segments at full capacity. This decides the route for
+   replay's images;
+ - Shared reopens the Space for each write transaction;
+-- a database smaller than one segment never seals.
++- a database smaller than one segment never seals;
++- rebuild and repair install a segment by copying its whole capacity
++  (`frozen_replay.h` `install_suffix`), so an installed segment takes its full
++  capacity on disk whatever its route.
+ 
+ Today Shared's reopen of the Space for each write transaction also discards a
+ failed writer Space, which hides the restore-timing hazard that MAP-96 now
+@@ -713,7 +812,9 @@
+ DEFERRED_STORAGE_FEATURES.md selects no constant.
+ 
+ **Decided (2026-11-23): deferred.** No size is chosen in this amendment. It is
+-chosen once D4 is done.
++chosen once D4 is done. Before the size rises, the pages in one segment are
++checked against the map-count margin that rule 5's replacements need
++(Linux's `vm.max_map_count`, in particular on tmpfs).
+ 
+ ### D6. tmpfs
+ 
+@@ -749,7 +850,10 @@
+   - GEN-29 ("No pointer operation of the unchecked form throws, except …") is
+     amended for stores inside a scope;
+   - the coding standard's `store(...) noexcept` is removed from stores that
+-    write segment memory;
++    write segment memory, and so is the generations interface's
++    `StoredSegmentPtr::store(std::nullptr_t, …) noexcept` (REQUIREMENTS
++    interface block, line 604 at `913d38b`) with the other `noexcept`
++    segment-writing members of `segment_pointer.h` and `store.h`;
+   - `/EHa` can cost optimisation, which must be measured.
+ - **What it gives:** destructors run as the exception unwinds.
+ 
+@@ -766,6 +870,12 @@
+ applications; no `noexcept` between a segment store and the scope's boundary;
+ GEN-29 amended; fail fast on a declined structured exception while a scope is
+ open. Its optimisation cost is measured before acceptance (V7).
++- **How consumers get `/EHa`.** Every target whose code runs inside a scope
++  passes `/EHa` to its consumers through `INTERFACE` compile options, as
++  gyldan-engine already passes `/bigobj`.
++- **Implicitly `noexcept` frames count.** Destructors, implicitly
++  `noexcept`, count under "no `noexcept` between a segment store and the
++  scope's boundary".
+ 
+ The alternatives that were not taken: route (b), whose unwinding skips
+ destructors that today's commit path depends on; and the allocated route on
+@@ -786,6 +896,23 @@
+ The alternative that was not taken: keep the route, report it as
+ `length_only`, and let FILES-74 apply there unverified.
+ 
++### D9. Threads in a write transaction
++
++A store scope belongs to one thread (FILES-74). gyldan-core's open decision 7
++and gyldan-python's open decision 8 still allow a transaction to move between
++threads, and Shared's writer checks only the process.
++
++**Decided (2026-11-23): one thread per write transaction while its scope is
++open.** Every write into the commit, its publish and an explicit abandon run
++on the thread that opened the scope; a write call from another thread is
++refused by name (MAP-96). This closes core decision 7 and python decision 8 for
++write transactions only. Destruction on another thread, such as Python's
++garbage collector, still abandons and restores, and closes the scope as
++FILES-74 allows.
++
++The alternative that was not taken: open a scope for each write call, which
++puts the scope-open checks (each a system call) on every write call.
++
+ ## Validation needed before acceptance
+ 
+ - **V1. Unwritable pages stay readable.** Do the modified pages stay readable,
+@@ -824,8 +951,7 @@
+   - measure `si_code` and the exception-state write bit on macOS arm64, for a
+     write past the end of a file and for a write to a read-only page;
+   - with Python's `faulthandler` enabled before or after Gyldan, or disabled,
+-    containment still works and a declined fault still ends the process (PY-68
+-    says calls "never crash the interpreter").
++    containment still works and a declined fault still ends the process.
+ - **V7. The cost of `/EHa` (D7).** Commit time on Windows, Release and Debug,
+   with the code that runs inside a scope built `/EHa` against `/EHsc`, using
+   the commit-path harness of PerformanceWorkStatus-001.
+@@ -834,7 +960,7 @@
+ 
+ - FILES-41 and MAP-13: a mapping and a segment never change length.
+ - FILES-45: anonymous reservations.
+-- MAP-40 and MAP-41: trust and the journal.
++- MAP-41: trust and the journal. MAP-40 gains only the cross-reference above.
+ - The sealing order of MAP-21, apart from the sentence added above.
+ 
+ ## Revision notes
+@@ -904,3 +1030,23 @@
+   its cost is measured as V7.
+ - **D8: refuse.** The length-only route is removed; FILES-43, its tests, the
+   API and the mechanism follow.
++
++**Revision 4** (2026-11-23) applies the dual review of revision 3
++(`SparseSegments-ReviewConsistency.md`, `SparseSegments-ReviewSafety.md`;
++triage in `SparseSegments-Triage.md`; plan in `SparseSegments-RemPlan.md`):
++- **D9: one thread per write transaction** while its scope is open, taken in
++  triage; destruction elsewhere still restores and closes the scope.
++- **Stated limits.** FILES-74 and MAP-12 state the POSIX limit; a failed
++  restore call ends the process (FILES-75), and abandonment stays `noexcept`.
++- **Failed commits.** A `failed` state that can still be abandoned; destroying
++  the commit, or destroying or releasing the writer, restores (GEN-64
++  amended).
++- **Handler.** A separate refault guard; chaining to `SIG_IGN`/`SIG_DFL`
++  restores the default; every open scope consulted; scopes closed from
++  another thread; SIGBUS handlers installed later are evicted, as documented.
++- **Interfaces.** `StoreScope::close()`; errors fitted to `IoError`;
++  `make_read_only` and unmapping refuse inside a scope; the full caller table;
++  `/EHa` passed through `INTERFACE` options.
++- **Text.** MAP-40 cross-referenced; FILES-43 on either route; corrected
++  citations (PY-68, SHR-102) and update lists; injection limits for FILES-76;
++  the tmpfs map-count check added to D5; the install copy recorded under D4.
