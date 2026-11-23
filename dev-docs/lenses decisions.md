@@ -153,10 +153,12 @@ Not done:
 - **Client adoption.** `gyld-gyldan-db` is unchanged, as agreed.
 - **C++ lens cases.** The scenarios exist in Python only (see decision D-3).
 
-Unrelated, found in passing: the full `gyldan-shared` Debug build fails to
-compile `shared_working_set_binding_test`. The `inspect` call in
-`native_open.h` takes 3 arguments, and the test helper's `inspect` doesn't
-accept them. This work doesn't touch that file.
+Unrelated, found in passing and since resolved: the full `gyldan-shared`
+Debug build failed to compile `shared_working_set_binding_test`, because the
+test helper's `inspect` took fewer arguments than `native_open.h` passes. The
+merge of the gyldan-wz commit-path work brought the 3-argument helper. On
+23 November 2026 the full Debug build compiled cleanly and all 62 ctest
+cases passed.
 
 ## 5. Decisions that need you
 
@@ -212,10 +214,18 @@ installed `gyldan-core` would have no access to it.
 
 ### D-5. Pushing
 
-Nothing in this lane is pushed. Note that the root lock in the workspace now
-also records `gyldan-space-probe`, which the change notifications work
-registered as a local-only member. Pushing the root as it stands would point
-the lock at a repository nobody else can fetch. Decide that before any push.
+Nothing in this lane is pushed. On 23 November 2026:
+
+- `gyldan-space-probe`, which the change notifications work registered in the
+  gyldan-wz lane, got a private GitHub repository.
+- Both lanes registered the members they lacked, with the same ids:
+  `gyldan-fsmon` and `gyldan-json` in gyldan-wz, and `gyldan-space-probe`
+  here. `gwz merge --remote root` refuses while the member sets differ.
+- The gyldan-wz lane was then merged into this one (root `af629ba`, lock
+  `b0c5bf8`). Every member of this lane is now at or ahead of its gyldan-wz
+  counterpart, and every member has a GitHub remote.
+
+What is left before a push is your go-ahead.
 
 ## 6. Open design questions (can wait)
 
