@@ -382,3 +382,15 @@ members:
     url: git@github.com:owebeeone/gyldan-fsmon.git
     fetch: true
     push: true
+- id: mem_gyldan_space_probe
+  path: gyldan-space-probe
+  type: git
+  source_id: src_gyldan_space_probe
+  active: true
+  desired:
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-space-probe.git
+    fetch: true
+    push: true

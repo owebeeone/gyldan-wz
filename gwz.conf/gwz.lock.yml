@@ -236,6 +236,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_space_probe:
+    path: gyldan-space-probe
+    source_id: src_gyldan_space_probe
+    source_kind: git
+    commit: e6489f7fcbe7bc4a1de7e20b73725244534b32c5
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_store:
     path: gyldan-store
     source_id: src_gyldan_store
