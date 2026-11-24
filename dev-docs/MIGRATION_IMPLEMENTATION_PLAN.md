@@ -1,7 +1,12 @@
 # Migration implementation plan
 
-Status: proposed implementation plan, 24 November 2026. No migration feature is
-implemented by this document. Target: `main`, alpha; no backport target.
+Status: phase 0 active in lane `migration`, updated 25 November 2026. The concrete
+[migration contract](MIGRATION_CONTRACT.md) is ready for root review/freeze;
+[implementation status](IMPLEMENTATION_STATUS.md) records the waiting streams.
+No migration feature is implemented yet. Integration target: `main`, alpha;
+no backport. The historical planning-task boundary below describes the original
+plan deliverable. Current phase 0 changes cover the plan, contract, and status
+document. Member repositories serve as references for this review.
 
 ## Deliverable and authorization boundary
 
@@ -27,9 +32,10 @@ are separate future work.
 
 ## Requirements, proposals and existing evidence
 
-The requested behavior in this table is required. Python execution and a separate
-`Migration` concept/record are user-approved choices. API names, exact metadata
-layout, admission algorithm and runner interfaces remain implementation proposals.
+The requested behavior in this table is required. Python execution, a separate
+`Migration` record and the three-step Python API are user-approved choices.
+Exact proposal and report types, metadata layout, admission algorithm and
+runner interfaces remain implementation decisions.
 Migrated reads stage conversions that persist on commit even without an explicit
 application edit. An ordinary up-to-date read starts no transaction. A read
 requiring migration reuses the current transaction or the outer read integration
@@ -48,8 +54,10 @@ begins a migration transaction; it does not commit separately per read.
 | Use two distinct objects: immutable old record and staged new record. Copy compatible unchanged fields first, then Python `migrator(old, new)` fills/transforms target values; validate and stage the result | Explicit user decision; the objects share logical record/concept UUIDs but are not aliases and do not share mutable state |
 | Resolve effective overlay data/schema, local overrides, child-only instances/subclasses, captured COW schemas, adoption and merge | Task requirements; [Core CORE-20–CORE-23, CORE-100–CORE-109, CORE-130–CORE-138](../gyldan-core/dev-docs/REQUIREMENTS.md) |
 | Pin committed views; report handle/instance/property, unchanged invalid values, conversion failures and incomplete scans; bind scan to versions, proposal and topology | Task requirements; Python PY-34 supplies the read-only assessment basis |
+| Prepare and check before opening a writer. Pass the active caller transaction explicitly to staging, with the prepared change and its assessment token. The caller owns commit and rollback. | User-approved [schema-change API](#approved-schema-change-api) |
 | Keep older invalid values readable after a validator tightening while rejecting new invalid writes | Task requirements; Engine ENG-57 already preserves untouched values; Core CORE-96 preserves stored reads after definition changes |
 | Make direct reads, queries, generated objects and lenses agree; keep fixed historical views unchanged | Task requirements; Core CORE-42, CORE-122, CORE-146; Python PY-81 and PY-101 |
+| Make the converted record the current value in its effective view. Existing live references see the converted fields and values through the same object and record ID. | User correction recorded in [Objects held across a schema change](#objects-held-across-a-schema-change) |
 | Guard stale inputs, concurrent writes, new/closed handles and conflicting conversions; publish only one handle durably at a time initially | Task requirements; Engine's current publication unit is one handle |
 
 Before implementing, reconcile the maintained future requirements with two
@@ -75,7 +83,7 @@ claim that migration support already exists:
 | Queries scan through a Reader's `try_get` and `keys`; graph/lens operations use captured Core reads | [Engine query](../gyldan-engine/include/gyldan/engine/query.h), [Core graph](../gyldan-core/include/gyldan/core/graph.h). Insert a shared migration-aware reader below matching/projection, not only in Python object access. |
 | Commit durably journals and installs one unit; merge reserves private source/destination writers in UUID order | [Engine BasicDatabase](../gyldan-engine/include/gyldan/engine/database.h), `Session::commit`, `merge_unit`, `begin_writer`. Reuse writer reservations for guarded publication; ordinary commit is not a multi-handle commit protocol. |
 | Child creation reserves its parent writer; close reserves the affected writer; Shared supplies unit authority | `Session::child` and `close_unit`; [Shared authority](../gyldan-shared/include/gyldan/shared/authority.h), [NativeFactory](../gyldan-shared/include/gyldan/shared/native_factory.h). Test reservations across processes before proposing any new lock infrastructure. An in-process metadata mutex alone is insufficient. |
-| Generated classes are keyed by definition shape; providers carry explicit query/class-schema metadata | [Python ObjectHandle](../gyldan-python/src/gyldan/objects.py), [Core Py PYC-42–PYC-44](../gyldan-core-py/dev-docs/REQUIREMENTS.md). Preserve the starting committed class-schema contract and attach the migration epoch to the value view. |
+| Generated classes are keyed by definition shape; providers carry explicit query/class-schema metadata | [Python ObjectHandle](../gyldan-python/src/gyldan/objects.py), [Core Py PYC-42–PYC-44](../gyldan-core-py/dev-docs/REQUIREMENTS.md). An in-memory CPython 3.13 probe switched an actual generated object between source and target classes with changed inherited fields. An existing reference saw the target properties and returned to the source properties after reversal. This proves layout feasibility for that case. State handoff, descriptor dispatch and transaction integration still need qualification. |
 | Shared Python already hosts native operations inside a CPython extension, but has no verified migration callback path | [Shared Python CMake](../gyldan-shared-py/CMakeLists.txt), [native module](../gyldan-shared-py/native/module.cpp), including `ReleasedGil`. An existing Python host is a feasible bridge route; callback lifetime, GIL/reentrancy and converted predicate execution still require proof. |
 
 ## Proposed ownership and repository boundary
@@ -105,14 +113,17 @@ required before editing them. Application repositories remain reference-only.
 
 ## Proposed transition model and minimal contracts
 
-The separate `Migration` concept/record is settled. It attaches/points to the
-new schema, identifies the exact before/after schema transition and stores the
-Python migration script/class. In this plan, "transition descriptor" means that
-Migration record and its associated source bindings, not a substitute expression
-language. The proposed encoding uses ordinary schema/model records and keyed
-maps through the existing journal path. Engine interprets the metadata and
-invokes an injected Python runner; replay restores recorded data without
-executing application code. Exact vocabulary and encoding remain design work.
+A `Migration` record is ordinary Gyldan data on the handle that publishes the
+schema change. The new schema points to it. It identifies the exact source and
+target concept versions. When a converter is needed, the record stores the
+Python source text itself and the name of the class to run. Preflight checks
+that source, the publishing transaction commits it with the new definition,
+and later conversions use the saved source for that transition. A
+validator-only transition can record the policy and both definitions without a
+Python converter. A transaction that converts an individual record stores its
+new values and applied marker together in the handle doing the conversion.
+Journal replay restores the recorded state directly. Exact metadata fields and
+encoding remain implementation decisions.
 
 A descriptor contains:
 
@@ -141,23 +152,30 @@ A descriptor contains:
   Creation under the target schema records that fact. Values and marker are
   always written together; an inherited marker alone never certifies a child.
 
-Proposed minimal provider operations, with spelling to settle in phase 0:
+### Approved schema-change API
 
 | Operation | Contract |
 | --- | --- |
 | `prepare_schema_change(committed_handle, proposal)` | Validate and normalize a detached proposal, capture before/after graphs, build the affected topology and conversion dependency DAG; no database writes. |
 | `check_migrations(prepared)` | Pin committed views; stream report rows and return a completion/token summary. No long-lived writer, mutation, transaction start or marker creation. |
-| `stage_schema_change(transaction, prepared, token)` | Reserve/recheck the token's admission set and atomically stage one parent schema/descriptor/value batch. The caller commits or rolls back; reservations survive to its publication or abandonment. Refuse a mismatched transaction base. |
+| `stage_schema_change(transaction, prepared, token)` | Use the explicitly supplied active transaction on the publishing handle. Reserve and recheck the assessed views, then stage the schema and Migration record together with any materialized values in the same publishing-handle batch. The caller commits or rolls back. Reservations survive until publication or abandonment. Refuse an inactive, wrong-handle or mismatched-base transaction. |
+
+The caller reviews the preflight report before opening the staging transaction.
+Staging leaves commit and rollback to the caller. Phase 0 will reconcile this
+workflow with the earlier proposed signatures in the Python requirements and
+define concrete proposal, report and token types.
+
+Proposed internal operations for the read path and converter:
+
+| Operation | Contract |
+| --- | --- |
 | outer `read_instance(handle, instance)` integration | If up to date, perform the ordinary read without starting a transaction. If migration is required, reuse the active transaction or begin a migration transaction, then invoke `ensure_migrated`. Never auto-commit an individual read. Exact public API/lifecycle spelling remains design work. |
 | `ensure_migrated(transaction, instance)` | Pass the old-view object through its stored Python migration class using the supplied transaction context; atomically stage the converted patch plus applied marker. Repeated access reuses that transaction's converted object. Commit persists it even without explicit application edits; rollback discards it. This inner operation does not open/end a transaction. |
 | runner `invoke(migration, old_record, new_record, context)` | Prepare two separate versioned objects, copy eligible unchanged fields, then invoke the Python class's `migrator(old, new)` operation. Collect actual source reads and new-object assignments/removals in the supplied context. Python converter code never opens/commits/rolls back a transaction (PY-102). Assessment uses a detached trial context that cannot write the database. Runner/class registration spelling remains proposed. |
 
-The Python facade should build on the future `schema_change`, `migrate`,
-`check_migrations` and `run_migrations` interface in Python's maintained
-requirements. A schema-change block builds a detached proposal first; it must
-not hold a writer while the user runs assessment. Staging and publication occur
-inside an explicit caller transaction afterward. The returned report can be
-displayed or saved by the caller; assessment itself saves nothing.
+The caller can display or save the returned report. Assessment leaves the
+database untouched. The explicit bulk `run_migrations` operation remains
+separate from this workflow.
 
 Python is the migration execution language, not an expression/patch-language
 substitute. Each invocation constructs two separate record objects: immutable
@@ -290,14 +308,177 @@ infrastructure changes.
    caller discards the assessment.
 
 Validator-only tightening has an explicit proposed `retain_existing` policy:
-report existing failures as repair needs, retain their raw readability, and
-reject every new invalid assignment, including a new assignment equal to an old
-invalid value. Invalid defaults/rules still block publication. Missing required
-data or values incompatible with a changed field representation require a valid
-conversion/repair before that representation can be exposed; the validator
-policy does not excuse them. A required/default-compatible change can use an
-identity transition. Cross-field or cross-record validator rules are refused
-as unsupported; converter dependency declarations do not enable such validators.
+report existing failures as repair needs and keep the values readable.
+Unrelated fields remain editable. A new assignment to the constrained
+property or collection entry must pass the rule, even when the caller explicitly
+assigns the same invalid value already stored there. Validate explicit
+assignments before Python elides equal values as no-ops. An identical valid
+assignment still needs no new revision. Invalid defaults and invalid rules
+block publication. Missing required data and values incompatible with a changed
+representation need a valid conversion or repair before exposure. A
+required/default-compatible change can use an identity transition.
+Cross-field and cross-record validator rules are outside the supported
+value-only scope.
+
+## Authoring examples
+
+The migration examples follow the approved call sequence. Proposal mappings
+and report fields are illustrative, and the migration helpers are pending
+implementation. The default-only example uses the existing schema API.
+In the examples, `handle` is the publishing ObjectHandle.
+
+### Split one field into two
+
+The existing `Run` concept records a `title` and an integer
+`duration_seconds`. Replace the duration field with `whole_minutes` and
+`remaining_seconds` within the same concept. The `@concept` decorator
+uses the Python class name `Run` to identify the existing concept.
+
+```python
+from gyldan import concept, concept_property
+
+
+@concept
+class Run:
+    title: str
+    whole_minutes: int = concept_property(required=True)
+    remaining_seconds: int = concept_property(required=True)
+
+split_duration_source = """\
+class SplitDuration:
+    @staticmethod
+    def migrator(old, new):
+        duration = old.duration_seconds
+        if duration is None or duration < 0:
+            raise ValueError("Duration must be a nonnegative number of seconds")
+        new.whole_minutes, new.remaining_seconds = divmod(duration, 60)
+"""
+```
+
+The example supplies the self-contained converter as Python source text.
+The proposal pairs that text and its class name with the revised definition.
+The runner copies compatible unchanged fields such as `title` and passes
+the immutable old record and separate target to `migrator`. A duration of
+`125` produces `2` minutes and `5` seconds. A missing or negative duration
+is a blocking conversion failure in this example because the target cannot
+obtain both required fields.
+
+```python
+# Approved migration API, pending implementation
+from gyldan.migrations import check_migrations, prepare_schema_change, stage_schema_change
+
+
+split = prepare_schema_change(
+    handle,
+    {
+        "definition": Run,
+        "migrator": {
+            "source": split_duration_source,
+            "class_name": "SplitDuration",
+        },
+    },
+)
+report = check_migrations(split)
+if not report.complete or report.blocking_count:
+    raise ValueError("Resolve the blocking preflight findings before staging")
+
+with handle.transaction() as transaction:
+    stage_schema_change(transaction, split, report.token)
+```
+
+The scan trials the converter without writing. Staging rechecks the
+assessment against the current state. Commit stores the source string and
+class name in the Migration record alongside its exact old and new schema
+references. After publication, a read that needs conversion uses that
+stored code and stages its result in the transaction. Existing live
+references see the converted fields. A fixed view from before publication
+can still read `duration_seconds`.
+
+### Add a field with a default
+
+Starting with `Run` after the split above, add `execution_mode` and give
+it a schema default of `"batch"`. Keep the existing fields in the target
+definition.
+
+```python
+@concept
+class Run:
+    title: str
+    whole_minutes: int = concept_property(required=True)
+    remaining_seconds: int = concept_property(required=True)
+    execution_mode: str
+
+
+with handle.transaction():
+    definition = handle.define(Run)
+    definition.properties["execution_mode"].default = "batch"
+```
+
+This is a schema-only change. The transaction adds the field and its
+default to the definition. A Python read under the new definition returns
+`"batch"` for a Run with no stored `execution_mode`. The read creates no
+record revision or applied marker. A fixed view from before the change
+keeps the earlier definition. For a concept with earlier migrations, the
+planned runtime preserves those transitions so older records can still
+reach the current schema.
+
+### Add a validator and preview a failing value
+
+An existing `Task` concept has `title` and integer `estimate_hours`. Add
+a value-only rule requiring a nonnegative estimate. The field keeps its
+stored representation.
+
+```python
+from gyldan import concept, concept_property
+from gyldan_core.validation import value
+
+
+@concept(name="Task")
+class TaskWithEstimateRule:
+    title: str
+    estimate_hours: int = concept_property(validator=value >= 0)
+
+
+# Approved migration API, pending implementation
+tightening = prepare_schema_change(
+    handle,
+    {
+        "definition": TaskWithEstimateRule,
+        "validator_policy": "retain_existing",
+    },
+)
+report = check_migrations(tightening)
+```
+
+Suppose the catalog contains one task whose estimate is `4` on Main and
+whose estimate is overridden to `-2` in the Estimates Review overlay. The
+preflight reports each effective view of the same record.
+
+| Handle | Record | Property | Value | Finding | Blocks publication |
+| --- | --- | --- | --- | --- | --- |
+| Main | Prepare estimates | `estimate_hours` | `4` | `passes_unchanged` | No |
+| Estimates Review | Prepare estimates | `estimate_hours` | `-2` | `repair_required` with reason `validator_failed` | No under `retain_existing` |
+
+The real report includes the record ID, committed versions and completion
+status. It leaves both values intact. With a complete report and no
+blocking findings, the caller can stage and commit the new rule using the
+same transaction pattern as the split example. An invalid declared default
+or an invalid rule blocks even with the retention policy.
+
+After publication, the rule applies on Estimates Review as follows.
+
+| Operation | Result under the plan |
+| --- | --- |
+| Read the task and its `estimate_hours` | The task is readable and the value is still `-2`. |
+| Change only the task's title | The title edit can commit with `-2` still stored. |
+| Set `estimate_hours` to `-3`, or explicitly reassign `-2` | Validation refuses the assignment. |
+| Set `estimate_hours` to `2` | The valid replacement can commit. |
+
+A disposable Native Shared check verified the read, title edit, rejected
+negative write and positive repair. Native validation also rejects an
+explicit assignment of the same negative value. Today's generated Python
+layer elides that identical assignment as a no-op before Native sees it.
+The migration implementation must validate that assignment before elision.
 
 ## One guarded parent publication
 
@@ -430,12 +611,13 @@ that run attached and preserves earlier unrelated pending work. All read-trigger
 and explicit conversion commits preserve the same stable UUID/concept and
 append new history rather than overwriting the input version.
 
-Required capture proof: query predicates, returned objects and lens projections
+Required capture proof: query predicates, result metadata and lens projections
 use the same captured source/target schema views and effective converted values
 while internal patches accumulate. Internal materialization cannot cause a
 cursor to recapture, enumerate a record twice, or skip a result. A later commit
-publishes the staged changes normally; already captured cursors retain their
-permitted view. These are implementation gates, not existing capabilities.
+publishes the staged changes normally. Already captured cursors keep their
+membership and metadata. Live Python records returned by a cursor follow
+their owning handle on subsequent access, as described below.
 
 Once a layer materializes a record, its marker certifies only that layer's
 target epoch and input binding. Replay restores the patch and marker, not the
@@ -444,15 +626,12 @@ do not append duplicate history. Later user edits are
 target-epoch data, not triggers to rerun an old converter. Recheck marker/source
 consistency against the transaction base before staging.
 
-Fixed views interpret only descriptors visible in their exact Version. A view
-from before a schema change keeps its original definitions, classes and values;
-a later fixed view may use that view's conversion chain, never today's chain.
-History entry snapshots retain their original interpretation. Removal of a
-definition does not rewrite old slots or history (CORE-96); only an explicit
-conversion deletion appends tombstones. Generated objects expose the selected
-schema's fields. Old generated objects remain readable against their captured
-schema; propose refusing their mutation with `SchemaChanged` after an epoch
-change rather than silently applying old-class writes to a new definition.
+Fixed views interpret descriptors visible in their exact Version. A view from
+before a schema change keeps its original definitions, classes and values.
+A later fixed view can use the conversion chain visible in that view. History
+entry snapshots retain their original interpretation. Removing a definition
+preserves old slots and history (CORE-96). An explicit conversion deletion
+appends tombstones.
 
 Lens tracking must include transition/schema dependencies as well as physical
 value touches. A schema publication can change virtual values without touching
@@ -462,24 +641,129 @@ evaluation. Fine-grained reuse is optional, and a forced refresh is preferable
 to an incorrect empty delta. Existing watches wake from the publishing handle's
 ordinary committed change; no additional notification infrastructure is assumed.
 
+### Objects held across a schema change
+
+Once a conversion stages successfully, its target fields and values become
+the record's current state in that transaction. Every existing live
+reference to that record through the owning ObjectHandle sees the same
+target state. The record and concept IDs stay the same, and a fresh lookup
+returns the same canonical live object. Access through a held object can
+trigger the conversion if the record still needs it.
+
+Resolve the effective schema before dispatching a field read or assignment,
+including when the old Python class lacks the requested name. Switch the
+field definitions and converted values together. A newly added field is
+available through an existing reference. A removed field is absent.
+Subsequent writes use the target class and its validators. A conversion
+failure reports the error and exposes neither obsolete fields as current
+nor a partially converted object.
+
+A successfully staged migration is a narrow exception to the starting
+committed class and lookup rules in [Python PY-46, PY-79, PY-81 and PY-98](../gyldan-python/dev-docs/REQUIREMENTS.md)
+and [Core Py PYC-42](../gyldan-core-py/dev-docs/REQUIREMENTS.md#queries-and-result-metadata).
+For affected existing concepts, including subclasses, live access and new
+lookups, queries and lenses in the staging transaction use the target
+schema. Ordinary schema edits and definitions of new concepts keep their
+existing class rules. Other transactions continue on their own captured
+views. The committed-values accessor, `current(obj)`, uses the committed
+schema and values of its selected view and advances when that view advances.
+It excludes uncommitted edits, including staged conversions.
+
+For example, look up record A of concept T, stage an assessed change to T,
+then look up B, another T record. B converts when read. Holding A alone
+stages nothing for A. Reading a field through the existing reference to A
+now converts A as needed and returns the current target value. A fresh ID
+lookup follows that same path. Both reads contribute to the same
+transaction. Assessment and source-binding checks still apply to pending
+edits of migration inputs.
+
+A commit persists the staged conversions and makes that state available to
+new committed views. Rollback discards staged conversions and refreshes
+existing live references from the restored view. If the transaction also
+staged the schema, that includes restoring the prior fields. If the target
+schema was already committed, the next access still follows that schema
+and can stage the conversion again. PY-106 and PY-107 continue to govern
+commit-I/O failure and unknown outcomes.
+
+The immutable source and staged target objects supplied to the converter
+are distinct from the caller's live object. Fixed historical views and
+explicitly captured old values keep their original schema and data.
+Refreshing a live object does not alter a value already copied out of it.
+
+The first Python route to qualify is one canonical live object per ID on
+each ObjectHandle, with the generated class and its schema-bound state
+updated together. Refresh before old descriptor dispatch and check the
+binding even when returning cached or pending values. Keep transaction
+edits associated with the record so rebinding cannot lose or duplicate
+them. Retained live collection views resolve the current property binding
+on access. If the binding still exposes that collection shape, use its
+current entries and validate mutations against the current definition. If
+the collection was removed or changed shape, refuse operations on that
+collection view. The record itself exposes the current fields. A metadata-only
+change without conversion keeps the compatible generated class and refreshes
+cached definition data. Exact class refresh and inspection behavior must be
+proved with the supported generated hierarchies before choosing the
+implementation mechanism.
+
 ## Adoption, merge and recovery boundaries
 
-Treat schema definitions, descriptor edges, source bindings and materialized
-values/markers as one dependency closure during merge planning. A selected
-value-only merge cannot smuggle converted data into an older incompatible
-parent schema. Carry the necessary closure where the selection permits it;
-otherwise refuse with a named missing-transition/dependency error. Compare the
-prospective destination's actual schema and input provenance, not just the
-child's marker. If both sides changed inputs or conversion paths, return an
-explicit conflict requiring a revised proposal and fresh assessment. This is
-migration-specific safety; do not introduce a general three-way merge policy
-for ordinary Core merges.
+### Schema and record rules for each merge hop
 
-Scan the prospective destination effective view, guard source/destination and
-affected descendants, and publish only the destination handle. Child remains
-unchanged under existing merge semantics. Apply the same procedure to explicit
-COW schema adoption. Refuse unsupported migration-aware merge/adoption until
-these checks exist; ordinary incompatible merges must never bypass them.
+The alpha design keeps the existing direct-parent merge scope. Capture the
+child's published view and the parent's published view. Build the prospective
+parent schema from the changes allowed by the merge selection. For each
+selected value, determine the effective source definition and conversion
+history of that record and the target definition in the prospective parent.
+Compare field identities and declared transitions as well as value types.
+Selected merges still start from the child's visible values. Merge-all
+still starts from the child's own writes and creations. Apply ordinary
+selected-value overwrite semantics where schema interpretation is compatible.
+[Core merge rules](../gyldan-core/dev-docs/REQUIREMENTS.md#merges)
+
+The user-facing rule is to use a converter that applies to the record and
+its exact source-to-destination transition when conversion is required.
+Refuse the hop when that conversion cannot be established or completed.
+The following cases specify the proposed alpha behavior.
+
+| What the hop encounters | Expected result |
+| --- | --- |
+| Matching or proven compatible definitions for the selected values | Carry the selected values or removals and validate them against the prospective parent. Unchanged bindings can merge even when other parts of the schemas differ. A shared field name, value type or numeric value alone does not establish compatibility. |
+| Older source and a parent on the target schema | Follow the unique, approved path from the record's actual source definition to the parent's target definition. Use the captured source inputs. Trial the converted result and validate its mapped writes in the prospective parent. |
+| Newer source and a parent on an older schema | Require an approved conversion path in that direction, or an expressly selected and assessed schema upgrade of the parent. A data-only selection leaves the parent's schema in place. In the absence of a supported path or selected upgrade, refuse the hop. |
+| Source and parent diverged | Require an explicit, assessed reconciliation with unambiguous ordering and resolved conflicts on migration inputs and outputs. Refuse ambiguous or unresolved changes. Ordinary selected-value overwrite behavior remains governed by CORE-106. |
+| Already converted source record | Reuse its target values when the transition, input provenance and destination interpretation agree. Validate the actual values, including later target-schema edits. A copied marker alone proves nothing about the destination. Reassess against exact source inputs if the binding differs, or refuse if those inputs cannot be established. |
+| Field split, rename, removal or selected conversion needs related data | Carry the schema, transition and value dependencies allowed by the selection. Distinguish fields read by a converter from values authorized for writing. A split can map one selected old field to several target fields only when that mapped output set is allowed. A field absent from the old definition is not a request to clear a target field. Carry genuine selected removals using their mapped target semantics. Refuse a selection that cannot produce a valid, unambiguous result within its authorized writes. |
+| Selection changes the receiving schema | Assess existing affected parent records and inheriting overlays against the prospective schema, including records the selection does not write. Keep COW captured views and their adoption checks distinct. Carry the definition, transition and required data dependencies as a coherent set. |
+| Converter, source history or dependency missing, converter fails, or output is invalid | Report which record or definition failed and refuse the hop. A pre-existing invalid value can survive only under the agreed retention rule for untouched values. Every new effective write must satisfy the destination constraints. |
+| Source, destination, relevant ancestors or affected topology changes after assessment | Reject the stale assessment and obtain a fresh one before publication. A token binds the selected writes and conversions to the exact views checked. |
+
+Compare converted candidate values for no-op detection after checking their
+source and target interpretations. An implicit change in meaning with no
+declared schema transition is outside what the merge can infer.
+
+For example, an older COW grandchild can merge a Run that stores
+`duration_seconds = 125` into its parent that uses the split duration
+fields. The exact split converter can produce `2` minutes and `5` seconds
+for that parent. A second hop from that parent into Main is assessed again.
+If Main still uses `duration_seconds`, the second hop needs its own approved
+path or an assessed schema upgrade included in the selection. Refusing that
+second hop leaves the already committed first hop in place.
+
+### Publication and recovery
+
+Guard the captured source, destination and affected views through publication.
+Publish the parent changes, including any converted values and corresponding
+markers, as one parent change. The child's committed view stays intact.
+Qualify conversion in the merge operation's private candidate before deciding
+whether its implementation needs any new public transaction entry point.
+CORE-107 currently refuses a merge while either endpoint has an open
+transaction.
+An explicit COW adoption applies the same assessment and publication rules
+to the adopting handle. Diagnostics should identify the hop, record,
+property or key, source and target definitions, and the reason for refusal.
+The merge API, how callers authorize mapped outputs, and exact diagnostic
+types remain implementation decisions. Unsupported reverse or divergent
+paths can be refused while those cases have no approved conversion.
 
 Durable state has only two publication outcomes: no transition in the parent's
 committed view, or the complete descriptor/schema/parent batch in that view.
@@ -509,7 +793,7 @@ to change lower dependencies.
 
 | Phase | Deliverable and owners | Dependency and exit proof |
 | --- | --- | --- |
-| 0. Contract and format | Core/Core Py/Python/Engine specify the approved Python Migration record/class behavior, two schema/class views, runner bridge, transition/report/token semantics and implicit transaction lifecycle; settle remaining execution/metadata/old-object policy details. Amend affected requirements in an implementation assignment. | Resolve the technical decisions below; preserve the user-approved language/record/read-commit choices. Review encoding, identity and absence of concept reassignment. |
+| 0. Contract and format | Core/Core Py/Python/Engine specify the approved Python Migration record/class behavior, two schema/class views, runner bridge, transition/report/token semantics and implicit transaction lifecycle. Carry the live-object refresh rule and narrow staged-schema exception into the affected requirements during implementation. | Resolve the technical decisions below. Review encoding, stable concept and record identity, and the staged-schema exception at each read entry point. |
 | 1. Detached proposal and assessment | Engine candidate reader/DAG/scan; Core Py report contracts; Test Py reference; Python facade. No public schema publication yet. | Phase 0. Read-only scans leave values, versions, journals and markers unchanged; pinned results are stable during ordinary writes and distinguish incomplete results. |
 | 2. Effective read path and metadata | Engine migration-aware reader/runner and Migration storage/replay; Memory/Shared bindings; real Python bridge and distinct immutable-old/staged-new records, compatible-copy baseline and target validation. Include minimal atomic read-triggered patch/marker and implicit-transaction path. | Phase 0 permits independent development; phase 1 supplies real assessment integration before exit. Prove ordered Python invocation, overlay provenance, separate class/version loading, nonaliasing, historical invariance, nonmutating dry-run, query/lens capture parity and commit/rollback of migrated reads without edits. Reopen/replay reproduces bindings. |
 | 3. Guarded parent cutover | Engine admission reservations and atomic candidate staging; Shared authority qualification; reference-provider equivalent. Enable publication only after both read path and guards pass. | Guard development starts after phase 0; publication waits for phases 1–2 and proven guards. A two-process Shared test demonstrates child creation, closure and writes cannot pass the final recheck unnoticed. Exactly one destination commit is durable; all observer captures are coherent. |
@@ -544,14 +828,15 @@ signatures. Agree both captured class views and the implicit/supplied-transactio
 lifecycle. One integration owner maintains these shared contracts;
 the streams propose amendments through that owner before changing consumers.
 
-The language/record/read-commit choices below are settled by the user; remaining
-technical recommendations are explicitly distinguished from them:
+The user has settled the following API, language, record and read-commit choices.
+The remaining technical recommendations are identified separately.
 
 | Settled choice or remaining recommendation | Effect on parallel work |
 | --- | --- |
 | Approved: execute stored Python migration classes from a separate Migration record linked to the new schema and exact transition, with old-input/new-target class views. | Freeze runner/context signatures, source/dependency/runtime identities and record encoding. A authors/classes and scans, B native readers and D the Python callback bridge then develop against one contract. An expression-only evaluator is not an alternative baseline. |
 | Approved: migrated reads reuse/begin a transaction, stage conversions and persist on commit even without explicit edits; current reads start none. | Freeze handle ownership/lifetime, explicit-transaction entry, permission and error behavior. B/C/D can develop their reader, transaction and Python paths independently, but real grouped-read and capture proofs gate publication. Converter code never manages transactions. |
-| Required behavior: older validator-invalid values may remain readable while new invalid writes fail. Still proposed: exact retention/report API and old-object incompatible-mutation refusal until reopen. | Settle only the open API/error details; then assessment, enforcement and object handling implement the same policy. The old-object recommendation is not approved by this schedule. |
+| The approved API prepares and checks without a write transaction, then takes the caller's transaction explicitly for staging. | Define the report and token types and use the same ownership contract in the Python facade and provider. Verify staging returns without publishing and caller rollback discards the complete schema batch. |
+| Older validator-invalid values may remain readable while new invalid writes fail. Once a conversion stages, existing live references expose the converted fields and values. | Settle the retention/report API. Qualify same-object refresh through field access, existing lookups, queries, collection views and rollback. |
 | Approved separate Migration record; proposed ordinary-record journal encoding with source bindings/markers. | Freeze exact vocabulary, two schema references, limits and atomicity. Reader/replay and admission/recovery work can proceed independently; no lower-level journal redesign is assumed. |
 
 | Workstream | Exclusive implementation ownership | Starts after phase 0; agreed substitutes until integration |
@@ -594,12 +879,17 @@ existing failure-injection facilities, not mocks of successful publication.
 | Case | Required observation |
 | --- | --- |
 | Optional field/default; required field without default; invalid default; removal; split/combine field | Compatible changes need no converter; missing required data blocks or converts; defaults validate; explicit deletion appends history; UUID and concept UUID never change. |
-| Validator tightened around an untouched scalar and collection entry | Preflight names handle/record/property/key; retained-invalid values remain readable; every new invalid write fails; unrelated old data is not silently repaired. |
+| Validator tightened around an untouched scalar and collection entry | Preflight names the handle, record, property and key. Retained-invalid values remain readable and unrelated edits commit. Explicit invalid assignments fail even when equal to the stored value. Equal valid assignments still produce no new revision. |
 | Invalid rule, unsupported cross-field rule, wrong reference target or invisible target; inherited binding conflict | Definition/instance errors are precise and publication eligibility is explicit. No validator-engine expansion is required. |
 | Parent passes, overlay overrides an input and fails; child-only record; child-only subclass; nested overlay | Scan includes all effective instances and definitions. Child conversion reads the child source; parent materialization does not replace the child's derived result. |
 | COW created before cutover, reopened after cutover, then explicitly adopted/merged | Captured schema remains old until explicit adoption. Incompatible merge selection is refused; coherent closure commits once to the destination. |
+| Nested merge from an old duration definition into the split definition, followed by a hop to an older Main | Convert and validate the first hop's selected duration when its mapping and path are approved. Refuse the second hop if Main has no matching path or expressly selected upgrade. The first commit remains. |
+| Field keeps its type but has a declared change in meaning, or a materialized marker with a different input binding | Resolve the exact transition before equality and no-op checks. Reuse a materialized value only when its conversion provenance fits. A conflicting destination edit to a conversion input or mapped output demands explicit resolution. |
+| Select one field whose migration writes two target fields, or select a name the source schema predates | Require authorization for both mapped outputs. The missing source definition cannot implicitly delete a target value. Verify refusal preserves both handles and a genuine selected removal follows its mapped target semantics. |
+| A selective merge includes a schema change, with a record it does not write under an inheriting overlay | Assess the prospective affected views and refuse an incompatible result before any publication. Validate each included reference and new effective value under the prospective destination schema. |
 | Ordered dependent converters, cycle, duplicate writer, parent/child divergent paths and changed inputs | Valid order is deterministic. Ambiguities/conflicts are named; stale data is never accepted by an old scan token. |
 | Concurrent data/schema edit, child born/closed, ancestor commit, process restart between scan and stage | Exact token mismatch or admission failure; no partial schema/marker publication. After fresh scan, valid work can proceed. |
+| Stage with an inactive transaction, a transaction from another handle, or a valid publishing transaction | Refuse the first two without staging. With the valid transaction, schema and Migration record remain private until caller commit. Caller rollback discards both. |
 | Write/child creation/close attempted after final recheck but before commit | It is excluded by the held authority or safely ordered after cutover, including from a second Shared process. New child then sees a coherent target epoch. |
 | Cancellation, unreadable view, converter exception or missing evaluator | Scan remains explicitly incomplete/failed; no writes. Current access fails by name if conversion is unavailable; supported historical reads still work. |
 | Stored script/class, imported dependency or runtime identity differs from assessment | Invalidate the exact scan token or report runner unavailability by name; do not execute another class under the assessed transition identity. Real Python execution and final target validation remain required. |
@@ -611,7 +901,12 @@ existing failure-injection facilities, not mocks of successful publication.
 | Preflight/dry-run of those same records | Old input uses captured old schema and a separate detached new record. No implicit writer/transaction, database patch, marker, journal or recursive current-schema migration occurs. |
 | Real native filter/lens converts multiple candidate records while iterating | Invoke the stored Python class before matching/projecting; stage conversions in the same transaction even without edits. Internal staging preserves cursor membership/order, schema/value capture and consistent result objects; no row auto-commit. |
 | Truly read-only access, missing Python runner, converter exception, explicit transaction entry during implicit migration transaction | No permission escalation or auto-commit. Enforce the specified refusal/transient and ownership/error contract; no partial failed patch/marker. Real Python callback failure/lifetime tests qualify the bridge. |
-| Several transitions; earlier fixed view and history cursor retained; old generated object | Old view/history remains identical before and after materialization/reopen. Old object mutations follow the settled epoch policy; no object silently changes class. |
+| Read A, stage an assessed change to T with lazy materialization in the same transaction, then read B of T | B uses the target schema. Access a newly added field through the original A reference before any new ID lookup. That access converts A and returns the new value. Other aliases see that value and removed fields are absent. A same-ID lookup returns the same object. Verify exactly one staged conversion per accessed record and commit them without explicit edits. |
+| Roll back after converting A and B, then repeat with a previously committed target schema | Clear the staged values and markers. All live aliases follow the restored view. With a rolled-back schema edit, the old fields return. With an already committed target schema, a new access can stage the conversion again. |
+| Retain a live list or map across conversion | A compatible collection view follows the converted entries and current validation. Operations on a removed or incompatible collection view fail. Verify changes cannot be applied through old cached values or an outdated property binding. |
+| Tighten validators without value conversion, then stage a shape-preserving value conversion | Validator-only changes keep the live object and apply new rules to new writes. The same reference also sees converted values after a shape-preserving conversion, including after a warm cached read. |
+| Fail while converting a record already accessed through a live reference | Report the conversion error. The original read remains a captured value and subsequent live reads never present a partially converted state or fall back to source values. |
+| Several transitions with an earlier fixed view, history cursor, and concurrent overlay transaction | Fixed and captured views keep their original schema/value interpretation. An already open transaction in another handle sees its original class until it ends. Ordinary uncommitted schema edits do not activate the staged-migration exception. |
 | Repeated writable opens and a run failing on its last record | First conversion and marker commit once. Failure attaches none of the run, preserves unrelated pending edits, and never starts/ends the caller's transaction. |
 | Failure before durability, unknown commit outcome, crash/replay after parent commit or materialization | Ordinary outcome lookup resolves the attempt; recovered state contains both schema/descriptor or neither, and both patch/marker or neither. Replay does not rerun conversion. |
 
@@ -626,9 +921,10 @@ platform run is not a prerequisite for this planning document.
 
 Python execution, the separate Migration record holding its script/class and
 old/new schema references, two distinct old/new record objects, and commit of
-read-triggered conversions without explicit edits are settled. An outer read
-may begin a migration transaction; converter code may not manage it. None of
-those choices remains pending.
+read-triggered conversions without explicit edits are settled. The
+schema-change API takes an explicit caller transaction for staging. The outer
+read path may begin a migration transaction. Converter code receives its
+transaction context from that path.
 
 1. **Python runner and reproducible identity.** Specify versioned source/class
    storage, dependency/import and runtime identity, loading/lifetime, proxy and
@@ -643,14 +939,17 @@ those choices remains pending.
    or transient conversion behavior under truly read-only permissions. There is
    no read-only-transaction persistence question left: eligible migrated reads
    on writable access persist on commit, even without edits, and never auto-commit.
-3. **Retention/object API and metadata details.** Existing invalid values may
-   remain readable and new invalid writes fail; settle the retention/report API
-   and whether previously held user objects reject incompatible-schema mutation
-   with `SchemaChanged` until reopened. The migration's source object is already
-   required to be immutable. The Migration concept itself is approved; settle
-   its exact vocabulary, source/target references, bindings/marker encoding and
-   practical size limits through the proposed existing journal path. No new
-   physical record family or compact-receipt optimization is assumed.
+3. **Retention/report API and metadata details.** Existing invalid values may
+   remain readable and new invalid writes fail. Settle the retention/report
+   API and the exact Migration record vocabulary, source/target references,
+   bindings/marker encoding and practical size limits through the existing
+   journal path.
+4. **Python live-object refresh mechanism.** Verify class and backing-state
+   refresh together for inherited and newly added fields, retained collection
+   accesses, rollback and captured reads. Specify the timing of generated
+   class inspection. The user-facing requirement is settled. Existing live
+   references must see the current converted record with its target fields
+   and values once conversion succeeds.
 
 These are bounded design decisions, not known external blockers to producing
 this plan. Publication remains gated in implementation until the listed proofs
@@ -664,6 +963,7 @@ pass. No dependency or infrastructure change has been demonstrated necessary.
 | Confirmed limitation: ordinary Engine commits install one handle publication; merge publishes the destination. | Simultaneous persisted cross-handle conversion needs its own durable decision/recovery protocol before it can be promised. | No; guarded parent publication with effective child reads is the first contract. |
 | Confirmed limitation: queries currently scan; migration-aware values would also affect any future index. | Keep scans correct. Qualify effective-value index keys if indexing is later implemented; do not add indexes for this task. | No. |
 | Confirmed topology difference: native supports one direct parent; the Python reference provider supports more. | Qualify the common single-parent migration contract and explicitly refuse unsupported migration topology. A native multiple-parent design is separate. | No for the declared first contract. |
+| Confirmed selective-merge contract difference for a newly copied record. [CORE-105](../gyldan-core/dev-docs/REQUIREMENTS.md#merges) limits a newly copied record that owns a selected field to its selected properties. [ENG-91](../gyldan-engine/dev-docs/REQUIREMENTS.md#merge) and [the Engine planner](../gyldan-engine/include/gyldan/engine/merge.h#L273) expand every child-local field on that record. | A named-field merge can copy additional fields when it must create the owner. Reconcile the ordinary merge contract as a separate task. The proposed migration path must verify authorized outputs or refuse. | No demonstrated blocker. Qualify migrated selective merges independently before enabling them. |
 
 Future bulk repair tooling, a general package-distribution/deployment service,
 history pruning and receipt/index optimizations require separate authorization. They
