@@ -660,7 +660,8 @@ class MigrationReport:
     counts: tuple[tuple[MigrationOutcome, int], ...]
     token: MigrationAssessment | None
 
-configure_runner(handle, runner=None) -> None    # idle endpoint
+configure_runner(handle) -> None                 # idle endpoint, built-in runner
+configure_runner(handle, runner) -> None         # idle endpoint, supplied runner or None
 install(handle) -> None                         # existing transaction required
 prepare_schema_change(handle, proposal) -> PreparedMigration
 check_migrations(prepared, *, report=None) -> MigrationReport
@@ -682,7 +683,10 @@ collect the summary without retaining rows.
 For a trusted database, call `configure_runner(handle)` on the idle
 `ObjectHandle` before installing or checking Python migrations. Omission of
 `runner` selects the built-in stored-source runner with its verified host
-runtime identity. Call `install(handle)` inside a normal transaction once
+runtime identity. Explicit `configure_runner(handle, None)` clears the
+idle endpoint's runner. Existing captures retain their runner. A later read
+that needs Python on the unconfigured endpoint refuses
+`migration_runner_unavailable`. Call `install(handle)` inside a normal transaction once
 before preparing changes. Installation is idempotent. On reopen, configure
 the runner on the new idle endpoint before Python conversion or assessment.
 The built-in runner identifies the interpreter, intrinsic Gyldan conversion
@@ -916,6 +920,26 @@ with no application record or durable intermediate storage revision. Validate
 reads from detached results against their producing step and the same captured
 dependencies. New runtime/dependency identities invalidate assessment.
 
+Preflight and final attachment use the same effective target projection
+check. Compile a detached candidate to ordinary slot effects. In the same
+capture, check typed values, absences, and complete key sets under every
+effective target binding. Converted fields must match the validated result.
+Resolve untouched compatible fields using ordinary effective target visibility
+and preserve their ownership. The check covers scalar, keyed and reference
+access before query matching or lens evaluation.
+
+An old physical slot can share a storage name and key with a different
+target binding, including after an intervening transition removed the
+definition. If it would expose a value excluded by the detached result, the
+final patch masks it with an ordinary tombstone in the receiving layer.
+Include that effect in validation and the receipt's writes digest. Simulate
+the same mask for transient reads. When the effect cannot be represented or
+authorized, preflight reports a blocking `invalid_migration_result`; final
+attachment likewise refuses the entire batch before changing the transaction.
+Keep earlier fixed views intact and preserve ordinary raw reads of removed
+fields whose names have no effective target binding. A stale cursor makes
+no attachment that would overwrite a newer valid target edit (§7.1).
+
 At staging, require an existing destination transaction with the token's base.
 Reuse its writer; nonblockingly reserve all other relevant units in UUID order.
 On contention release extra reservations and preserve the caller transaction.
@@ -942,8 +966,21 @@ its own patches/markers in one ordinary journaled commit. No child commit or
 simultaneous persisted cutover is promised. Holds exclude every operation that
 can invalidate the token, including cross-process child creation, merge and
 close; otherwise that publication case remains gated. Overlay reads interpret
-the new parent metadata; COW reads keep their old captured graph. Reopen/replay
-must reconstruct source versions without retained live-process pins.
+the new parent metadata; COW reads keep their old captured graph. Reopen and
+replay validate exact source history for the receiving handle and the actual
+causal source dependencies of the publication using ordinary journal
+coordinates.
+
+Descendant bindings saved by an ancestor publication are assessment evidence.
+Owner-only replay validates their encoding, UUID/Version structure, graph
+digests, and internal references from the owner's journal. A descendant
+listed only in that evidence does not add a causal replay dependency. Before
+using a binding for a selected descendant's replay or fresh conversion,
+resolve its exact required source coordinates and refuse absent or mismatched
+required history. The same distinction applies to committed merge evidence:
+validate real merge source dependencies through the ordinary merge coordinates.
+Copied scan evidence alone does not expand that set. Replay restores committed
+patches and receipts without invoking a runner.
 
 The ordinary definition API permits a proven compatible schema-only tail
 after the last recorded transition. For the initial direct route, this means
@@ -1023,11 +1060,13 @@ Required implementation proofs, **not current capabilities**:
 | G1 old/new/copy | Python class sees old fields through old class, new fields through a distinct target class; compatible scalar/keyed/reference data copies; removed/rebound fields do not; old mutation and aliases are impossible. UUID/concept unchanged. Generated fields `get` and `uuid` and the separate raw view work in one invocation. | A + D |
 | Live object and explicit staging | An existing live alias reads an added field after conversion without another lookup. Commit and rollback update aliases as the plan specifies. Staging refuses a replaced same-base attempt, different endpoint, or copied database before changing pending work. Caller rollback discards the schema and Migration record together. A default-only tail preserves both materialized and untouched records through reopen. | A + C + D |
 | G2 assessment | Same script executes with detached context; no transaction/writer, journal, marker or recursive current-schema migration, including failure/cancellation and read-only storage. Attempt reentrant writes via a second provider endpoint and via warm scalar and collection buffers in an already active facade transaction. Commit that separate transaction and confirm it contains only its prior legitimate edits. Verify report context, counts and token visibility under both validator policies and callback cancellation. Check byte-identical canonical digests across providers. | A |
+| Target projection | Qualify a rebound map with an old-only key and a new assigned key, plus a compatible control field. Qualify A→B→C where B drops a scalar and a keyed name and C reintroduces different definitions. Preflight and attached direct/query/lens reads agree on exclusions, key sets and defaults. Rollback, close, reopen and replay preserve that agreement and the earlier fixed/raw history. An unrepresentable projection refuses without staging. | A + B + D |
 | G3 transaction | Current read starts none; several migrated reads begin once/reuse; explicit context adopts; no-edit commit persists; rollback and first-read failure cleanup follow section 6. | C + D |
 | G4 real Python native bridge | Native predicate on derived field and lens membership/projection invoke the real stored Python class before testing. Shared Py retains runner/proxy lifetime, acquires/releases GIL correctly and reenters source reads without locks deadlocking. A runner double alone does not pass. | B + D |
 | G5 capture/batch | Many candidates, filtered-out rows, later target edits in the same attempt, a changed referenced dependency, partial iteration, cancellation and commit/rollback preserve captures and operation atomicity. A resumed cursor reads its captured baseline and cannot overwrite a later edit or add a duplicate marker. Direct/query/lens agree. Lens advance matches fresh evaluation after lazy reference or projection changes on a parent and inheriting overlay, with unchanged COW as control. | B + C + D |
 | G6 guards | Two Shared processes race data/schema writes, new/closed children and ancestor commits against final recheck. Reservation prevents stale publication or refuses it. An old-input edit pending before staging and a later graph-diverging edit fail the seal; unrelated pending and valid target writes survive. Only the publishing handle commits. | C |
 | G7 persistence | Reopen and journal rebuild retain schema snapshots/source bindings; crash/unknown outcome restores both patch/marker or neither. An open overlay converts against a still-lazy parent using a controlled changing host input. Rollback discards the result and receipt; commit persists both locally. Reopen and replay restore the accepted value without Python and preserve its shadow over later parent assignment and tombstone, including an originally equal assignment. Untouched slots still inherit, and an already-current inherited record needs no overlay writer. Closed overlay and retained failure captures can read transiently without a new writer. | B + C + D |
+| Owner replay boundary | Publish after assessing a descendant with a nonzero change. Rebuild only the publisher with the descendant journal absent or damaged. Selecting the descendant requires its actual history and refuses missing required coordinates. With its valid journal, restore the bound source. Repeat for accepted merge provenance with the real merge dependencies present and unrelated evidence-only journals omitted. No replay invokes Python for committed results. | B + C + D |
 | G8 closure | Qualify a COW child anchored to its birth view across later parent edits, with a local duration override and at least three separately published exact edges. Convert an old record across all edges in one transaction, fail a late step atomically, and verify historic views, reopen and bounded journal replay. Qualify selected/all merge and nested parent hops with approved paths or atomic refusal. Each publication changes only its receiver. | B + C after G1–G7 |
 
 Four bounded assignments after root freezes this contract:

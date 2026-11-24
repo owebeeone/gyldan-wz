@@ -339,6 +339,7 @@ Installation is repeatable and already-installed vocabulary remains durable.
 After opening a new endpoint on the same trusted database, configure the runner
 again before a read or assessment that needs Python. A staged schema change
 can be rolled back. A committed schema reversal uses a new assessed transition.
+At an idle endpoint, `configure_runner(handle, None)` clears its runner.
 
 ### Split one field into two
 
@@ -799,7 +800,9 @@ needs the evaluator; absence gives an explicit error while eligible historical
 views remain readable.
 
 Persisted source Versions and before-definition data must survive reopen and
-working-copy rebuild; retaining only live process pins is insufficient. Existing
+working-copy rebuild for selected views and actual causal dependencies. A saved
+descendant assessment alone does not make the descendant journal required for
+publisher-only replay. Existing
 committed histories are the proposed source authority. Do not introduce history
 pruning or storage reclamation work here. Verify source-version reconstruction
 through native journal replay before making reopen claims. No multi-handle

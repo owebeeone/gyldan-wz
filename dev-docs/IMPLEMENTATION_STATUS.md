@@ -2,7 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: the operator-authorized Phase 0 redesign is ready for fresh review on `main` for alpha.**
+**Current state: the Phase 0 redesign awaits focused re-review on `main` for alpha.**
 Source implementation starts with read-only preflight after the contract freezes.
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -39,9 +39,19 @@ The [redesign record](MIGRATION_CONTRACT-Redesign.md) maps each finding to
 the replacement rule and its qualification case. The earlier verdicts apply
 to their reviewed revisions.
 
+At `baf427c8cc61bbf3b325e2c42c6578e4b0bff8af`, both redesign reviewers
+verified that the replacement rules close the original counterexamples.
+The [Consistency](MIGRATION_CONTRACT-Redesign-ReviewConsistency.md) and
+[Safety](MIGRATION_CONTRACT-Redesign-ReviewSafety.md) verdicts found a
+shared gap in effective reads at reused storage names. Safety also found an
+ambiguity in recovery with descendant assessment evidence. The
+[correction](MIGRATION_CONTRACT-Redesign-RemPlan.md) specifies projection
+masks, replay dependency boundaries and the public runner clear operation.
+Both axes must verify the correction.
+
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
-| Phase 0 shared gate | Redesigned contract awaits fresh Consistency and Safety verdicts | Freeze the reviewed contract after both axes approve. |
+| Phase 0 shared gate | Redesigned contract awaits focused Consistency and Safety re-verdicts | Freeze the reviewed contract after both axes approve. |
 | A — authoring/assessment | Waiting for contract freeze; not launched | Python loader/facade, detached proposal/scan/report/token; G1/G2. |
 | B — effective reads/metadata | Waiting for contract freeze; not launched | Core shapes/runner, Engine reader/copy/provenance/query capture/replay, Memory; G4/G5/G7. |
 | C — transactions/publication | Waiting for contract freeze; not launched | Origin/adoption, implicit lifecycle, atomic batches/guards, Shared recovery; G3/G5/G6/G7. |
