@@ -78,7 +78,7 @@ members:
     path: gyldan-engine
     source_id: src_gyldan_engine
     source_kind: git
-    commit: ae0406780dc82343a5165024f21447aef7eff941
+    commit: 848acfb7922505f194eddffc9ed56b5a354e2db1
     branch: main
     detached: false
     dirty: false
@@ -114,7 +114,7 @@ members:
     path: gyldan-generations
     source_id: src_gyldan_generations
     source_kind: git
-    commit: 913d38b481c16e35f96903fb36e31777407f6149
+    commit: 22d76c95ecee5357534fccdf6fe5b88d6508061e
     branch: main
     detached: false
     dirty: false
@@ -168,7 +168,7 @@ members:
     path: gyldan-mapped
     source_id: src_gyldan_mapped
     source_kind: git
-    commit: ae3bbfe1e35b0b9daea40e3f08b34934a4dd56f2
+    commit: fd40089a8021dfe70cb1ae769702441c6da37a6b
     branch: main
     detached: false
     dirty: false
@@ -177,7 +177,7 @@ members:
     path: gyldan-memory
     source_id: src_gyldan_memory
     source_kind: git
-    commit: b25f887a1cca540b8f70425a4b9b0bcf9ae9668a
+    commit: 494eef36e6817aaf2e094ccb2b64d3b7cb2654e0
     branch: main
     detached: false
     dirty: false
@@ -186,7 +186,7 @@ members:
     path: gyldan-object-table
     source_id: src_gyldan_object_table
     source_kind: git
-    commit: 8fa1c66f74363db375c7726733e1dcb924ec4bc1
+    commit: f4e8dfb73dbe624a2651cdbc036bbd765751e9c2
     branch: main
     detached: false
     dirty: false
@@ -222,7 +222,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 89fa9a0b12206a36d8fc5820ad675b883b7f2fe8
+    commit: 6a54f4e454c1e0b3c655d4093420aea85a85ea8e
     branch: main
     detached: false
     dirty: false
@@ -249,7 +249,7 @@ members:
     path: gyldan-store
     source_id: src_gyldan_store
     source_kind: git
-    commit: f827b383305f04e6529f4a8e9088de914c490cf9
+    commit: 45d14a610dafcb2480515f02e972f84be58a94b6
     branch: main
     detached: false
     dirty: false
