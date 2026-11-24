@@ -2,8 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: the Phase 0 redesign awaits focused re-review on `main` for alpha.**
-Source implementation starts with read-only preflight after the contract freezes.
+**Current state: Phase 0 accepted on `main` for alpha. Read-only preflight implementation is active.**
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -53,11 +52,17 @@ The [Safety re-verdict](MIGRATION_CONTRACT-Redesign-ReviewSafety-2.md) confirmed
 both original Safety fixes and found that an initially empty slot could
 hide a future incompatible parent fallback. The
 [second correction](MIGRATION_CONTRACT-Redesign-RemPlan-2.md) adds the
-structural fallback refusal. Both axes must verify the final revision.
+structural fallback refusal.
+
+**Phase 0 accepted at `038f0e912296a95e67aa35cdda79d87ed8306e7a`**
+after the [Consistency](MIGRATION_CONTRACT-Redesign-ReviewConsistency-3.md)
+and [Safety](MIGRATION_CONTRACT-Redesign-ReviewSafety-3.md) re-verdicts reported
+GO on the same root and member tuple. Acceptance covers the contract and
+implementation plan. Executable feature qualification is pending.
 
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
-| Phase 0 shared gate | Redesigned contract awaits focused Consistency and Safety re-verdicts | Freeze the reviewed contract after both axes approve. |
+| Phase 0 shared gate | Accepted at `038f0e9` | Implement and qualify read-only preflight first. |
 | A — authoring/assessment | Waiting for contract freeze; not launched | Python loader/facade, detached proposal/scan/report/token; G1/G2. |
 | B — effective reads/metadata | Waiting for contract freeze; not launched | Core shapes/runner, Engine reader/copy/provenance/query capture/replay, Memory; G4/G5/G7. |
 | C — transactions/publication | Waiting for contract freeze; not launched | Origin/adoption, implicit lifecycle, atomic batches/guards, Shared recovery; G3/G5/G6/G7. |
