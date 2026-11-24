@@ -1,0 +1,219 @@
+{
+  "format": 1,
+  "description": "Project-shaped test ontology and records for lens conformance. See dev-docs/LENS_CONFORMANCE_PLAN.md in the workspace root.",
+  "concepts": [
+    {"name": "Project", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "summary", "type": "string"}
+    ]},
+    {"name": "Person", "properties": [
+      {"name": "name", "type": "string"},
+      {"name": "email", "type": "string"},
+      {"name": "bio", "type": "string"}
+    ]},
+    {"name": "Component", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"}
+    ]},
+    {"name": "ComponentDependency", "properties": [
+      {"name": "component", "type": "reference", "target": "Component"},
+      {"name": "depends_on", "type": "reference", "target": "Component"}
+    ]},
+    {"name": "Responsibility", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"}
+    ]},
+    {"name": "Allocation", "properties": [
+      {"name": "responsibility", "type": "reference", "target": "Responsibility"},
+      {"name": "component", "type": "reference", "target": "Component"}
+    ]},
+    {"name": "Requirement", "properties": [
+      {"name": "statement", "type": "string"},
+      {"name": "status", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"},
+      {"name": "component", "type": "reference", "target": "Component"}
+    ]},
+    {"name": "MustMeet", "properties": [
+      {"name": "requirement", "type": "reference", "target": "Requirement"},
+      {"name": "responsibility", "type": "reference", "target": "Responsibility"}
+    ]},
+    {"name": "Task", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "status", "type": "string"},
+      {"name": "estimate", "type": "bigint"},
+      {"name": "project", "type": "reference", "target": "Project"},
+      {"name": "parent", "type": "reference", "target": "Task"}
+    ]},
+    {"name": "TaskDependency", "properties": [
+      {"name": "task", "type": "reference", "target": "Task"},
+      {"name": "depends_on", "type": "reference", "target": "Task"}
+    ]},
+    {"name": "TaskComponent", "properties": [
+      {"name": "task", "type": "reference", "target": "Task"},
+      {"name": "component", "type": "reference", "target": "Component"},
+      {"name": "effect", "type": "string"}
+    ]},
+    {"name": "Issue", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "severity", "type": "string"},
+      {"name": "status", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"}
+    ]},
+    {"name": "IssueComponent", "properties": [
+      {"name": "issue", "type": "reference", "target": "Issue"},
+      {"name": "component", "type": "reference", "target": "Component"}
+    ]},
+    {"name": "IssueTask", "properties": [
+      {"name": "issue", "type": "reference", "target": "Issue"},
+      {"name": "task", "type": "reference", "target": "Task"},
+      {"name": "relationship", "type": "string"}
+    ]},
+    {"name": "Document", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "body", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"},
+      {"name": "author", "type": "reference", "target": "Person"}
+    ]},
+    {"name": "ProjectDocument", "properties": [
+      {"name": "project", "type": "reference", "target": "Project"},
+      {"name": "document", "type": "reference", "target": "Document"},
+      {"name": "role", "type": "string"},
+      {"name": "sort_order", "type": "bigint"}
+    ]},
+    {"name": "Agent", "properties": [
+      {"name": "name", "type": "string"}
+    ]},
+    {"name": "Role", "properties": [
+      {"name": "name", "type": "string"}
+    ]},
+    {"name": "Assignment", "properties": [
+      {"name": "agent", "type": "reference", "target": "Agent"},
+      {"name": "role", "type": "reference", "target": "Role"},
+      {"name": "task", "type": "reference", "target": "Task"}
+    ]},
+    {"name": "ReviewRequest", "properties": [
+      {"name": "task", "type": "reference", "target": "Task"},
+      {"name": "candidate", "type": "reference", "target": "Document"},
+      {"name": "reviewer", "type": "reference", "target": "Agent"},
+      {"name": "candidate_version", "type": "string"}
+    ]},
+    {"name": "ReviewReport", "properties": [
+      {"name": "request", "type": "reference", "target": "ReviewRequest"},
+      {"name": "reviewer", "type": "reference", "target": "Agent"},
+      {"name": "approved", "type": "boolean"}
+    ]},
+    {"name": "Finding", "properties": [
+      {"name": "report", "type": "reference", "target": "ReviewReport"},
+      {"name": "title", "type": "string"},
+      {"name": "blocking", "type": "boolean"}
+    ]},
+    {"name": "Decision", "properties": [
+      {"name": "title", "type": "string"},
+      {"name": "project", "type": "reference", "target": "Project"},
+      {"name": "supersedes", "type": "reference", "target": "Decision"}
+    ]}
+  ],
+  "records": [
+    {"id": "atlas", "concept": "Project", "values": {"title": "Atlas", "summary": "Web application with a paginated API."}},
+    {"id": "borealis", "concept": "Project", "values": {"title": "Borealis", "summary": "Shared synchronisation service."}},
+
+    {"id": "ada", "concept": "Person", "values": {"name": "Ada", "email": "ada@example.test", "bio": "Writes the project brief."}},
+    {"id": "lin", "concept": "Person", "values": {"name": "Lin", "email": "lin@example.test", "bio": "Owns the architecture."}},
+
+    {"id": "ui", "concept": "Component", "values": {"title": "ui", "project": {"ref": "atlas"}}},
+    {"id": "api", "concept": "Component", "values": {"title": "api", "project": {"ref": "atlas"}}},
+    {"id": "store", "concept": "Component", "values": {"title": "store", "project": {"ref": "atlas"}}},
+    {"id": "auth", "concept": "Component", "values": {"title": "auth", "project": {"ref": "atlas"}}},
+    {"id": "b_core", "concept": "Component", "values": {"title": "core", "project": {"ref": "borealis"}}},
+
+    {"id": "dep_ui_api", "concept": "ComponentDependency", "values": {"component": {"ref": "ui"}, "depends_on": {"ref": "api"}}},
+    {"id": "dep_api_store", "concept": "ComponentDependency", "values": {"component": {"ref": "api"}, "depends_on": {"ref": "store"}}},
+    {"id": "dep_api_auth", "concept": "ComponentDependency", "values": {"component": {"ref": "api"}, "depends_on": {"ref": "auth"}}},
+
+    {"id": "resp_render", "concept": "Responsibility", "values": {"title": "Render pages", "project": {"ref": "atlas"}}},
+    {"id": "resp_serve", "concept": "Responsibility", "values": {"title": "Serve pages of results", "project": {"ref": "atlas"}}},
+    {"id": "resp_persist", "concept": "Responsibility", "values": {"title": "Persist records", "project": {"ref": "atlas"}}},
+
+    {"id": "alloc_render_ui", "concept": "Allocation", "values": {"responsibility": {"ref": "resp_render"}, "component": {"ref": "ui"}}},
+    {"id": "alloc_serve_api", "concept": "Allocation", "values": {"responsibility": {"ref": "resp_serve"}, "component": {"ref": "api"}}},
+    {"id": "alloc_persist_store", "concept": "Allocation", "values": {"responsibility": {"ref": "resp_persist"}, "component": {"ref": "store"}}},
+
+    {"id": "req_fast_pages", "concept": "Requirement", "values": {"statement": "A page of results returns within one second.", "status": "current", "project": {"ref": "atlas"}, "component": {"ref": "api"}}},
+    {"id": "req_durable", "concept": "Requirement", "values": {"statement": "Committed records survive a crash.", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "req_login", "concept": "Requirement", "values": {"statement": "Users can sign in with a password.", "status": "current", "project": {"ref": "atlas"}}},
+
+    {"id": "mm_fast_serve", "concept": "MustMeet", "values": {"requirement": {"ref": "req_fast_pages"}, "responsibility": {"ref": "resp_serve"}}},
+    {"id": "mm_durable_persist", "concept": "MustMeet", "values": {"requirement": {"ref": "req_durable"}, "responsibility": {"ref": "resp_persist"}}},
+    {"id": "mm_login_render", "concept": "MustMeet", "values": {"requirement": {"ref": "req_login"}, "responsibility": {"ref": "resp_render"}}},
+
+    {"id": "release1", "concept": "Task", "values": {"title": "Release 1", "status": "current", "estimate": 40, "project": {"ref": "atlas"}}},
+    {"id": "paginate", "concept": "Task", "values": {"title": "Paginate API", "status": "current", "estimate": 8, "project": {"ref": "atlas"}, "parent": {"ref": "release1"}}},
+    {"id": "login_form", "concept": "Task", "values": {"title": "Fix login form", "status": "current", "estimate": 3, "project": {"ref": "atlas"}, "parent": {"ref": "release1"}}},
+    {"id": "index_store", "concept": "Task", "values": {"title": "Index store", "status": "pending", "estimate": 1208925819614629174706176, "project": {"ref": "atlas"}, "parent": {"ref": "paginate"}}},
+    {"id": "b_sync", "concept": "Task", "values": {"title": "Expose sync cursor", "status": "current", "estimate": 5, "project": {"ref": "borealis"}}},
+
+    {"id": "tdep_paginate_bsync", "concept": "TaskDependency", "values": {"task": {"ref": "paginate"}, "depends_on": {"ref": "b_sync"}}},
+    {"id": "tdep_login_paginate", "concept": "TaskDependency", "values": {"task": {"ref": "login_form"}, "depends_on": {"ref": "paginate"}}},
+
+    {"id": "tc_paginate_api", "concept": "TaskComponent", "values": {"task": {"ref": "paginate"}, "component": {"ref": "api"}, "effect": "changes"}},
+    {"id": "tc_paginate_store", "concept": "TaskComponent", "values": {"task": {"ref": "paginate"}, "component": {"ref": "store"}, "effect": "uses"}},
+    {"id": "tc_index_store", "concept": "TaskComponent", "values": {"task": {"ref": "index_store"}, "component": {"ref": "store"}, "effect": "changes"}},
+    {"id": "tc_login_ui", "concept": "TaskComponent", "values": {"task": {"ref": "login_form"}, "component": {"ref": "ui"}, "effect": "changes"}},
+
+    {"id": "iss_ui_flicker", "concept": "Issue", "values": {"title": "Result list flickers while loading", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_api_timeout", "concept": "Issue", "values": {"title": "Large pages time out", "severity": "high", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_auth_expiry", "concept": "Issue", "values": {"title": "Tokens expire during long requests", "severity": "medium", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_store_1", "concept": "Issue", "values": {"title": "Store issue 1", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_store_2", "concept": "Issue", "values": {"title": "Store issue 2", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_store_3", "concept": "Issue", "values": {"title": "Store issue 3", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_store_4", "concept": "Issue", "values": {"title": "Store issue 4", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_store_5", "concept": "Issue", "values": {"title": "Store issue 5", "severity": "low", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_login_block", "concept": "Issue", "values": {"title": "Password field rejects pasted input", "severity": "high", "status": "current", "project": {"ref": "atlas"}}},
+    {"id": "iss_b_core", "concept": "Issue", "values": {"title": "Sync cursor leaks", "severity": "medium", "status": "current", "project": {"ref": "borealis"}}},
+
+    {"id": "ic_ui_flicker", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_ui_flicker"}, "component": {"ref": "ui"}}},
+    {"id": "ic_api_timeout", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_api_timeout"}, "component": {"ref": "api"}}},
+    {"id": "ic_auth_expiry", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_auth_expiry"}, "component": {"ref": "auth"}}},
+    {"id": "ic_store_1", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_store_1"}, "component": {"ref": "store"}}},
+    {"id": "ic_store_2", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_store_2"}, "component": {"ref": "store"}}},
+    {"id": "ic_store_3", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_store_3"}, "component": {"ref": "store"}}},
+    {"id": "ic_store_4", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_store_4"}, "component": {"ref": "store"}}},
+    {"id": "ic_store_5", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_store_5"}, "component": {"ref": "store"}}},
+    {"id": "ic_b_core", "concept": "IssueComponent", "values": {"issue": {"ref": "iss_b_core"}, "component": {"ref": "b_core"}}},
+
+    {"id": "it_login_block", "concept": "IssueTask", "values": {"issue": {"ref": "iss_login_block"}, "task": {"ref": "login_form"}, "relationship": "blocks"}},
+    {"id": "it_timeout_raised", "concept": "IssueTask", "values": {"issue": {"ref": "iss_api_timeout"}, "task": {"ref": "paginate"}, "relationship": "raised_by"}},
+
+    {"id": "doc_brief", "concept": "Document", "values": {"title": "Atlas brief", "body": "Ship paginated results in Release 1.", "project": {"ref": "atlas"}, "author": {"ref": "ada"}}},
+    {"id": "doc_arch", "concept": "Document", "values": {"title": "Atlas architecture", "body": "ui calls api; api uses store and auth.", "project": {"ref": "atlas"}, "author": {"ref": "lin"}}},
+    {"id": "doc_spec", "concept": "Document", "values": {"title": "Pagination spec", "body": "Offset pagination with a page size of 50.", "project": {"ref": "atlas"}, "author": {"ref": "lin"}}},
+
+    {"id": "pd_brief", "concept": "ProjectDocument", "values": {"project": {"ref": "atlas"}, "document": {"ref": "doc_brief"}, "role": "brief", "sort_order": 0}},
+    {"id": "pd_arch", "concept": "ProjectDocument", "values": {"project": {"ref": "atlas"}, "document": {"ref": "doc_arch"}, "role": "primary", "sort_order": 1}},
+
+    {"id": "agent_a", "concept": "Agent", "values": {"name": "Reviewer A"}},
+    {"id": "agent_b", "concept": "Agent", "values": {"name": "Reviewer B"}},
+    {"id": "agent_mgr", "concept": "Agent", "values": {"name": "Release manager"}},
+    {"id": "agent_exec", "concept": "Agent", "values": {"name": "API executor"}},
+
+    {"id": "role_reviewer", "concept": "Role", "values": {"name": "reviewer"}},
+    {"id": "role_manager", "concept": "Role", "values": {"name": "manager"}},
+    {"id": "role_executor", "concept": "Role", "values": {"name": "executor"}},
+
+    {"id": "asg_mgr_release", "concept": "Assignment", "values": {"agent": {"ref": "agent_mgr"}, "role": {"ref": "role_manager"}, "task": {"ref": "release1"}}},
+    {"id": "asg_exec_paginate", "concept": "Assignment", "values": {"agent": {"ref": "agent_exec"}, "role": {"ref": "role_executor"}, "task": {"ref": "paginate"}}},
+    {"id": "asg_a_review", "concept": "Assignment", "values": {"agent": {"ref": "agent_a"}, "role": {"ref": "role_reviewer"}, "task": {"ref": "paginate"}}},
+    {"id": "asg_b_review", "concept": "Assignment", "values": {"agent": {"ref": "agent_b"}, "role": {"ref": "role_reviewer"}, "task": {"ref": "paginate"}}},
+
+    {"id": "rr_prev", "concept": "ReviewRequest", "values": {"task": {"ref": "paginate"}, "candidate": {"ref": "doc_spec"}, "reviewer": {"ref": "agent_b"}}},
+    {"id": "rr_a", "concept": "ReviewRequest", "values": {"task": {"ref": "paginate"}, "candidate": {"ref": "doc_spec"}, "reviewer": {"ref": "agent_a"}}},
+    {"id": "rr_b", "concept": "ReviewRequest", "values": {"task": {"ref": "paginate"}, "candidate": {"ref": "doc_spec"}, "reviewer": {"ref": "agent_b"}}},
+
+    {"id": "rep_prev", "concept": "ReviewReport", "values": {"request": {"ref": "rr_prev"}, "reviewer": {"ref": "agent_b"}, "approved": false}},
+    {"id": "find_page_size", "concept": "Finding", "values": {"report": {"ref": "rep_prev"}, "title": "Page size is not configurable", "blocking": true}},
+    {"id": "find_wording", "concept": "Finding", "values": {"report": {"ref": "rep_prev"}, "title": "Unclear wording in section 2", "blocking": false}},
+
+    {"id": "dec_offset", "concept": "Decision", "values": {"title": "Use offset pagination", "project": {"ref": "atlas"}}},
+    {"id": "dec_cursor", "concept": "Decision", "values": {"title": "Use cursor pagination", "project": {"ref": "atlas"}, "supersedes": {"ref": "dec_offset"}}}
+  ]
+}
