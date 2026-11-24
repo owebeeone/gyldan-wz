@@ -19,8 +19,8 @@ with older alpha software. Do not add legacy software readers, release-format
 migrations, shims or compatibility modes.
 
 The first complete implementation consists of pinned-view assessment, guarded
-publication of one parent handle, consistent Python conversion on object access,
-transaction-owned converted state, and safe adoption/merge
+publication on one receiving handle, consistent Python conversion on object access,
+transaction-owned converted state, and safe COW local migration and merge
 checks. It does not promise simultaneous persisted conversion of several
 handles. Bulk repair scheduling and a durable multi-handle publication protocol
 are separate future work.
@@ -47,7 +47,7 @@ begins a migration transaction; it does not commit separately per read.
 | Ordinary up-to-date reads start no transaction; migrated reads reuse an active transaction or begin one when none exists, without escalating truly read-only permissions | Explicit user decision; implicit transaction ownership/lifetime and errors need a precise technical contract |
 | Open migration input through the old concept/schema version and output through the new version; do not construct old records with a current class that expects new fields | Explicit user decision; record UUID/concept identity and original historical views remain unchanged |
 | Use two distinct objects: immutable old record and staged new record. Copy compatible unchanged fields first, then Python `migrator(old, new)` fills/transforms target values; validate and stage the result | Explicit user decision; the objects share logical record/concept UUIDs but are not aliases and do not share mutable state |
-| Resolve effective overlay data/schema, local overrides, child-only instances/subclasses, captured COW schemas, adoption and merge | Task requirements; [Core CORE-20–CORE-23, CORE-100–CORE-109, CORE-130–CORE-138](../gyldan-core/dev-docs/REQUIREMENTS.md) |
+| Resolve effective overlay data/schema, local overrides, child-only instances/subclasses, COW local migrations and per-hop merge | Task requirements and operator decisions; [Core CORE-20–CORE-23, CORE-100–CORE-109, CORE-130–CORE-138](../gyldan-core/dev-docs/REQUIREMENTS.md) |
 | Pin committed views; report handle/instance/property, unchanged invalid values, conversion failures and incomplete scans; bind scan to versions, proposal and topology | Task requirements; Python PY-34 supplies the read-only assessment basis |
 | Prepare and check before opening a writer. Pass the active caller transaction explicitly to staging, with the prepared change and its assessment token. The caller owns commit and rollback. | User-approved [schema-change API](#approved-schema-change-api) |
 | Keep older invalid values readable after a validator tightening while rejecting new invalid writes | Task requirements; Engine ENG-57 already preserves untouched values; Core CORE-96 preserves stored reads after definition changes |
@@ -90,7 +90,7 @@ tests and documentation together; do not expand into general storage refactors.
 | Member | Proposed responsibility |
 | --- | --- |
 | `gyldan-core` | Language-neutral transition identities, scan/publication tokens, evaluator contract and named errors; shared native conformance cases; historical and read-capture semantics. |
-| `gyldan-engine` | Candidate schema reader, effective-view scanning, ordered Python-runner invocation, migration-aware reads, atomic staged batches, exact publication guards, migration metadata validation/replay and merge/adoption checks. No mandatory embedded Python runtime in Engine. |
+| `gyldan-engine` | Candidate schema reader, effective-view scanning, ordered Python-runner invocation, migration-aware reads, atomic staged batches, exact publication guards, migration metadata validation/replay and COW local-migration and merge checks. No mandatory embedded Python runtime in Engine. |
 | `gyldan-core-py` | Matching public provider contracts and typed report values; evaluator bridge; shared Python conformance cases. No provider-private introspection. |
 | `gyldan-python` | `gyldan.migrations` Python class/script authoring and runner, check/run facade and generated-object behavior; invoke provider assessment and conversion without owning storage locks. |
 | `gyldan-test-py` | Independent reference behavior for the same supported single-parent migration cases and failure cases. Do not broaden native inheritance to match reference-provider multiple parents. Explicitly refuse migration publication for unsupported topology initially. |
@@ -201,9 +201,13 @@ per-output ownership from the effective source, so compatible inherited fields
 keep their overlay behavior. Old fields remain available on immutable `old`
 even when absent from `new`. All source reads resolve through the captured old
 view and record dependencies; all target writes belong to the supplied context.
-A chain uses each completed target as the next step's separately captured,
-immutable old input, never by reclassifying the same mutable object. Persisted
-conversion appends a new record change/version and leaves old history intact.
+A chain consists of independently committed exact schema transitions, each
+with its own Migration record. A record can traverse the supported ordered
+path in one conversion transaction. Each validated detached target becomes
+the next step's immutable old input. The final local patch and ordered receipt
+publish together, with history intact. The application record and concept IDs
+stay the same throughout. Intermediate results require no durable application
+records or revisions.
 
 The same class invocation supports detached preflight and real transaction
 access. Propose reporting exceptions with migration/class/step and
@@ -380,6 +384,7 @@ from gyldan.migrations import check_migrations, prepare_schema_change, stage_sch
 split = prepare_schema_change(
     handle,
     {
+        "name": "split_duration",
         "definition": Run,
         "migrator": {
             "source": split_duration_source,
@@ -455,6 +460,7 @@ class TaskWithEstimateRule:
 tightening = prepare_schema_change(
     handle,
     {
+        "name": "tighten_estimate",
         "definition": TaskWithEstimateRule,
         "validator_policy": "retain_existing",
     },
@@ -515,7 +521,7 @@ admission error. Any changed version invalidates the token in the first
 implementation, even for an apparently unrelated write; incremental scan reuse
 is optional later work.
 
-Prove that every writer, child creation, adoption, merge and close that can
+Prove that every writer, child creation, merge and close that can
 invalidate the scan uses the reserved authority, including another Shared
 process. New children use the already-verified parent-writer route. Do not rely
 on process-local metadata locks. If that proof fails for an operation, keep that
@@ -563,13 +569,14 @@ transition, not the parent's newly converted outputs. The parent descriptor's
 per-handle source binding makes those inputs reproducible after reopen. A child
 with `first="Jo"` overriding a parent's `first="Ann"` must derive its own
 `full_name` from `Jo`, including after the parent persists its `Ann` result.
-Never accept an inherited applied marker or reuse an output merely because its
-instance UUID matches. Input/definition provenance must match the binding.
-When all inputs and bindings match the parent's transition, keep the output
-inherited so later target-epoch parent writes remain visible. A differing local
-input/binding gives the affected derived output local provenance; child-only
-records are local. Read-through and later materialization must preserve that
-same per-output ownership rather than copying every inherited field locally.
+An already-current inherited record keeps ordinary inheritance whenever the
+overlay has no old-epoch state requiring conversion. Verify effective bindings
+and the ancestor's proven epoch as well as local source evidence.
+When an overlay executes a conversion, write the surviving converter outputs
+and explicit removals as ordinary local slots and tombstones. These shadow
+later parent updates. Preserve compatible untouched inherited fields. Commit
+the local writes and receipt together and reopen them without rerunning the
+converter. The parent receives no write.
 
 After cutover, writes use the target schema. Target-epoch local assignments
 override inherited or virtual outputs; explicit removals remain removals and
@@ -585,9 +592,12 @@ A newly created child inherits the parent's current transition metadata and
 target epoch; it cannot acquire pre-cutover local overrides. Derive its source
 binding from its captured creation view as needed, without rewriting every old
 descriptor. New records created under the target schema need no old conversion.
-A COW child continues using its captured schema and data, including after reopen.
-Its adoption of a newer schema is a separate assessed, single-destination
-publication. No implicit adoption occurs because its parent advanced.
+A COW child sees its exact creation ancestry and own changes, including after
+reopen. It can prepare, assess and publish an independent local transition
+from that effective view. A caller can inspect a later parent and submit
+equivalent inputs as a new child proposal. The child resolves migration
+authority through its ordinary ancestry and own state. Replay uses the
+captured parent prefix and the child journal.
 
 An ordinary read of an up-to-date object does not start a transaction or stage
 work. A live read requiring conversion reuses the handle's current transaction;
@@ -717,7 +727,7 @@ cached definition data. Exact class refresh and inspection behavior must be
 proved with the supported generated hierarchies before choosing the
 implementation mechanism.
 
-## Adoption, merge and recovery boundaries
+## COW local migration, merge and recovery boundaries
 
 ### Schema and record rules for each merge hop
 
@@ -745,7 +755,7 @@ The following cases specify the proposed alpha behavior.
 | Source and parent diverged | Require an explicit, assessed reconciliation with unambiguous ordering and resolved conflicts on migration inputs and outputs. Refuse ambiguous or unresolved changes. Ordinary selected-value overwrite behavior remains governed by CORE-106. |
 | Already converted source record | Reuse its target values when the transition, input provenance and destination interpretation agree. Validate the actual values, including later target-schema edits. A copied marker alone proves nothing about the destination. Reassess against exact source inputs if the binding differs, or refuse if those inputs cannot be established. |
 | Field split, rename, removal or selected conversion needs related data | Carry the schema, transition and value dependencies allowed by the selection. Distinguish fields read by a converter from values authorized for writing. A split can map one selected old field to several target fields only when that mapped output set is allowed. A field absent from the old definition is not a request to clear a target field. Carry genuine selected removals using their mapped target semantics. Refuse a selection that cannot produce a valid, unambiguous result within its authorized writes. |
-| Selection changes the receiving schema | Assess existing affected parent records and inheriting overlays against the prospective schema, including records the selection does not write. Keep COW captured views and their adoption checks distinct. Carry the definition, transition and required data dependencies as a coherent set. |
+| Selection changes the receiving schema | Assess existing affected parent records and inheriting overlays against the prospective schema, including records the selection does not write. Keep local COW proposals separate from merge. Carry the definition, exact transition and required data dependencies as a coherent set. |
 | Converter, source history or dependency missing, converter fails, or output is invalid | Report which record or definition failed and refuse the hop. A pre-existing invalid value can survive only under the agreed retention rule for untouched values. Every new effective write must satisfy the destination constraints. |
 | Source, destination, relevant ancestors or affected topology changes after assessment | Reject the stale assessment and obtain a fresh one before publication. A token binds the selected writes and conversions to the exact views checked. |
 
@@ -770,8 +780,8 @@ Qualify conversion in the merge operation's private candidate before deciding
 whether its implementation needs any new public transaction entry point.
 CORE-107 currently refuses a merge while either endpoint has an open
 transaction.
-An explicit COW adoption applies the same assessment and publication rules
-to the adopting handle. Diagnostics should identify the hop, record,
+A local COW migration uses the ordinary assessment and publication rules
+on the child, with its creation ancestry. Diagnostics should identify the hop, record,
 property or key, source and target definitions, and the reason for refusal.
 The merge API, how callers authorize mapped outputs, and exact diagnostic
 types remain implementation decisions. Unsupported reverse or divergent
@@ -809,7 +819,7 @@ to change lower dependencies.
 | 1. Detached proposal and assessment | Engine candidate reader/DAG/scan; Core Py report contracts; Test Py reference; Python facade. No public schema publication yet. | Phase 0. Read-only scans leave values, versions, journals and markers unchanged; pinned results are stable during ordinary writes and distinguish incomplete results. |
 | 2. Effective read path and metadata | Engine migration-aware reader/runner and Migration storage/replay; Memory/Shared bindings; real Python bridge and distinct immutable-old/staged-new records, compatible-copy baseline and target validation. Include minimal atomic read-triggered patch/marker and implicit-transaction path. | Phase 0 permits independent development; phase 1 supplies real assessment integration before exit. Prove ordered Python invocation, overlay provenance, separate class/version loading, nonaliasing, historical invariance, nonmutating dry-run, query/lens capture parity and commit/rollback of migrated reads without edits. Reopen/replay reproduces bindings. |
 | 3. Guarded parent cutover | Engine admission reservations and atomic candidate staging; Shared authority qualification; reference-provider equivalent. Enable publication only after both read path and guards pass. | Guard development starts after phase 0; publication waits for phases 1–2 and proven guards. A two-process Shared test demonstrates child creation, closure and writes cannot pass the final recheck unnoticed. Exactly one destination commit is durable; all observer captures are coherent. |
-| 4. Bulk materialization, adoption and merge | Extend the already qualified read-triggered patch/marker path to explicit multi-instance runs and closure-aware merge/adoption; all provider conformance. | Phase 3. Run failure atomicity, idempotence, conflict refusal and supplied-transaction boundaries pass. Adoption/merge cannot expose incompatible new schemas with old values. |
+| 4. Bulk materialization, COW local migration and merge | Extend the qualified read-triggered patch/marker path to explicit multi-instance runs, qualify COW local migration and validate each merge hop. | Phase 3. Run failure atomicity, idempotence, conflict refusal and supplied-transaction boundaries pass. COW keeps its creation ancestry, and merge cannot expose incompatible new schemas with old values. |
 | 5. Qualification and documentation | Shared/Shared Py recovery/fault cases, Memory/reference parity, `gyldan` examples and documented limitations. | Phases 0–4. Complete acceptance matrix below through installed providers. Report exact build/test commands, platforms, results and any named unsupported cases; no broader compatibility or platform claim. |
 
 Required technical proofs are executable focused cases: candidate-reader
@@ -865,7 +875,7 @@ real script/runner/proxy/token/binding paths; **batch 2** enables
 one-parent publication only after read-only assessment, migration-aware reads,
 query/lens parity/capture, read-triggered atomic staging and grouped no-edit
 commit/rollback, replayed source provenance and cross-process guards all pass;
-**batch 3** integrates bulk materialization and migration-aware merge/adoption
+**batch 3** integrates bulk materialization, COW local migration and migration-aware merge
 after that publication gate, then completes failure/recovery qualification and
 documentation. Bulk-run and merge-closure unit work may be prepared earlier;
 their public integration waits for batch 3. The minimal read-triggered
@@ -877,7 +887,7 @@ provides the reader/batch adapter, C owns wiring it into transaction/publication
 entry points, and D bridges A's Python runner to the provider API. No stream may widen
 the repository boundary or enable a public path based solely on its own passing
 tests. Publication requires integrated real components; materialization requires
-the patch/marker and caller-transaction proofs; adoption/merge additionally
+the patch/marker and caller-transaction proofs. COW local migration and merge additionally
 requires closure/conflict and destination-view assessment proofs. Stubs and
 independent progress do not waive any of these gates.
 
@@ -894,7 +904,9 @@ existing failure-injection facilities, not mocks of successful publication.
 | Validator tightened around an untouched scalar and collection entry | Preflight names the handle, record, property and key. Retained-invalid values remain readable and unrelated edits commit. Explicit invalid assignments fail even when equal to the stored value. Equal valid assignments still produce no new revision. |
 | Invalid rule, unsupported cross-field rule, wrong reference target or invisible target; inherited binding conflict | Definition/instance errors are precise and publication eligibility is explicit. No validator-engine expansion is required. |
 | Parent passes, overlay overrides an input and fails; child-only record; child-only subclass; nested overlay | Scan includes all effective instances and definitions. Child conversion reads the child source; parent materialization does not replace the child's derived result. |
-| COW created before cutover, reopened after cutover, then explicitly adopted/merged | Captured schema remains old until explicit adoption. Incompatible merge selection is refused; coherent closure commits once to the destination. |
+| COW created before parent cutover, then independently publishes a local migration chain | The child sees its birth view and local data throughout. Publish at least three local edges separately, leave a record at its old epoch, and convert it through the chain in one transaction. Reopen and rebuild from the child journal and birth prefix. Fixed views and the parent stay intact. |
+| Open overlay converts a record using a changing host input | Both rollback and commit affect only the overlay. Reopen and rebuild restore the exact accepted local value without callback execution. Later parent assignment or tombstone stays shadowed. An untouched inherited field still follows parent writes. |
+| Already-current inherited record in an overlay with no applicable old local state | Read the inherited value without opening a writer or staging a conversion. |
 | Nested merge from an old duration definition into the split definition, followed by a hop to an older Main | Convert and validate the first hop's selected duration when its mapping and path are approved. Refuse the second hop if Main has no matching path or expressly selected upgrade. The first commit remains. |
 | Field keeps its type but has a declared change in meaning, or a materialized marker with a different input binding | Resolve the exact transition before equality and no-op checks. Reuse a materialized value only when its conversion provenance fits. A conflicting destination edit to a conversion input or mapped output demands explicit resolution. |
 | Select one field whose migration writes two target fields, or select a name the source schema predates | Require authorization for both mapped outputs. The missing source definition cannot implicitly delete a target value. Verify refusal preserves both handles and a genuine selected removal follows its mapped target semantics. |

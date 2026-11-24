@@ -2,8 +2,8 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 stopped after the second NO-GO on `main` for alpha.**
-The contract remains unfrozen. Source implementation has not started.
+**Current state: the operator-authorized Phase 0 redesign is ready for fresh review on `main` for alpha.**
+Source implementation starts with read-only preflight after the contract freezes.
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -31,23 +31,22 @@ three independent new architectural root causes in the revised contract:
 | Consistency P2-9 | In a single COW adoption of A→B→C, no committed child Version represents B. The draft cannot recover the exact intermediate graph and computed inputs for the second step. |
 | Safety P2-6 | The COW adoption record names parent history outside the child's data ancestry. The draft does not tell journal recovery how to discover and validate that required prefix before replaying the child. |
 
-The review-loop skill stops the lane at the third new architectural root
-cause. A new design requires an operator decision. The reviewed contract
-remains at its exact second-round revision.
-
-Canonical read/assessment digest preimages (Consistency P2-7) and the callback
-guard for buffered Python scalar and collection edits (Consistency P2-10)
-also remain open. The authoring examples need a proposal name or a specified
-default (Consistency P3-3).
+The prior review loop stopped at the third new architectural root cause.
+The operator authorized a focused redesign that keeps ordinary overlay and
+COW semantics, separates schema publication from record conversion, and
+addresses the outstanding digest, facade guard and proposal name findings.
+The [redesign record](MIGRATION_CONTRACT-Redesign.md) maps each finding to
+the replacement rule and its qualification case. The earlier verdicts apply
+to their reviewed revisions.
 
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
-| Phase 0 shared gate | Stopped at the second NO-GO | Operator decision on redesign before the interface can be frozen. |
+| Phase 0 shared gate | Redesigned contract awaits fresh Consistency and Safety verdicts | Freeze the reviewed contract after both axes approve. |
 | A — authoring/assessment | Waiting for contract freeze; not launched | Python loader/facade, detached proposal/scan/report/token; G1/G2. |
 | B — effective reads/metadata | Waiting for contract freeze; not launched | Core shapes/runner, Engine reader/copy/provenance/query capture/replay, Memory; G4/G5/G7. |
 | C — transactions/publication | Waiting for contract freeze; not launched | Origin/adoption, implicit lifecycle, atomic batches/guards, Shared recovery; G3/G5/G6/G7. |
 | D — bridge/conformance | Waiting for contract freeze; not launched | Core Py/Shared Py callback/proxies, ObjectHandle integration and independent reference cases; G1/G3/G4/G5/G7. |
-| Merge/adoption integration | Waiting for basic read/publication gates | G8 dependency-closure and conflict cases after G1–G7. |
+| COW local migration and merge | Waiting for basic read/publication gates | G8 birth-view, local chain, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -57,7 +56,7 @@ guard and recovery proofs are pending; publication remains gated on them.
 
 The plan, contract, reviews and status record the Phase 0 work. Migration
 preflight, live conversion, guarded publication, the focused rollback and replay
-pass, bulk conversion, adoption and merge qualification are pending.
+pass, bulk conversion, COW local migration and merge qualification are pending.
 
 ## Existing behavior baseline
 
