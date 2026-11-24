@@ -240,7 +240,7 @@ members:
     path: gyldan-space-probe
     source_id: src_gyldan_space_probe
     source_kind: git
-    commit: e6489f7fcbe7bc4a1de7e20b73725244534b32c5
+    commit: e58448ba3a9be6b63ed7e794038c2dd8f7b43a7d
     branch: main
     detached: false
     dirty: false
