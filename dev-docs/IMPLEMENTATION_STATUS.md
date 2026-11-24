@@ -2,12 +2,11 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 active. Remediation awaits independent re-review.**
-The concrete [MIGRATION_CONTRACT.md](MIGRATION_CONTRACT.md) defines source/target
-schema identity, stored vocabulary/markers, C++/Core Py/Python signatures,
-two-object Python execution, transaction adoption/lifetime/error defaults,
-capture/read-set semantics and guarded single-parent publication. This is a
-contract deliverable. Implementation streams are still pending.
+**Current state: Phase 0 stopped after the second NO-GO on `main` for alpha.**
+The contract remains unfrozen. Source implementation has not started.
+The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
+schema identity, stored vocabulary, interfaces, transaction and capture
+semantics, and guarded publication.
 
 The [implementation plan](MIGRATION_IMPLEMENTATION_PLAN.md) now includes the
 approved explicit staging transaction, the stored-source examples, live
@@ -17,13 +16,33 @@ The first review returned NO-GO on both axes at
 [Consistency report](MIGRATION_CONTRACT-ReviewConsistency.md) and
 [Safety report](MIGRATION_CONTRACT-ReviewSafety.md) independently identified
 unsafe cursor attachment and stale lens tracking after lazy publication. The
-[remediation](MIGRATION_CONTRACT-RemPlan.md) also settles transaction attempt
-identity, closed views, overlay output ownership, COW adoption, report fields
-and the Python callback boundary. Each blocking case awaits independent closure.
+[remediation](MIGRATION_CONTRACT-RemPlan.md) addressed the original findings
+on transaction attempt identity, closed views, overlay output ownership, COW
+adoption, report fields and the Python callback boundary.
+
+The [Consistency re-review](MIGRATION_CONTRACT-ReviewConsistency-2.md) and
+[Safety re-review](MIGRATION_CONTRACT-ReviewSafety-2.md) both returned NO-GO
+at `e94990210558b8980c65015fe6c33d4ed7ddb216`. The reviewers classified
+three independent new architectural root causes in the revised contract:
+
+| Finding | Impact |
+| --- | --- |
+| Safety P1-3 | An overlay can commit a converted value backed only by a virtual parent evaluation. Reopen can lose that accepted value or rerun the converter and return a different result. |
+| Consistency P2-9 | In a single COW adoption of A→B→C, no committed child Version represents B. The draft cannot recover the exact intermediate graph and computed inputs for the second step. |
+| Safety P2-6 | The COW adoption record names parent history outside the child's data ancestry. The draft does not tell journal recovery how to discover and validate that required prefix before replaying the child. |
+
+The review-loop skill stops the lane at the third new architectural root
+cause. A new design requires an operator decision. The reviewed contract
+remains at its exact second-round revision.
+
+Canonical read/assessment digest preimages (Consistency P2-7) and the callback
+guard for buffered Python scalar and collection edits (Consistency P2-10)
+also remain open. The authoring examples need a proposal name or a specified
+default (Consistency P3-3).
 
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
-| Phase 0 shared gate | First review NO-GO; revised draft ready for re-review | Retrace the original counterexamples and obtain both verdicts on the revised tuple. |
+| Phase 0 shared gate | Stopped at the second NO-GO | Operator decision on redesign before the interface can be frozen. |
 | A — authoring/assessment | Waiting for contract freeze; not launched | Python loader/facade, detached proposal/scan/report/token; G1/G2. |
 | B — effective reads/metadata | Waiting for contract freeze; not launched | Core shapes/runner, Engine reader/copy/provenance/query capture/replay, Memory; G4/G5/G7. |
 | C — transactions/publication | Waiting for contract freeze; not launched | Origin/adoption, implicit lifecycle, atomic batches/guards, Shared recovery; G3/G5/G6/G7. |
@@ -36,9 +55,9 @@ host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Real Python native-query/capture, cross-process
 guard and recovery proofs are pending; publication remains gated on them.
 
-The phase 0 deliverables are the plan, contract and this status file.
-Review the amended engineering choices before freezing the contract and
-starting the implementation streams.
+The plan, contract, reviews and status record the Phase 0 work. Migration
+preflight, live conversion, guarded publication, the focused rollback and replay
+pass, bulk conversion, adoption and merge qualification are pending.
 
 ## Existing behavior baseline
 
@@ -58,6 +77,31 @@ GWZ reported a clean workspace on `main` at the initial review tuple.
 The Python object suite ran on CPython 3.13.5 and passed all 90 tests.
 
 ```bash
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$(cygpath -aw gyldan-core-py/src)" \
+  gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe \
+  -m pytest -q -p no:cacheprovider gyldan-core-py/tests
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release \
+  --target gyldan_engine_replay_test gyldan_engine_transaction_test gyldan_engine_model_view_test --parallel 2
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows \
+  -C Release --output-on-failure -R "^engine[.](replay|transaction|model_view)$"
+```
+
+Core Py passed all 40 tests. After rebuilding the Windows Release Engine
+targets, replay, transaction and model-view checks passed (3/3).
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+PYTHONDONTWRITEBYTECODE=1 \
+PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)" \
+  gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe \
+  -m pytest -q -p no:cacheprovider gyldan-test-py/tests
+```
+
+The reference provider passed 140 tests with 1 skip. Before the Validator
+DLL path was configured, the regex case failed to load the native primitive.
+
+```bash
 cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
 "$cmake_path" --build gyldan-shared-py/build/native --config Debug \
   --target _native shared_py_fixture --parallel 2
@@ -75,5 +119,34 @@ gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe \
 
 The rebuilt Shared Python extension and fixture completed successfully. An
 earlier run against the cached Shared package failed because it lacked the
-current Core Py `created_instances` method. The replacement run uses the
-fresh CMake installation and current workspace Python sources.
+current Core Py `created_instances` method. The broader baseline command
+above was interrupted after the isolated reopen check exposed the reused
+environment problem. The corrected baseline below covers the targeted cases.
+
+With the same Shared environment, the focused history check passed both tests:
+
+```bash
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe \
+  -m pytest -xq -p no:cacheprovider gyldan-shared-py/tests/test_history_binding.py
+```
+
+The reopen case uses a subprocess with `python -I`, which ignores
+`PYTHONPATH`. Its first isolated invocation picked up the stale Shared
+package from the reused environment. Installing the freshly built package
+and current Python sources into a separate environment fixed the test entry
+point. The fixed-history, rollback and validator-reopen checks then passed
+all four tests:
+
+```bash
+suite_root=gyldan-shared-py/build/native
+python -m venv --without-pip "$suite_root/migration-baseline-env" || exit
+suite_site="$suite_root/migration-baseline-env/Lib/site-packages"
+cp -R "$suite_root/round5-test-env/Lib/site-packages/." "$suite_site/" || exit
+cp -R gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan "$suite_site/" || exit
+cp -R "$suite_root/migration-baseline/gyldan_shared" "$suite_site/" || exit
+cp -R gyldan-validator/python/gyldan_validator "$suite_site/" || exit
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_root/migration-baseline-env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen gyldan-shared-py/tests/test_history_binding.py
+```
