@@ -8,13 +8,10 @@ document. Member repositories serve as references for the review.
 
 ## Deliverable and authorization boundary
 
-The present task delivers this plan only. Only this workspace document may be
-changed. All member repositories, client applications and dependencies are
-reference-only during the planning task. No requirements, source, tests, runtime,
-workspace configuration, staging or commits are part of this task.
-
-The implementation described below needs a separate implementation assignment.
-Its proposed boundary is application schema evolution within an existing
+The original planning assignment delivered this plan and used member
+repositories as references. A subsequent implementation assignment on `main`
+for alpha authorizes the member work described below, subject to the phase
+gates. The implementation boundary is application schema evolution within an existing
 concept: adding, splitting and removing fields, and tightening value validators,
 while preserving instance UUIDs and committed history. Changing an instance's
 concept/type is deferred. This is application data evolution, not compatibility
@@ -86,8 +83,8 @@ claim that migration support already exists:
 
 ## Proposed ownership and repository boundary
 
-These are bounded responsibilities for a later implementation, not authorization
-to edit these members now. Update each changed member's requirements, callers,
+These are the implementation responsibilities. Phase 0 review uses the
+members as references. Update each changed member's requirements, callers,
 tests and documentation together; do not expand into general storage refactors.
 
 | Member | Proposed responsibility |
@@ -325,6 +322,20 @@ and report fields are illustrative, and the migration helpers are pending
 implementation. The default-only example uses the existing schema API.
 In the examples, `handle` is the publishing ObjectHandle.
 
+```python
+from gyldan.migrations import configure_runner, install
+
+# Enable execution of stored migration source on this trusted endpoint.
+configure_runner(handle)
+with handle.transaction():
+    install(handle)
+```
+
+Installation is repeatable and already-installed vocabulary remains durable.
+After opening a new endpoint on the same trusted database, configure the runner
+again before a read or assessment that needs Python. A staged schema change
+can be rolled back. A committed schema reversal uses a new assessed transition.
+
 ### Split one field into two
 
 The existing `Run` concept records a `title` and an integer
@@ -384,7 +395,8 @@ with handle.transaction() as transaction:
     stage_schema_change(transaction, split, report.token)
 ```
 
-The scan trials the converter without writing. Staging rechecks the
+The omitted validator policy defaults to `retain_existing`. The scan trials
+the converter without writing. Staging rechecks the
 assessment against the current state. Commit stores the source string and
 class name in the Migration record alongside its exact old and new schema
 references. After publication, a read that needs conversion uses that
@@ -416,9 +428,11 @@ This is a schema-only change. The transaction adds the field and its
 default to the definition. A Python read under the new definition returns
 `"batch"` for a Run with no stored `execution_mode`. The read creates no
 record revision or applied marker. A fixed view from before the change
-keeps the earlier definition. For a concept with earlier migrations, the
-planned runtime preserves those transitions so older records can still
-reach the current schema.
+keeps the earlier definition. The provider verifies that the extension
+preserves old bindings and introduces no ambiguous or previously used slot
+binding. The extension keeps the same materialization epoch. An untouched
+older record follows its saved transition to that epoch and reads the default
+under the extended definition.
 
 ### Add a validator and preview a failing value
 

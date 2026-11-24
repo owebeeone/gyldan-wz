@@ -1,6 +1,6 @@
 # Migration contract, phase 0
 
-Contract ID `gyldan.migration.v1`. **Draft ready for review.**
+Contract ID `gyldan.migration.v1`. **Revised draft for Phase 0 review.**
 Prepared 24 November and reconciled with the plan on 25 November 2026.
 The working branch and integration target are `main` for alpha. This document
 specifies the planned interfaces.
@@ -44,15 +44,17 @@ this contract review, rather than new user-policy questions:
 | Explicit entry after migrated reads | `start_transaction()` and `with handle.transaction()` adopt an implicit migration transaction without another BEGIN. Nested entry into an already explicit transaction still refuses. Makes the existing Python context manager usable after a read. |
 | True read-only current access | Refuse conversion requiring writes with `migration_requires_write`; never escalate permissions. Existing up-to-date reads work. Detached assessment is the explicit nonmutating way to evaluate a proposed conversion. |
 | Historical access | Never starts/enlists a writer. Pre-transition views use their original definitions. A later fixed view may evaluate the transition chain visible in that view in a transient context, memoized for that captured view; it never consults today's chain or changes history. |
+| Permanently closed or retained failure views | Evaluate through a transient context when their readable capture requires a conversion. Resolve only the schema, values and dependencies in that capture. |
 | Validator tightening | Under `retain_existing`, report untouched invalid values as repair needs and preserve reads and unrelated edits. Every new assignment, including assignment of the same invalid value, must pass. `require_repair` is an explicit proposal option. |
 | Previously held live objects | Resolve the effective schema before field access. Refresh the same live object with the target fields and values after conversion succeeds. Qualify generated-class and backing-state refresh together. Fixed views and converter source objects keep their captured values. |
 | Script loading | Store explicit UTF-8 source and class name. Instantiate the class without arguments for each invocation and call `migrator(old, new)`, which returns `None`. |
 | Callback errors | Discard the failed record's complete candidate batch (the whole selected batch for explicit `run_migrations`); preserve earlier successful migrated reads and unrelated pending work. An existing transaction stays active. If outer integration just created an otherwise empty implicit transaction, it rolls that empty transaction back. |
 | Metadata storage | Ordinary model concepts/properties and existing logical journal records. Markers have a handle-local lookup using existing store properties. No new physical record family or lower-library dependency is required by this contract. |
 
-These defaults do not impose a Python sandbox, import ban or general external
-side-effect prohibition. Database read-only assessment is enforceable; arbitrary
-Python external effects are not described as rolled back. Python may produce
+Configure a runner only for migration source that the host trusts to execute
+with its normal Python process permissions. Section 6 defines the supported
+Gyldan API mutations refused during a callback. The execution contract permits
+imports and code can have external effects. Python may produce
 different results on another invocation: revalidate every fresh result. Cache
 within the specified invocation/capture scope; do not claim trial success proves
 determinism or future execution success.
@@ -140,6 +142,7 @@ modes for earlier alpha software.
 | `validator_policy` | string, `retain_existing` or `require_repair` |
 | `bindings` | optional map(ref(`MigrationBinding`)), keyed by handle UUID |
 | `assessment_digest` | string, canonical successful assessment/token digest |
+| `adopted_authority` | optional canonical JSON object with `parent_version` and `migration` UUID for this edge, present on a COW-local adoption record |
 
 | `MigrationSchema` field | Type / value |
 | --- | --- |
@@ -172,6 +175,9 @@ A retained COW binding has equal source/target schemas for immediate impact; it
 does not adopt the parent's new schema. The binding is recorded in the publishing
 parent. A newly created child derives its binding from its creation Version and
 inherited transition path; no rewrite of every older Migration is required.
+An adoption record lives on the COW handle. Its authority coordinate identifies
+a Migration record in a fixed view of the direct parent. Store the coordinate
+as metadata so resolving it can use the parent's fixed view.
 
 | `MigrationApplied` field | Type / value |
 | --- | --- |
@@ -207,11 +213,21 @@ Python. Historical input slots are never overwritten.
 ### 3.3 Canonical bytes, manifests and limits
 
 Persist metadata JSON as UTF-8, no BOM or final newline, compact separators,
-object keys sorted by UTF-8 bytes, non-ASCII characters emitted literally, and
-no untyped JSON numbers. UUIDs are lowercase canonical strings. Counts, changes
+and object keys sorted by the unsigned bytes of their unescaped UTF-8 names.
+Reject invalid UTF-8, unpaired surrogates and duplicate object keys. Escape only
+quotation marks, reverse solidus and the C0 controls. Escape quotation marks and
+reverse solidus as `\"` and `\\`, use `\b`, `\t`, `\n`, `\f`, `\r` for their five
+controls, and use `\u00xx` with lowercase hex for the remaining C0 controls.
+Emit solidus and every other Unicode scalar literally. No untyped JSON numbers
+appear in this encoding. UUIDs are lowercase canonical strings. Counts, changes
 and numeric literals use canonical decimal strings, with no leading plus/zero
-except zero itself. Arrays with semantic ordering retain it; sets sort by UUID
-or existing Core key order. SHA-256 is over those exact bytes, rendered as 64
+except zero itself. Arrays with semantic ordering retain it. ID sets sort
+canonical UUID strings and reject duplicates in persisted input. Module
+manifests sort unique names using unsigned UTF-8 byte order. Read evidence
+sets sort the unsigned bytes of complete canonical rows and deduplicate exact
+repeats. A patch has at most one row for each owner, record, binding and key.
+Reject duplicate semantic keys where an array represents a mapping.
+SHA-256 is over those exact bytes, rendered as 64
 lowercase hex digits. Original script source is stored byte-for-byte as valid
 UTF-8; do not normalize its whitespace or line endings.
 
@@ -227,9 +243,20 @@ UTF-8; do not normalize its whitespace or line endings.
   represented by an absent slot or explicit `null` patch value, never a Value.
 - Graph: an array sorted by concept UUID. Each entry has `concept_id`, `name`,
   `python_name` (string/null), ordered `extends`, and `properties`. Properties
-  sort by `(name,definition UUID)` and include every current PropertyDefinition
-  field, using the typed Value encoding for a default. Capture resolved
+  sort by `(UTF-8 name,definition UUID)` and include every current
+  PropertyDefinition field by its C++ name. Use a boolean for `required`,
+  the stable Core property type name for `type`, and the typed Value encoding
+  for nonmissing defaults. Optional fields without values are JSON null.
+  Capture resolved
   inherited property bindings per actual concept; do not hash names alone.
+- Topology: array sorted by handle UUID. Each entry has `handle`, `parent`
+  (UUID/null), `mode` (`overlay`, `cow` or `root`), `closed` (boolean) and
+  `version` (full Version as above). Record each handle once.
+- Proposal: object whose keys match the normalized MigrationProposal fields.
+  Store `target_graph` as a Graph, `script` as null or a script object with
+  the declared fields, and `adoption` as null or the ordered parent path and
+  Version using the MigrationAdoption field names. Encode digests in lowercase
+  hex. Store the manifest as the canonical text described below.
 - Runtime manifest: object with `runner="gyldan.python_migration.v1"`,
   `implementation` (for example `cpython`), exact `python_version`, `cache_tag`,
   `environment_digest`, and `modules`, a name-sorted array of
@@ -245,7 +272,17 @@ UTF-8; do not normalize its whitespace or line endings.
   effective definition stamps form the digest. `retained` is an array of such
   slot identities with the source value digest, not a new assignment exemption.
 - Patch digest: array of `(record UUID, definition UUID, storage name, typed key,
-  typed value-or-absence, output owner UUID)` rows sorted by record/property/key.
+  typed value-or-absence, output owner UUID)` rows sorted by record UUID,
+  definition UUID, UTF-8 storage name, Core key order, then owner UUID.
+
+The cross-provider golden fixtures must include a literal slash, quote,
+reverse solidus, short-form control, hex-escaped control and non-ASCII text,
+plus reordered/duplicate read evidence. Check normalization of signed-zero
+keys and the distinction among boolean, integer, real and text keys.
+For the tagged text value containing `a/b`, quotation mark, reverse solidus,
+U+000A, U+0001 and U+00E9 in that order, the expected bytes in hex are
+`5b2274657874222c22612f625c225c5c5c6e5c7530303031c3a9225d`. The SHA-256 is
+`f99b73ed8530539c4ff94207ff653aea874c0e774c901aae98da013ea059a2f8`.
 
 Default configurable limits: 1 MiB script UTF-8; 4 MiB per metadata string; 256
 module manifest entries; 64 transition steps per record. Respect any smaller
@@ -293,6 +330,10 @@ struct PythonMigrationScript {
     std::string runtime_manifest;
     MigrationDigest source_digest;
 };
+struct MigrationAdoption {
+    Version parent_version;
+    std::vector<Uuid> path;
+};
 struct MigrationProposal {
     Uuid subject_concept;
     std::string name;
@@ -302,6 +343,7 @@ struct MigrationProposal {
     std::vector<Uuid> input_definitions;
     std::vector<Uuid> output_definitions;
     ValidatorRetention validator_policy;
+    std::optional<MigrationAdoption> adoption;
 };
 struct MigrationReadEvidence {
     Uuid handle;
@@ -370,7 +412,9 @@ class MigrationRunner {
 };
 
 struct MigrationReportRow {
+    Uuid database_uuid;
     Uuid handle;
+    std::string handle_label;
     Version version;
     std::optional<Uuid> record;
     std::optional<Uuid> actual_concept;
@@ -378,6 +422,7 @@ struct MigrationReportRow {
     std::string property;
     std::optional<Key> key;
     std::optional<Uuid> migration;
+    std::optional<Uuid> step;
     MigrationOutcome outcome;
     std::string reason;
     bool blocks_publication;
@@ -390,12 +435,17 @@ using MigrationReportSink = std::function<bool(const MigrationReportRow &)>;
 
 `PreparedMigration` exposes const `proposal()`, `proposal_digest()`,
 `topology_digest()`, and `versions()` (`vector<pair<Uuid,Version>>`).
-`MigrationAssessment` exposes those three digests, `versions()`, `complete()`,
-`eligible()`, `counts()` (outcome/count pairs using uint64), `runtime_digest()`
-and `read_set_digest()`. They own their captured readers, not live-handle
-callbacks. A sink returning false cancels the scan and produces an incomplete,
-ineligible assessment. No report row implies success in the absence of that
-completed summary.
+`MigrationAssessment` exposes `proposal_digest()`, `topology_digest()`,
+`runtime_digest()`, `read_set_digest()`, `versions()`, `complete()`, `eligible()`,
+`counts()` (outcome/count pairs using uint64) and `blocking_count()` (uint64).
+They own their captured readers and carry opaque issuing runtime database and
+publishing endpoint identities. Assessment is bound to the exact prepared
+change. The sink receives each row once in scan order. Returning true continues,
+false stops after counting the delivered row and returns an incomplete,
+ineligible assessment. A raised exception propagates. `eligible()` means that
+the scan is complete and has zero blocking rows. A retained invalid value
+under `retain_existing` therefore increases the repair count without increasing
+the blocking count.
 
 Add these normal-binding operations to HandleProvider/BasicHandle, with Core Py
 equivalents below. Shared pointer parameters retain ownership, not raw borrowed
@@ -408,7 +458,7 @@ void install_migrations();  // requires an existing transaction
 PreparedMigration prepare_schema_change(const MigrationProposal &proposal) const;
 MigrationAssessment check_migrations(const PreparedMigration &prepared,
                                     const MigrationReportSink &sink) const;
-void stage_schema_change(const PreparedMigration &prepared,
+void stage_schema_change(Uuid expected_attempt, const PreparedMigration &prepared,
                          const MigrationAssessment &assessment);
 bool ensure_migrated(Uuid instance);  // requires supplied active transaction
 ```
@@ -464,7 +514,7 @@ class Handle:
     def prepare_schema_change(self, proposal: MigrationProposal) -> PreparedMigration: ...
     def check_migrations(self, prepared: PreparedMigration,
                          report: Callable[[MigrationReportRow], bool]) -> MigrationAssessment: ...
-    def stage_schema_change(self, prepared: PreparedMigration,
+    def stage_schema_change(self, expected_attempt: str, prepared: PreparedMigration,
                              assessment: MigrationAssessment) -> None: ...
     def ensure_migrated(self, instance_id: str) -> bool: ...
 
@@ -489,20 +539,25 @@ class MigrationNew(MigrationOld, Protocol):
     def remove(self, property: str, key: Key = None) -> None: ...
 
 class PersonNames:
-    def migrate(self, old, new):
+    def migrator(self, old, new):
         new.full_name = old.first + " " + old.last
 ```
 
-The protocol methods provide unambiguous raw tagged access; bridge-generated
-class properties provide normal Python scalar/collection/reference conveniences
-for the captured class version. Old collection wrappers and reached source
-records are immutable. Keyed maps preserve `QueryKey` identity, not lossy raw
+The protocol methods are on separate raw views supplied to the host runner.
+The script receives generated records with normal Python field access.
+It can import `migration_view(record)` from `gyldan.migrations` to obtain the
+corresponding raw read or target view with tagged values, typed keys, identity
+and schema. Raw members such as `get`, `set`, `schema` and `uuid` reserve no
+application field names. Attribute reads use the class's usual defaults.
+Raw `get` distinguishes missing slots from stored nulls. Both forms record
+the evidence needed to validate the candidate. Old collection wrappers and
+reached source records are immutable. Keyed maps preserve `QueryKey` identity, not lossy raw
 dict equality between `True`, `1` and `1.0`. Attribute setters on `new` encode
 through existing PropertyValue rules. Identity/context attributes are immutable.
 Source reference traversal resolves only the captured old view; target reference
-values retain UUIDs and are validated in the target view. `new.reference()` is a
-read-only reference lookup in that target capture, not permission to edit a
-second record through the proxy. Its read evidence is included in the batch.
+values retain UUIDs and are validated in the target view. Calling
+`migration_view(new).reference()` looks up a read-only record in that target
+capture. Its read evidence is included in the batch.
 If that target lookup requires another conversion, evaluate it in the same
 candidate context and attach its dependency patch only with the successfully
 validated owner batch. Detect recursive `(record,path)` invocation as
@@ -522,7 +577,7 @@ historical/raw slots (Core CORE-96).
 Every conversion step runs once per `(record, source capture, path, runtime)`
 within its read/transaction context. The loader compiles exact source using
 `<Migration UUID>` as filename, resolves its top-level class, constructs it with
-no arguments and calls `migrator(old, new)`. Non-None return is
+no arguments and calls `instance.migrator(old, new)`. Non-None return is
 `invalid_migration_result`. The runner accumulates actual reads/writes, validates
 the full target, seals its temporary target proxy, then attaches the candidate
 patch/marker. User-visible generated objects wrap validated provider state;
@@ -539,25 +594,55 @@ Core Py implements the provider interface. The approved `gyldan.migrations`
 facade takes the caller's active transaction explicitly for staging.
 
 ```python
+@dataclass(frozen=True)
+class MigrationReport:
+    complete: bool
+    eligible: bool
+    blocking_count: int
+    counts: tuple[tuple[MigrationOutcome, int], ...]
+    token: MigrationAssessment | None
+
+configure_runner(handle, runner=None) -> None    # idle endpoint
 install(handle) -> None                         # existing transaction required
 prepare_schema_change(handle, proposal) -> PreparedMigration
-check_migrations(prepared, *, report=None) -> MigrationAssessment
+check_migrations(prepared, *, report=None) -> MigrationReport
 stage_schema_change(transaction, prepared, token) -> None
 run_migrations(handle, concept) -> int           # existing transaction required
 ```
 
 Normalize the proposed target definition to the provider's `MigrationProposal`
 using the existing concept UUID and Core Py descriptor shapes. A Python
-converter supplies both source text and class name. A compatible schema-only
-change can use the existing definition API without a converter. Preserve its
-connection to any earlier migration path. The prepared change identifies the
-publishing handle used for the scan. The facade's report exposes completion,
-blocking count and the token that carries the eligible provider assessment.
-Without a report sink, collect a summary rather than every value.
+converter supplies both source text and class name. The default validator
+policy is `retain_existing`. A compatible schema-only change can use the
+existing definition API under the rule in §7.2. The prepared change identifies
+the publishing endpoint used for the scan. The facade returns the provider
+assessment in `token` only when `eligible` is true. Without a report sink,
+collect the summary without retaining rows.
+
+For a trusted database, call `configure_runner(handle)` on the idle
+`ObjectHandle` before installing or checking Python migrations. Omission of
+`runner` selects the built-in stored-source runner with its verified host
+runtime identity. Call `install(handle)` inside a normal transaction once
+before preparing changes. Installation is idempotent. On reopen, configure
+the runner on the new idle endpoint before Python conversion or assessment.
+The built-in runner identifies the interpreter, intrinsic Gyldan conversion
+code and declared dependency artifacts through its host resolver. A
+self-contained converter needs no extra module declarations. An application
+that uses additional modules supplies their verified identities through the
+runner's resolver. Unverifiable dependencies refuse certification.
+Fixed and child captures inherit the runner as specified above. Configuration
+does not execute a migration. Rollback undoes a staged change and its
+conversions. Reversal of a committed change is a new, assessed transition
+that preserves history.
 
 Before delegating to the provider's staging operation, verify that the supplied
 transaction is active, belongs to the publishing endpoint, and matches the
-assessed base. The provider still performs its admission checks. Staging
+assessed base. Include all caller-pending edits in source checks. The Python
+facade may flush previously accepted edits using its normal transaction flush
+before delegation, preserving their logical state. Pass the exact expected
+transaction attempt UUID. The provider independently verifies that attempt,
+the database runtime, endpoint, prepared change and assessment before acquiring
+any additional authority. Staging
 returns without committing. The caller ends the supplied transaction.
 `run_migrations` attaches all selected records as one isolated candidate batch
 and returns their converted count. It does not begin/end a transaction.
@@ -590,11 +675,19 @@ a context can be ended explicitly without private backend access.
 | Commit staging/I/O/unknown outcome | Existing StagingIOError, stale session and handle/attempt outcome protocols apply; do not auto-retry conversion or fabricate a second commit receipt. |
 
 The first implementation is single-threaded per endpoint as existing mutable
-handle use; callbacks may perform source-proxy reads but not concurrent lifecycle
-operations on that endpoint. While invoking a converter, provider lifecycle calls
-on its supplied endpoint refuse `migration_transaction_control`. The proxy exposes
-no transaction methods. This enforces PY-102 without granting the converter
-ownership of the outer transaction.
+handle use. A scope established before loading or invoking user Python and
+cleared on every exit rejects reentrant lifecycle and mutation through supported
+Gyldan provider APIs in that callback's synchronous execution context. It
+covers independently opened endpoints and pending mutation on an already
+active transaction, as well as begin, commit, rollback, close and merge.
+Treat a live read that would enlist a writer or attach a candidate as a
+mutation too. Refuse with `migration_transaction_control` before changing any
+provider state. Reads and detached target proxy edits remain available. The
+proxies expose no transaction methods. Apply the scope during assessment,
+live, historical and bulk invocations. This scope governs supported Gyldan API
+reentry, and other clients can still operate concurrently through normal
+admission. Arbitrary execution outside the callback context is governed by
+the host's trust decision in §1.
 
 Ordinary set/remove still requires an active transaction. Before accepting an
 application mutation to an older-epoch record, run `ensure_migrated` in that
@@ -604,11 +697,15 @@ overwrite already accepted target edits. New records with a created-epoch
 marker skip conversion. Runner writes affect only its detached target until
 the candidate validates; they are not recursive public setters.
 
-Closed handles retain their existing read permissions. A closed live handle that
-would need a new conversion writer refuses `migration_requires_write`; an already
-captured historical/transient context can finish without writing. Read-only live
-handles use the same refusal. Assessment explicitly evaluates with detached
-objects even for read-only storage and never calls the ordinary live opener.
+A permanently closed unit retains ordinary read behavior, including live
+overlay inheritance. A read that needs conversion evaluates transiently
+against its one captured view. An endpoint retaining a readable capture after
+commit I/O failure likewise uses that retained capture in a transient context.
+It does not attach anything, reopen a writer or determine the commit outcome.
+A live endpoint in an open unit with read-only storage permissions refuses
+conversion requiring writes with `migration_requires_write`. Assessment uses
+detached objects even for read-only storage and never calls the ordinary live
+opener.
 
 ## 7. Captures, overlays, assessment and publication
 
@@ -633,8 +730,23 @@ than reopening the current handle. A cursor that needs another attachment after
 its owning transaction ended refuses `migration_context_ended`; already owned
 immutable result snapshots retain existing read rules.
 
+Before attaching a complete candidate/dependency batch, compare with the live
+owner attempt and its current target epoch and input provenance. Reuse a
+matching materialization already attached by that attempt, including one
+followed by a target edit. The cursor reads its captured conversion result,
+using the matching conversion baseline when available, and preserves the live
+record's subsequent edits and marker. A journal marker's final writes digest
+is not the conversion baseline. If the batch still requires attachment and
+an intervening relevant logical edit changed a binding, observed input or an
+affected output so that attachment would conflict, refuse
+`migration_capture_changed` before changing the transaction or emitting the
+candidate. An unrelated logical edit permits attachment when the dependencies
+and outputs still match. These checks apply to each record in an atomic
+dependency batch, including target reference reads.
+
 Each migrated candidate actually evaluated by a native predicate stages its
-complete record patch/marker in the same owner transaction, even if filtered out.
+complete record patch/marker in the same owner transaction or reuses an eligible
+materialization, even if filtered out.
 Attach before yielding the converted record. Query/lens iteration creates no
 per-row commit: the whole owner transaction still commits or rolls back together.
 Early cursor close leaves already read/staged records in that transaction, so
@@ -649,6 +761,15 @@ evaluation follows the same successful-read staging rule. Only explicit
 multi-record candidate batch and attaches after the whole run validates.
 Cancellation/errors invalidate only unaccepted candidate wrappers. No capture
 can recursively start a writer while loading its old-schema input.
+
+Lens tracking records effective transition and schema dependencies even when
+no application slot changed. A transition or relevant definition-graph change
+between the old and new captures invalidates reuse for affected selections.
+The first implementation can reevaluate the entire selection and compute its
+delta. Check inherited schema changes against the effective ancestry and
+preserve unchanged COW captures. Both the query and graph paths propagate
+conversion and admission failures. An outward reference lookup or projection
+must not treat such a failure as an ordinary absent value.
 
 Preserve one canonical live Python object per record ID on its owning
 ObjectHandle for migration-aware access. Resolve the target binding before
@@ -671,21 +792,36 @@ records, with nearest-layer UUID deduplication. Check unchanged/missing/default,
 keyed and reference values as well as trial Python outputs. Definition errors,
 unreadable views and cancellation are explicit incomplete/ineligible outcomes.
 Do not keep a writer throughout assessment.
+If the committed source already has a lazy transition, reconstruct that source
+using its saved edges in the detached capture. Use it as the exact input to
+the proposed step, without enlisting an endpoint or staging older conversions.
 
 The assessment token binds normalized proposal and Python source/class/runtime
 digests, schema graph digests, every assessed Version, topology/modes/closure,
 actual read-set digests and complete/eligible flags. It is process-owned evidence
 with pins, not a bearer token accepted from arbitrary JSON. Topology includes
 the publishing ancestry and affected overlay subtree plus relevant COW states.
+Cap the authority of a prepared change and its token to the opaque runtime
+database identity and exact live endpoint that prepared it. Persisted UUIDs,
+matching histories and matching Version pairs do not establish this identity.
+Read-only or fixed preparations can report findings but cannot authorize staging
+on a different writable endpoint. Prepare and assess there to obtain a token
+for publication.
 
 Old input in an overlay is that handle's effective source: local old overrides
 plus exact ancestor values in its binding, not a parent's converted outputs.
 An explicitly assigned output conservatively depends on the entire invocation
 read set; a copied output depends on its individual input slot/binding. Preserve
-inherited output ownership only when source bindings and result match the
-parent; otherwise the output is local. Child-only records stay local. Do not
-copy every inherited compatible value into the child merely to apply a marker.
-COW keeps its captured schema until separately assessed adoption/merge.
+inherited ownership when the transition and output binding agree and the
+effective dependencies resolve to the same source and provenance as the
+parent. Any relevant child override or divergent dependency makes the output
+local. A child-only record is local. A matching inherited output follows the
+parent's authoritative target value or tombstone, including later target
+edits. Its value need not equal a fresh calculation from the old inputs.
+When the parent's target is still virtual, resolve it in the same read capture
+without staging work on the parent. A child marker never copies values for
+bindings that remain inherited. COW handles keep their captured schema until
+separate adoption or merge.
 
 Order Migration records by source/target edges and `depends_on`; reject cycles,
 missing edges, competing output writers without an explicit order, or ambiguous
@@ -701,7 +837,16 @@ Refresh topology, versions and closure under those reservations; any mismatch
 invalidates the token, including newly created/closed children and unrelated
 writes. On an expanded admission set, release extras and retry ordered
 nonblocking acquisition. Do not wait holding an out-of-order destination writer.
-Seal proposal/source bindings and check them again during final preparation.
+At admission compare the caller's pending old-epoch delta with the assessed
+schema and input evidence. Refuse changes that affect captured slots,
+key sets, definition bindings, reference visibility, or the assessed record set,
+including relevant creations. Unrelated pending edits survive. Seal the proposal
+and source against those same dependencies and check the seal during final
+preparation. Post-stage target-schema edits and creations are valid ordinary
+work after their required conversions. Keep them in the target epoch and
+validate them normally. They do not modify the sealed old input. A change
+that does modify the assessed source or prepared graph needs fresh assessment
+and cannot publish through this attempt's old token.
 
 Publish only the destination parent's schema, Migration/snapshots/bindings and
 its own patches/markers in one ordinary journaled commit. No child commit or
@@ -710,6 +855,50 @@ can invalidate the token, including cross-process child creation, merge and
 close; otherwise that publication case remains gated. Overlay reads interpret
 the new parent metadata; COW reads keep their old captured graph. Reopen/replay
 must reconstruct source versions without retained live-process pins.
+
+The ordinary definition API permits a proven compatible schema-only tail
+after the last recorded transition. For the initial direct route, this means
+only adding previously unused fields that are optional or have valid defaults.
+At final preparation compare effective graphs for the publishing view and
+inheriting overlays. All prior bindings, interpretation and validators must
+remain unchanged. Prove that each new binding is unambiguous and has no
+uninterpreted old slot that the new definition could expose. Otherwise require
+the explicit prepare/check/stage workflow. The provider can use a conservative
+proof or refuse when it cannot cover a relevant view. Hold the relevant unit
+authorities for the final proof and publication when other units could change
+that proof. Empty concepts can use
+ordinary definition and creation under the new schema. The compatible tail
+keeps the prior Migration head and materialization epoch. An old record follows
+the exact saved edges through that head and reads the tail's additional fields
+with normal default semantics. A record already at the head needs no conversion,
+marker or write for the tail. A later explicit proposal captures the exact full
+source graph including the tail. Path resolution can cross a verified compatible
+tail between exact stored edges without reinterpreting the earlier converter's
+source or target graphs.
+
+### 7.3 Copy-on-write adoption and merge
+
+COW adoption updates schema and transition authority on the adopting handle.
+It keeps the COW creation data ancestry, including for unrelated inherited
+properties. The explicit adoption proposal names the approved ordered path
+and a fixed committed Version of the direct parent. Preflight verifies the
+parent's immutable edge records and exact changed definition bindings, applies
+their schema changes to the COW candidate, and trials the path against the COW
+source, including local values and subclasses. The path's exact source and
+target bindings must apply to the receiving concept. Refuse ambiguity, local
+binding conflicts, or a definition or reference dependency that cannot be
+represented in the COW view with `migration_dependency_missing` or
+`migration_conflict`.
+
+Publish child-local Migration and schema records for accepted edges, preserving
+the approved code, class, runtime and conversion order, with local snapshots
+and dependency links. Each edge records its parent authority as a coordinate
+under §3.2. Validate it at admission and through journal recovery against the
+parent's committed history. No new value or schema is made visible by changing
+the COW ancestry. The adoption commits only on the child. It has its own
+assessment and guarded publication and cannot retroactively alter a fixed view
+of the child. Descendants inheriting from the child are subject to the normal
+assessment and guard rules.
 
 Use the [per-hop merge rules](MIGRATION_IMPLEMENTATION_PLAN.md#schema-and-record-rules-for-each-merge-hop).
 Validate compatible selected values directly. When conversion is required,
@@ -750,15 +939,15 @@ Required implementation proofs, **not current capabilities**:
 
 | Gate | Concrete acceptance evidence | Owner |
 | --- | --- | --- |
-| G1 old/new/copy | Python class sees old fields through old class, new fields through a distinct target class; compatible scalar/keyed/reference data copies; removed/rebound fields do not; old mutation and aliases are impossible. UUID/concept unchanged. | A + D |
-| Live object and explicit staging | An existing live alias reads an added field after conversion without another lookup. Commit and rollback update aliases as the plan specifies. Staging requires the supplied active transaction on the publishing handle and caller rollback discards the schema and Migration record together. | A + C + D |
-| G2 assessment | Same script executes with detached context; no transaction/writer, journal, marker or recursive current-schema migration, including failure/cancellation and read-only storage. | A |
+| G1 old/new/copy | Python class sees old fields through old class, new fields through a distinct target class; compatible scalar/keyed/reference data copies; removed/rebound fields do not; old mutation and aliases are impossible. UUID/concept unchanged. Generated fields `get` and `uuid` and the separate raw view work in one invocation. | A + D |
+| Live object and explicit staging | An existing live alias reads an added field after conversion without another lookup. Commit and rollback update aliases as the plan specifies. Staging refuses a replaced same-base attempt, different endpoint, or copied database before changing pending work. Caller rollback discards the schema and Migration record together. A default-only tail preserves both materialized and untouched records through reopen. | A + C + D |
+| G2 assessment | Same script executes with detached context; no transaction/writer, journal, marker or recursive current-schema migration, including failure/cancellation and read-only storage. Attempt reentrant writes via another live endpoint and an already active transaction. Verify report context, counts and token visibility under both validator policies and callback cancellation. Check byte-identical canonical digests across providers. | A |
 | G3 transaction | Current read starts none; several migrated reads begin once/reuse; explicit context adopts; no-edit commit persists; rollback and first-read failure cleanup follow section 6. | C + D |
 | G4 real Python native bridge | Native predicate on derived field and lens membership/projection invoke the real stored Python class before testing. Shared Py retains runner/proxy lifetime, acquires/releases GIL correctly and reenters source reads without locks deadlocking. A runner double alone does not pass. | B + D |
-| G5 capture/batch | Many candidates, filtered-out rows, user edits after cursor capture, partial iteration, cancellation and commit/rollback preserve section 7 captures and operation atomicity. Direct/query/lens agree. | B + C + D |
-| G6 guards | Two Shared processes race data/schema writes, new/closed children and ancestor commits against final recheck; reservation prevents stale publication or refuses it. Only parent commits. | C |
-| G7 persistence | Reopen and journal rebuild retain schema snapshots/source bindings; crash/unknown outcome restores both patch/marker or neither; replay never reruns materialized Python. | B + C + D |
-| G8 closure | COW adoption and selected/all merge carry dependencies, reject divergent paths/inputs and publish one destination without changing child. | B + C after G1–G7 |
+| G5 capture/batch | Many candidates, filtered-out rows, later target edits in the same attempt, a changed referenced dependency, partial iteration, cancellation and commit/rollback preserve captures and operation atomicity. A resumed cursor reads its captured baseline and cannot overwrite a later edit or add a duplicate marker. Direct/query/lens agree. Lens advance matches fresh evaluation after lazy reference or projection changes on a parent and inheriting overlay, with unchanged COW as control. | B + C + D |
+| G6 guards | Two Shared processes race data/schema writes, new/closed children and ancestor commits against final recheck. Reservation prevents stale publication or refuses it. An old-input edit pending before staging and a later graph-diverging edit fail the seal; unrelated pending and valid target writes survive. Only the publishing handle commits. | C |
+| G7 persistence | Reopen and journal rebuild retain schema snapshots/source bindings; crash/unknown outcome restores both patch/marker or neither; replay never reruns materialized Python. A closed overlay with different source inputs and an unknown-outcome retained capture with an unread record can read transiently without a new writer. A matching overlay first read inherits a parent's conversion followed by a target edit in the same commit, including after reopen. | B + C + D |
+| G8 closure | COW adoption and selected/all merge carry complete dependencies, reject divergent paths/inputs and publish only their receiving handle. COW adoption uses the local duration override and keeps previously captured unrelated inherited values, even after replay. It preserves the pre-adoption fixed view and makes no changes on the parent. | B + C after G1–G7 |
 
 Four bounded assignments after root freezes this contract:
 
@@ -787,6 +976,5 @@ materialization and G8 integrate afterward. No stream may widen scope because
 its isolated approach fails. Fast syntax-aware checks for touched C-style control
 bodies and explicit conditional boundaries must inspect disabled branches too.
 
-**Phase 0 result:** contract is concrete and ready for root review/freeze.
-No unresolved user-policy question blocks starting the four bounded streams
-after that review. G1–G8 remain implementation gates; none is claimed passed.
+**Phase 0 status:** revised after the first review. A new pair of approvals is
+required before the interface freezes. G1–G8 remain implementation gates.
