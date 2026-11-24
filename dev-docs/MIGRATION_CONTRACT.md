@@ -940,6 +940,21 @@ Keep earlier fixed views intact and preserve ordinary raw reads of removed
 fields whose names have no effective target binding. A stale cursor makes
 no attachment that would overwrite a newer valid target edit (§7.1).
 
+Check structural overlay fallback separately from projecting existing slots.
+For each affected concept and changed storage name, compare the prospective
+effective binding of each inheriting overlay with the bindings of ancestors
+whose new writes at that name can reach it through live overlay links. Refuse with
+`migration_conflict` if the proposal would introduce a path by which an
+ordinary future ancestor write could reach an incompatible overlay binding.
+A shared name or value type alone does not prove compatibility. In particular,
+an empty slot, an empty key set, or tombstones for today's keys do not prove
+a live fallback safe. The initial implementation refuses such a newly
+incompatible path during detached preflight. Recheck it under the same
+publication reservations. Apply the structural check to compatible direct
+schema edits and schema-changing merges as well. COW's fixed parent ancestry
+has no live fallback across its creation boundary. Compatible untouched
+overlay fields keep ordinary inheritance.
+
 At staging, require an existing destination transaction with the token's base.
 Reuse its writer; nonblockingly reserve all other relevant units in UUID order.
 On contention release extra reservations and preserve the caller transaction.
@@ -1061,6 +1076,7 @@ Required implementation proofs, **not current capabilities**:
 | Live object and explicit staging | An existing live alias reads an added field after conversion without another lookup. Commit and rollback update aliases as the plan specifies. Staging refuses a replaced same-base attempt, different endpoint, or copied database before changing pending work. Caller rollback discards the schema and Migration record together. A default-only tail preserves both materialized and untouched records through reopen. | A + C + D |
 | G2 assessment | Same script executes with detached context; no transaction/writer, journal, marker or recursive current-schema migration, including failure/cancellation and read-only storage. Attempt reentrant writes via a second provider endpoint and via warm scalar and collection buffers in an already active facade transaction. Commit that separate transaction and confirm it contains only its prior legitimate edits. Verify report context, counts and token visibility under both validator policies and callback cancellation. Check byte-identical canonical digests across providers. | A |
 | Target projection | Qualify a rebound map with an old-only key and a new assigned key, plus a compatible control field. Qualify A→B→C where B drops a scalar and a keyed name and C reintroduces different definitions. Preflight and attached direct/query/lens reads agree on exclusions, key sets and defaults. Rollback, close, reopen and replay preserve that agreement and the earlier fixed/raw history. An unrepresentable projection refuses without staging. | A + B + D |
+| Live overlay fallback | An overlay has local optional string bindings for an empty scalar and map. A parent proposal would add distinct integer bindings at those names. Preflight refuses the newly incompatible fallback even with no values or keys to mask. Check a guarded publication, a compatible-direct-edit attempt and a schema-changing merge. In the compatible control, later parent scalar and new keyed values inherit and an earlier fixed view stays unchanged. | A + B + C |
 | G3 transaction | Current read starts none; several migrated reads begin once/reuse; explicit context adopts; no-edit commit persists; rollback and first-read failure cleanup follow section 6. | C + D |
 | G4 real Python native bridge | Native predicate on derived field and lens membership/projection invoke the real stored Python class before testing. Shared Py retains runner/proxy lifetime, acquires/releases GIL correctly and reenters source reads without locks deadlocking. A runner double alone does not pass. | B + D |
 | G5 capture/batch | Many candidates, filtered-out rows, later target edits in the same attempt, a changed referenced dependency, partial iteration, cancellation and commit/rollback preserve captures and operation atomicity. A resumed cursor reads its captured baseline and cannot overwrite a later edit or add a duplicate marker. Direct/query/lens agree. Lens advance matches fresh evaluation after lazy reference or projection changes on a parent and inheriting overlay, with unchanged COW as control. | B + C + D |

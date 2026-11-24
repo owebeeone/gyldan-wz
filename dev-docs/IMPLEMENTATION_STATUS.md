@@ -47,7 +47,13 @@ shared gap in effective reads at reused storage names. Safety also found an
 ambiguity in recovery with descendant assessment evidence. The
 [correction](MIGRATION_CONTRACT-Redesign-RemPlan.md) specifies projection
 masks, replay dependency boundaries and the public runner clear operation.
-Both axes must verify the correction.
+The [Consistency re-verdict](MIGRATION_CONTRACT-Redesign-ReviewConsistency-2.md)
+approved that correction at `c9891770c4eb2284e9520910bdb822a1530f062b`.
+The [Safety re-verdict](MIGRATION_CONTRACT-Redesign-ReviewSafety-2.md) confirmed
+both original Safety fixes and found that an initially empty slot could
+hide a future incompatible parent fallback. The
+[second correction](MIGRATION_CONTRACT-Redesign-RemPlan-2.md) adds the
+structural fallback refusal. Both axes must verify the final revision.
 
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
