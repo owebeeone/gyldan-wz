@@ -63,10 +63,10 @@ implementation plan. Executable feature qualification is pending.
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
 | Phase 0 shared gate | Accepted at `038f0e9` | Implement and qualify read-only preflight first. |
-| A — authoring/assessment | Waiting for contract freeze; not launched | Python loader/facade, detached proposal/scan/report/token; G1/G2. |
-| B — effective reads/metadata | Waiting for contract freeze; not launched | Core shapes/runner, Engine reader/copy/provenance/query capture/replay, Memory; G4/G5/G7. |
-| C — transactions/publication | Waiting for contract freeze; not launched | Origin/adoption, implicit lifecycle, atomic batches/guards, Shared recovery; G3/G5/G6/G7. |
-| D — bridge/conformance | Waiting for contract freeze; not launched | Core Py/Shared Py callback/proxies, ObjectHandle integration and independent reference cases; G1/G3/G4/G5/G7. |
+| A — authoring/assessment | Phase 1 active | Qualify Python authoring, committed capture, detached scan and reports. |
+| B — effective reads/metadata | Core contracts and encoding verified | Read-through conversion, native query capture and replay follow preflight. |
+| C — transactions/publication | Gated on preflight and live conversion | Qualify guarded caller-owned publication and Shared recovery. |
+| D — bridge/conformance | Phase 1 active | Qualify Core Py, Shared Python bridge and reference assessment. |
 | COW local migration and merge | Waiting for basic read/publication gates | G8 birth-view, local chain, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -76,8 +76,97 @@ been demonstrated necessary. Real Python native-query/capture, cross-process
 guard and recovery proofs are pending; publication remains gated on them.
 
 The plan, contract, reviews and status record the Phase 0 work. Migration
-preflight, live conversion, guarded publication, the focused rollback and replay
-pass, bulk conversion, COW local migration and merge qualification are pending.
+preflight is in qualification. Live conversion, guarded publication, the
+focused rollback and replay pass, bulk conversion, COW local migration and
+merge qualification follow in that order.
+
+## Phase 1 read-only preflight
+
+Windows Core built successfully. All 54 Core unit tests passed. The three
+migration encoding and callback tests plus the source rules check passed
+after rebuilding with the integration include-order regression.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-core/build/r1-011-Windows --config Debug --target core_tests --parallel 2
+gyldan-core/build/r1-011-Windows/tests/Debug/core_tests.exe
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-core/build/r1-011-Windows \
+  -C Debug --output-on-failure -R "^(MigrationEncoding|MigrationCallbacks)[.]|SourceRules"
+```
+
+The first installed Shared preflight run passed the public Python field split
+from a read-only endpoint, the failing overlay validator under both policies,
+and the default-only proposal without materializing a value (3/3). In that
+environment existing Shared session-lifetime, history, rollback and reopen
+checks passed 6 tests with 1 skip. Final provider qualification uses the
+settled Phase 1 source.
+
+
+The Windows Engine Release checks passed 7/7, including the installed package
+consumer. The Memory facade and source rules passed 2/2. The Memory migration
+test compared the committed Versions and captured journal before and after
+assessment. Engine uses the existing `gyldan-json` package to validate
+canonical native manifests.
+
+```bash
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --parallel 2 \
+  --target gyldan_engine_migration_test gyldan_engine_database_test \
+  gyldan_engine_replay_test gyldan_engine_transaction_test gyldan_engine_model_view_test
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows \
+  -C Release --output-on-failure \
+  -R "^engine[.](migration|database|replay|transaction|model_view)$|^Engine[.]SourceRules$|^Consumer[.]package$"
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release \
+  --target gyldan_memory_database_test --parallel 2
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-memory/build/release-Windows \
+  -C Release --output-on-failure -R "^memory[.]database$|Memory[.]SourceRules"
+```
+
+The combined Core Py, reference-provider and Python object suites passed 293
+tests with 1 skip before the final reference scope case was added. The final
+migration-focused run passed 24 tests, including that additional case.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-core-py/tests/test_migration_identity.py gyldan-python/tests/test_migration_runner.py
+```
+
+The installed Shared preflight, bridge, lifetime, history, rollback and reopen
+suite passed 10 tests with 1 skip. The separate environment uses the Python
+dependencies from the existing migration baseline and the current member
+sources. Build fixtures and environment are under the ignored build directory.
+
+```bash
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-env"
+python -m venv --without-pip "$suite_env"
+cp -R "$suite_root/migration-baseline-env/Lib/site-packages/." "$suite_env/Lib/site-packages/"
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-shared-py/build/native --config Debug --target _native shared_py_fixture --parallel 2 || exit
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-env"
+suite_site="$suite_env/Lib/site-packages"
+cp -R gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$suite_site/" || exit
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$suite_site" || exit
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py \
+  gyldan-shared-py/tests/test_migration_bridge.py \
+  gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \
+  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen
+```
+
+Preflight is ready for independent code review. It checks current committed
+schemas without publishing or starting a writer. Previously published lazy
+chains depend on the live-conversion and metadata work in the next gate.
 
 ## Existing behavior baseline
 
