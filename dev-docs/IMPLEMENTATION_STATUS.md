@@ -8,8 +8,10 @@ The operator [accepted Phase 2 for record-local live conversion](#phase-2-operat
 after independent GO verdicts on the Reference frozen-boundary corrections.
 [Phase 4 bulk conversion is accepted](#phase-4-acceptance) at `cae596d`.
 [Phase 5 COW and direct-parent merge is accepted](#phase-5-acceptance) at
-`948bacc` after both independent re-verdicts reported GO. Final platform
-qualification is pending.
+`948bacc` after both independent re-verdicts reported GO.
+[Final Raspberry Pi qualification passed](#raspberry-pi-release-qualification)
+on the same locked member revisions. The requested alpha migration
+qualification is complete.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -74,7 +76,7 @@ implementation plan. Executable feature qualification is pending.
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
 | C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 accepted at `cae596d`. | |
-| D — bridge/conformance | Phases 1–5 accepted in the supported record-local scope. | Finish final platform qualification. |
+| D — bridge/conformance | Phases 1–5 accepted in the supported record-local scope. Windows and Raspberry Pi qualified. | |
 | COW local migration and merge | Phase 5 accepted at `948bacc` | |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -87,7 +89,9 @@ and publication recovery passed targeted Windows checks.
 The focused Phase 3 rollback and replay pass, Phase 4 bulk conversion,
 and Phase 5 COW local migration and per-hop merge are accepted. All three
 plan examples passed on Reference and installed Windows Shared Python.
-Raspberry Pi qualification remains pending.
+Raspberry Pi Release on external XFS passed 183 tests with seven skips
+and no failures or errors. Cross-record converter reads remain outside
+the supported alpha scope under the operator decision.
 
 ## Phase 1 read-only preflight
 
@@ -1921,7 +1925,12 @@ IDs, values and receiving receipt through read-only reopen and forced
 journal replay. The last-key merge passed in 207.44 seconds and recovered
 its exact receiving values and receipts on reopen. The field split,
 default-only addition and failing-validator installed cases passed in
-181.35, 105.82 and 101.23 seconds, respectively.
+181.35, 105.82 and 101.23 seconds, respectively. The compatible-tail and
+collision check passed in 174.65 seconds, and the valid empty-output
+check in 89.26 seconds. The lazy overlay replay, nested receiving merge
+and three-edge COW replay controls passed in 343.67, 450.24 and 387.19
+seconds. The three ordinary merge cases passed in 11.43 seconds.
+Overall, the exact installed Windows qualification passed 13 tests.
 
 ```bash
 suite_root=gyldan-shared-py/build/native
@@ -1948,6 +1957,49 @@ pub="$tests/test_migration_publication_integration.py"
 "$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_default_only_tail_keeps_the_applied_epoch_and_record_history"
 "$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_validator_tightening_refuses_strict_and_retains_existing_overlay"
 ```
+
+### Raspberry Pi Release qualification
+
+The full installed Shared Python suite passed on the Raspberry Pi at
+`c703ea5cc6966f3d9efecb5ec95aaf714a408655`, the documentation acceptance
+commit with the same locked members as the reviewed Phase 5 source.
+The configuration used Linux ARM64, GCC 14.2.0, Python 3.13.5 and a
+Release build with Unix Makefiles. The locked source, build, wheel
+preparation, installed environment and test fixtures used the external
+XFS volume. All four pytest processes reused the same installed wheels
+and used separate fixtures and pytest temporary directories. The
+controller verified installed package origins, the native extension
+bytes and generator provenance before collecting tests.
+
+| Process | Collected | Passed | Skipped |
+| --- | ---: | ---: | ---: |
+| 1 | 48 | 45 | 3 |
+| 2 | 48 | 47 | 1 |
+| 3 | 47 | 46 | 1 |
+| 4 | 47 | 45 | 2 |
+| **Total** | **190** | **183** | **7** |
+
+There were zero failures and errors. Configure, build and wheel
+preparation took 585.629 seconds. The parallel pytest stage took
+125.181 seconds. The installed extension SHA-256 was
+`c094c241784f5d17f2917d995fcf5166aeca9bdf8c87dba4a40c3adabbf4addc`.
+The source snapshot digest was
+`08c6b188bdfcc587998de8fb496a6c25b4db6aafaabcaf0425611d4971f13066`.
+
+Commands from the workspace root in Git Bash used the configured private
+GCI Raspberry Pi profile and the local qualification controller.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 gyldan-gci/.venv/Scripts/python.exe .gwz/migration-rpi-qualification/controller.py --dry-run --expected-root c703ea5cc6966f3d9efecb5ec95aaf714a408655
+PYTHONDONTWRITEBYTECODE=1 gyldan-gci/.venv/Scripts/python.exe .gwz/migration-rpi-qualification/controller.py --run --expected-root c703ea5cc6966f3d9efecb5ec95aaf714a408655
+```
+
+The local [qualification summary](../.gwz/migration-rpi-qualification/runs/20261125-181716-g9q0exst/summary.json)
+and [worker log](../.gwz/migration-rpi-qualification/runs/20261125-181716-g9q0exst/rpi.log)
+record the exact remote configure, build and four pytest commands, wheel
+and fixture hashes, shard durations and JUnit results. The controller
+exited zero. No further implementation or qualification is open in the
+agreed record-local scope.
 
 ## Existing behavior baseline
 
