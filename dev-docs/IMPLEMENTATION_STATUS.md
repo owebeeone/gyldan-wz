@@ -2,7 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 accepted on `main` for alpha. Phase 1 preflight is in remediation.**
+**Current state: Phase 0 accepted on `main` for alpha. The second Phase 1 correction is qualified locally and awaiting review.**
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -202,10 +202,64 @@ sources. It covers verified execution provenance, report truth conversion,
 copied-target dependency reads, and preserving error attribution when a
 converter catches an invalid assignment and later raises a separate error.
 
-The corrected call paths change Shared admission and mutation boundaries.
-The fresh Code and State reviews will re-run the original counterexamples
-on the same committed remediation tuple. Live conversion follows Phase 1
-acceptance.
+The combined Python regression on the first remediation passed 306 tests
+with 1 skip. Use the same validator and source environment above:
+
+```bash
+gyldan-shared-py/build/native/migration-preflight-env/Scripts/python.exe \
+  -m pytest -q -p no:cacheprovider gyldan-python/tests gyldan-core-py/tests gyldan-test-py/tests
+```
+
+The fresh [Code](MIGRATION_PREFLIGHT-ReviewCode-2.md) and
+[State](MIGRATION_PREFLIGHT-ReviewState-2.md) reviews returned NO-GO at
+`d7bde6b3563b5418884335d68ddc9e3e33fec8ab`. They verified the original recovery
+and mutation counterexamples, and independently found that Shared could
+misattribute a fresh converter failure to a previously caught assignment.
+They also found unverified package-child imports, differing reference read
+evidence and runtime reasons, and refusal of a supported cold callback read.
+The [second remediation plan](MIGRATION_PREFLIGHT-RemPlan-2.md) tracks all
+five corrections. Live conversion follows Phase 1 acceptance.
+
+The second correction passed the Windows tests below. Native and reference
+assessments produced byte-identical canonical read sets for reference
+acquisition alone (14 rows) and with explicit schema reads (16 rows). Tests
+also covered the named runtime/dependency refusal, an independent error with
+the same reason as a caught assignment, and healthy callback reads before
+ordinary child admission on both read-only and writable Shared peers.
+
+Core passed 54 tests and the focused CTest selection passed 4. Memory and
+native Shared each passed 2. The Engine Release selection passed 7 using the
+same targets and commands as the first correction. Installed Shared Debug
+passed 20 tests with 1 platform skip. The combined Python suites passed 321
+tests with 1 skip.
+
+```bash
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-corrected-env"
+python -m venv --without-pip "$suite_env"
+cp -R "$suite_root/migration-baseline-env/Lib/site-packages/." "$suite_env/Lib/site-packages/"
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-shared-py/build/native --config Debug --target _native shared_py_fixture --parallel 2 || exit
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-corrected-env"
+suite_site="$suite_env/Lib/site-packages"
+cp -R gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$suite_site/" || exit
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$suite_site" || exit
+cmp gyldan-shared-py/src/gyldan_shared/_migration.py "$suite_site/gyldan_shared/_migration.py" || exit
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \n  gyldan-shared-py/tests/test_migration_preflight_integration.py \n  gyldan-shared-py/tests/test_migration_bridge.py \n  gyldan-shared-py/tests/test_session_lifetime.py \n  gyldan-shared-py/tests/test_history_binding.py \n  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \n  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen
+```
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+Independent Code and State re-reviews remain the Phase 1 gate.
 
 ## Existing behavior baseline
 
