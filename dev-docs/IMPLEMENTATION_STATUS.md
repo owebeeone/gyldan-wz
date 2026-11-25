@@ -3,7 +3,7 @@
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
 **Current state: Phases 0 and 1 accepted on `main` for alpha. Phase 2 live conversion is active.**
-The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
+The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
 
@@ -342,6 +342,86 @@ The originating [Code](MIGRATION_PREFLIGHT-ReviewCode-4.md) and
 [State](MIGRATION_PREFLIGHT-ReviewState-4.md) reviewers reported GO
 on the same root and member tuple. Acceptance covers read-only
 preparation and detached assessment. Phase 2 qualifies live conversion.
+
+## Phase 2 live conversion
+
+The native transaction path stages converted slots and their local receipt
+in one journal batch. Internal materialization preserves the captured
+logical revision. The overlay transaction test verifies that a value equal
+to an inherited value and an explicit tombstone both establish local
+ownership, and that a failed multi-slot candidate attaches nothing.
+
+Engine's committed fixture test exercises an explicit transaction, rollback
+of two converted reads, an expired lazy cursor, adoption of an implicit
+attempt, a later target-field edit, and fresh replay without a runner.
+Replay retains the edited committed value, keeps the old history, and
+leaves the other record unapplied. The reference provider and detached
+Engine tests also cover a three-step path, independent target-reference
+dependencies, and reuse of an accepted dependency result.
+
+Windows Core passed 54 tests and its focused CTest selection passed 4.
+Engine Release passed the nine selections below, including the installed
+package consumer. Memory Release passed its two selections. The Memory
+regression exposed a missing closed-session guard on cached fixed reads.
+The guard was restored and both Memory selections then passed.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R "^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$"
+```
+
+Use the same Core and Memory build and test commands in Phase 1 above.
+
+The final combined Python suite passed 358 tests with 1 skip. This
+includes outward graph failure propagation in the Core Python fallback
+and the Reference named `schema_changed` refinement. A separate focused
+live and preflight run passed 42. The Reference real-Python probe confirmed
+that a held alias gained the converted fields, retained object identity
+and converted again after rollback while its earlier fixed view kept the
+source value.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider \n  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \n  gyldan-python/tests/test_live_migration_objects.py
+```
+
+The frozen Windows Shared Python Debug stage passed six live tests. The
+installed provider verified stored Python with caller-owned transactions,
+lazy query attachment, lens rollback, named converter failures, and close
+while a converter is parked. Forced journal rebuild restored the committed
+value and receipt with the exact schema and stored source. The rolled-back
+receipt and value remained absent. Shared bridge, lifetime, history and
+native query regressions passed 11 tests with 1 Windows skip.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-live-phase2-settled"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_root/migration-preflight-env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_live_binding.py -k "not rebuild"
+"$suite_root/migration-preflight-env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_live_binding.py::test_native_rebuild_replays_only_committed_migration_values_and_receipts
+"$suite_root/migration-preflight-env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph
+```
+
+The Phase 2 candidate uses committed schema and Migration records from
+private test fixtures. Code and State review govern the transition to
+guarded publication.
 
 ## Existing behavior baseline
 
