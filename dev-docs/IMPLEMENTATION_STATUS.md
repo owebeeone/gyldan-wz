@@ -466,9 +466,16 @@ removal, old-source capture and forced child replay case. The malformed and
 mismatched runtime, structured target validation and named graph refusal
 selection passed all three tests. The provider and preflight regression
 selection passed 13 tests with one Windows skip.
-Five earlier live controls also passed on the fresh stage. The isolated
-forced root journal replay rerun was in progress when this candidate was
-settled for review.
+The isolated forced root replay passed. The fresh [Code](MIGRATION_LIVE-ReviewCode-2.md)
+and [State](MIGRATION_LIVE-ReviewState-2.md) reviews verified all ten live
+cases and closed all original findings on root
+`ef932e88a2f011b75a9f2f4f7bdd8cbb96cdab87` with lock blob
+`9aa5ce4919e97ffc890e35f51d3106826fc0453c`. Both returned NO-GO on new
+bounded defects. State reproduced a wrong old reference value that persisted
+through reopen, and a Reference receipt inaccessible through the existing
+keyed-store API. Code reproduced a wrong untouched target-reference value in
+both fresh and accepted dependency projections. The [second remediation plan](MIGRATION_LIVE-RemPlan-2.md)
+records the required closures.
 
 ```bash
 cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
@@ -505,6 +512,73 @@ the implementation gates.
 
 ```bash
 gyldan-gci/.venv/Scripts/gyldan-gci.exe probe --repo gyldan-shared-py --platforms rpi
+```
+
+### Phase 2 second remediation qualification
+
+Reference now uses the ordinary handle-local keyed-store encoding for
+converted and created receipts. The combined Python suite passed 382 tests
+with one skip using the combined command above. With the same environment,
+add the absolute Reference test directory to `PYTHONPATH` for the review's
+focused probes. This run passed all 68 tests.
+
+```bash
+export PYTHONPATH="$PYTHONPATH;$(cygpath -aw gyldan-test-py/tests)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq \
+  -p no:cacheprovider --tb=short .gwz/liver2-state/test_reference_receipt_store.py \
+  .gwz/liver2-state/test_attest_reference.py .gwz/liver2-state/test_nested_birth_reference.py \
+  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-python/tests/test_live_migration_objects.py
+```
+
+The Windows Engine Release selection passed 9/9 and Memory Release passed
+2/2 using the commands above. The focused Engine migration-read and
+source-rule selections also passed 2/2. The detached case verifies fresh and accepted target projection,
+an earlier exact target after warming the terminal path, unchanged causal
+old reads, and a keyed tombstone retaining its producing step.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release \
+  --target gyldan_engine_migration_read_test --parallel 2
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release \
+  --output-on-failure -R '^engine[.](migration_read)$|^Engine[.]SourceRules$'
+```
+
+The final installed Windows Shared Debug stage passed the fresh and
+accepted target-reference case, the late nested overlay with exact old
+binding through forced child replay, the two independently committed
+edges with an inherited applied prefix and a local later-epoch edit,
+and isolated forced root replay (4/4). The broader provider and preflight
+selection above passed 13 tests with one Windows skip using this final
+stage and `-q --tb=short`. The preview stage also passed three existing
+overlay, query and replay cases with
+`-k "overlay_preserves or query_materializes or rebuild_replays_only"`.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-live-remediation-2-final"
+rm -f "$suite_root/_native.dir/Debug/module.obj" \
+  "$suite_root/shared_py_fixture.dir/Debug/native_fixture.obj"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+live_tests=gyldan-shared-py/tests/test_migration_live_binding.py
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_target_reference_uses_captured_untouched_fields"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_late_nested_overlay_replays_exact_inherited_binding"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_nested_overlay_composes_a_two_edge_path_after_local_edit"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_rebuild_replays_only_committed_migration_values_and_receipts"
 ```
 
 ## Existing behavior baseline
