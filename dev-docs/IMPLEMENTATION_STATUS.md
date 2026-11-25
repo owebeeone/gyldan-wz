@@ -8,7 +8,8 @@ and overrode the final NO-GO verdicts for that scope. The operator approved
 proceeding with explicit caller-owned guarded publication. The Phase 3 final
 review reported NO-GO on a Reference writer reservation past a frozen COW
 boundary. The operator authorized a focused correction and a new review.
-The correction passed its focused tests. Phase 3 acceptance is pending.
+The original writer issue is closed on both review axes. A related closure
+flag fix passed focused tests and awaits independent re-verdicts.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -72,7 +73,7 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 focused correction tested | Await independent verdicts on the Reference writer reservation fix. |
+| C — transactions/publication | Phase 3 frozen-closure correction tested | Await independent verdicts on the Reference closure evidence. |
 | D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 focused Reference qualification passed. | Finish Phase 3 acceptance before later gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
@@ -82,7 +83,7 @@ host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication guards
 and publication recovery passed targeted Windows checks. The focused Reference
-correction is pending a new review.
+closure correction is pending independent re-verdicts.
 
 The focused Phase 3 rollback and replay pass is complete. Bulk conversion,
 COW local migration and per-hop merge remain pending Phase 3 acceptance.
@@ -1355,7 +1356,7 @@ Tests verify that the overlay commits its empty detachment while the frozen
 root retains its unrelated writer, that a live writer still causes contention,
 and that versions, fixed views and reopened state retain the frozen root.
 A guarded stage and commit also succeeds while the frozen root holds its writer.
-The combined source suite and the two review verdicts are pending.
+The combined source suite and both verdicts are recorded in the next section.
 
 ```bash
 export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
@@ -1364,6 +1365,37 @@ export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python
 source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
 "$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "overlay_detachment_reserves_only or contended_reservations or current_committed_topology or does_not_reserve_retained_cow"
 "$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+### Reference frozen-closure correction and re-review
+
+The [Code review](MIGRATION_PUBLICATION-ReviewCode-5.md) reported GO on
+`1aa2ec00eec493a9cd5a1aced4fb7566c6e20a12` with lock blob
+`ce29c952cbc83ca7b3fc6a9a58e54e84a311b7b5`. It reproduced independent
+root and overlay commits in both corrected Reference and installed Shared.
+The combined source suite passed 445 tests with one skip in 143.36 seconds.
+The [State review](MIGRATION_PUBLICATION-ReviewState-5.md) closed the
+writer-contention case and reproduced one related Reference seal defect.
+Closing a root beyond the COW boundary changed its current closure flag
+while its captured Version remained the same. Reference refused the
+publication. Shared closed the root, committed the local Migration and
+reopened with the same captured coordinates.
+
+The [closure correction](MIGRATION_PUBLICATION-RemPlan-5.md) snapshots
+ancestor closure with the COW birth view. Both pre-stage and final seal
+checks use that evidence. On the prior source the new cases reproduced
+`migration_token_stale` after preflight and after staging. The corrected
+selection passed 11 checks, including the case where the root was already
+closed at COW creation, plus true live contention and stale topology controls.
+The combined source suite and focused independent re-verdicts are pending.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "uses_frozen_ancestor_closure or overlay_detachment_reserves_only or current_committed_topology or contended_reservations or guarded_overlay_publication_uses_the_same_frozen_boundary"
 "$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
 ```
 

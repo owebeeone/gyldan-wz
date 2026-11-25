@@ -258,7 +258,7 @@ members:
     path: gyldan-test-py
     source_id: src_gyldan_test_py
     source_kind: git
-    commit: 63376fff6e29806b1d8f6f60baa7efb9349f76c5
+    commit: 3523effd37175b286e9db2fb6443c0d4efccee97
     branch: main
     detached: false
     dirty: false
