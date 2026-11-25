@@ -5,9 +5,11 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
 and overrode the final NO-GO verdicts for that scope. The operator approved
-proceeding with explicit caller-owned guarded publication. Phase 3 bounded cleanup has
-passed both empty-concept checks on the corrected installation. The
-independent re-verdicts and remaining installed regressions are pending.
+proceeding with explicit caller-owned guarded publication. Phase 3 is blocked
+after final review. State reported GO on rollback, reopen and replay.
+Code reported NO-GO because an unrelated writer beyond a frozen copy-on-write
+boundary can abort a valid Reference overlay edit. The bounded review loop is
+exhausted. Further Phase 3 remediation requires an operator decision.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -71,20 +73,21 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 bounded cleanup tested | Obtain independent re-verdicts on competing Migration heads and ordinary empty-concept detachment. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. | Finish the installed Phase 3 regressions, then complete later gates and final platform qualification. |
+| C — transactions/publication | Phase 3 NO-GO at `1169050` | Reference writer reservation crosses a frozen COW boundary. Further remediation awaits an operator decision. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 Windows checks passed apart from the targeted Reference parity finding. | Resolve the Phase 3 verdict before later gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
 host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Installed native query, capture and live
-conversion replay results are recorded below. Cross-process publication guards and publication recovery have passed
-targeted Windows checks. The final guarded-publication verdict is pending.
+conversion replay results are recorded below. Cross-process publication guards
+and publication recovery passed targeted Windows checks. The final verdict is
+NO-GO on Reference writer reservation across a frozen COW boundary.
 
-The active and next gates are guarded publication, its focused rollback and replay
-pass, bulk conversion, and COW local migration and per-hop merge. Final
-examples and Raspberry Pi qualification also remain pending.
+The focused Phase 3 rollback and replay pass is complete. Bulk conversion,
+COW local migration and per-hop merge remain pending Phase 3 acceptance.
+Final example qualification and Raspberry Pi qualification also remain pending.
 
 ## Phase 1 read-only preflight
 
@@ -1237,8 +1240,12 @@ The exact installed Shared Python build passed both new closure cases.
 The competing-head case passed in 251.76 seconds and the detachment case
 passed in 174.76 seconds, including fixed access, reopen and journal
 rebuild. The default-only, failing-validator and stale-token cases passed
-all three checks in 220.36 seconds. The remaining installed regressions
-and the two independent re-verdicts are pending.
+all three checks in 220.36 seconds. The installed field-split, external
+input overlay and populated inheritance cases passed three checks in
+618.80 seconds. The cross-process and related refusal cases passed five
+checks in 421.44 seconds. All 13 installed publication tests passed. The
+separate provider selection passed 26 tests in 332.31 seconds with one
+Windows skip for the unavailable `resource` module.
 
 The native extension SHA-256 is
 `d2a28e51b22ef3b89638e0002f0889d0c7676368f1e49a71aca9ab8c5b7a2d5c`.
@@ -1273,6 +1280,39 @@ shared_tests=gyldan-shared-py/tests
 
 The earlier candidate counterexamples used the same first two pytest
 commands with `stage="$suite_root/migration-publication-remediation-2-final"`.
+
+### Phase 3 final re-review and stop
+
+Final verdict for guarded publication on `main` for alpha is **NO-GO** at
+workspace `11690500672823d94a5ff9a856df832978d34acf` with lock blob
+`4d5851fa210af4da381bdad06d87edd3216487a5`. Both reviewers closed the
+previous ordinary admission findings. The [State re-review](MIGRATION_PUBLICATION-ReviewState-4.md)
+reported GO and independently verified the installed competing-head
+and empty-detachment cases and the field-split rollback, reopen, and
+forced-replay case. The field-split witness verified both live aliases
+inside the caller's transaction, stable fixed views, removal of rolled-back
+conversion state, and exact recovery of the two definitions, stored Python
+Migration, and committed conversion and receipt. The report records the
+independent commands and times.
+
+The [Code re-review](MIGRATION_PUBLICATION-ReviewCode-4.md) reported one
+new bounded P2. Publish a Migration on the root and make an existing empty
+concept inherit it. Create a COW child from that root state, then a live
+overlay under the COW child. In the overlay, remove the inheritance edge
+in an ordinary transaction while the root holds an unrelated record write
+in a second transaction. Reference also tries to reserve the frozen root
+and returns `WriterBusy`. The overlay version and edge remain unchanged.
+Installed Shared commits the overlay edit while the root writer is active.
+Only the overlay advances and it still reads the original root data through
+the COW birth view after the root writer commits. The affected operation
+uses a record-local Migration and ordinary transactions.
+
+The review loop's two remediation rounds and additional bounded cleanup
+are complete. Phase 3 remains unaccepted. Further work awaits an operator
+decision on a focused Reference writer-selection correction and re-review.
+The proposed closure keeps frozen ancestry in the evidence, excludes it
+from current writer reservations, and verifies that a genuinely live
+ancestor can still cause contention. No later gate has started.
 
 ## Existing behavior baseline
 
