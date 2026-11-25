@@ -4,8 +4,9 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
-and overrode the final NO-GO verdicts for that scope. Guarded publication
-is the next implementation gate.
+and overrode the final NO-GO verdicts for that scope. The operator approved
+proceeding with explicit caller-owned guarded publication. Phase 3 is in
+independent review after Windows provider qualification.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -69,8 +70,8 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Next gate | Qualify guarded caller-owned publication, then run the focused rollback and replay pass. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. | Qualify guarded publication and subsequent gates with installed Shared Python and Reference. |
+| C — transactions/publication | Phase 3 candidate qualified on Windows | Complete independent Code and focused State review. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 Windows Shared Python and Reference tests passed. | Complete subsequent gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -80,7 +81,7 @@ been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication
 guards and publication recovery still require qualification.
 
-The next gates are guarded publication, its focused rollback and replay
+The active and next gates are guarded publication, its focused rollback and replay
 pass, bulk conversion, and COW local migration and per-hop merge. Final
 examples and Raspberry Pi qualification also remain pending.
 
@@ -724,6 +725,172 @@ this as a known unsupported behavior. A converter that reads another
 record has no guarantee of correct or consistent results. The operator
 added no enforcement requirement or implementation gate for this
 limitation.
+
+## Phase 3 guarded publication
+
+The operator approved proceeding on `main` for alpha. The application prepares
+and assesses the change without a write transaction. The application then
+stages the exact proposal and eligible assessment into its own active attempt
+and chooses whether to commit or roll back. Live reads convert on demand after
+publication when a record needs a published transition. Reads leave commit and
+rollback with the caller. Cross-record converter reads remain outside the
+supported scope under the Phase 2 decision.
+
+The candidate binds staging to the original runtime endpoint, committed base,
+assessment and transaction attempt. It holds ordinary unit writer authority
+over the live receiving topology, checks versions, physical generations and
+pending source effects, and seals the approved graph. The publisher stages
+schema changes and the exact Migration record in one journal batch. Staged
+class metadata is visible for affected existing concepts in the caller's
+attempt. Fixed views and other sessions keep their captured schema. Compatible
+direct additions keep the existing Migration head and record epoch.
+
+### Windows Core and initial Engine qualification
+
+Core Debug passed 54 tests and four migration encoding, callback and source-rule
+checks. Initial Engine Release qualification passed all three checks, including
+an explicit caller attempt, an overlay observer and a journal rebuild. The
+full release regression is tracked separately below.
+
+```bash
+cmake_dir="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-core/build/r1-011-Windows --config Debug --target core_tests --parallel 2
+gyldan-core/build/r1-011-Windows/tests/Debug/core_tests.exe
+"$cmake_dir/ctest.exe" --test-dir gyldan-core/build/r1-011-Windows -C Debug --output-on-failure -R '^(MigrationEncoding|MigrationCallbacks)[.]|SourceRules'
+"$cmake_dir/cmake.exe" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_migration_metadata_test --parallel 2
+"$cmake_dir/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R '^engine[.]database$|^engine[.]migration_metadata$|^Engine[.]SourceRules$'
+```
+
+### Windows Shared authority qualification
+
+Shared Debug passed all five tests. The subprocess checks used the same
+catalog authority as normal unit writes, child creation, closure and both merge
+roles. A held reservation blocked these operations on the protected units.
+The unrelated unit could write, and the protected operations succeeded once the
+reservation was released.
+
+```bash
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-shared/build/attempt-inline-debug-Windows --config Debug --target shared_native_process_test shared_authority_test shared_native_factory_test shared_native_open_test --parallel 2
+"$cmake_dir/ctest.exe" --test-dir gyldan-shared/build/attempt-inline-debug-Windows -C Debug --output-on-failure -R '^(shared\.(authority|native_process|native_factory|native_open)|SourceRules)$'
+git -C gyldan-shared diff --check
+```
+
+### Windows Engine and Memory regression
+
+Engine Release passed all nine checks. The database case covers query-schema
+scope and journal replay in addition to staging and rollback. The ordinary
+transaction, model-view and replay suites and the installed package check also
+passed. Memory Release passed both the provider database and source-rule checks.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-publication-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R '^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$'
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-publication-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R '^memory[.]database$|Memory[.]SourceRules'
+```
+
+### Windows Reference and Python qualification
+
+The focused source run passed 101 tests. It covered a caller-owned field
+split through held objects, default-only publication, strict and retaining
+validator policies, exact runtime and attempt checks, topology reservations,
+pending-source refusals, compatible direct tails, rollback and reopen. A
+separate Core Py and Python facade run passed all 193 tests, including six
+staging cases for buffered edits, callback guards and staging-I/O cleanup.
+The complete Reference, Core Py and Python source suites passed 420 tests
+with one skip.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-core-py/tests gyldan-python/tests
+export PYTHONPATH="$PYTHONPATH;$(cygpath -aw gyldan-test-py/tests)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider --tb=short \
+  gyldan-test-py/tests/test_reference_migration_publication.py gyldan-test-py/tests/test_live_migration.py \
+  gyldan-test-py/tests/test_migration_preflight.py gyldan-python/tests/test_migration_publication.py \
+  gyldan-python/tests/test_live_migration_objects.py
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+### Windows installed Shared Python qualification
+
+The installed field split passed with exact stored Python source, class,
+source snapshot and target snapshot. Held aliases refreshed within the caller
+attempt. The independent observer stayed on the old schema until commit.
+Runtime attestation rejected a changed environment during final preparation.
+Reopen and forced replay preserved the committed conversion and its Migration
+record and omitted both the rejected publication and rolled-back conversions.
+
+The default-only tail, validator tightening and stale-token group passed all
+three tests. The two-process group passed both tests. Changes to descendant
+writes and child creation or closure invalidated an earlier assessment. The
+publisher's reservations excluded those operations while staged and released
+them after rollback or commit. With an overlay as publisher, a competing
+ancestor write invalidated the prior assessment and was separately blocked
+while staging held the ancestor's authority. Only the publishing overlay
+advanced its own version.
+
+The overlay case initially exposed a stale Shared Python cache entry that survived an
+implicit conversion rollback. Its pre-attachment capture identity could match
+the idle view again. The Shared reading bridge now keeps the reported capture
+identity and withholds that reusable cache token. Its internal tokens also
+distinguish reads that can attach from fixed and committed-only reads. The
+external-input case passed. After rollback, both held aliases refreshed from
+7 to 8 on retry. The committed local value and exact receipt survived a later
+parent assignment to 99, read-only reopen and forced child replay without a
+runner. An untouched field continued to inherit the parent's new value.
+Ordinary current readings retained cache reuse. All seven Phase 3 Shared
+Python tests passed.
+
+One preview-process run refused an ordinary publisher transaction with
+`journal_missing` before the staging call. The preview rerun and final
+descendant and ancestor checks passed without that refusal.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-publication-verified"
+rm -f "$suite_root/_native.dir/Debug/module.obj" "$suite_root/shared_py_fixture.dir/Debug/native_fixture.obj"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+publication_tests=gyldan-shared-py/tests/test_migration_publication_integration.py
+"$native_python" -m pytest -q --showlocals --tb=short -p no:cacheprovider \
+  "$publication_tests::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --showlocals --tb=short -p no:cacheprovider \
+  "$publication_tests::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+"$native_python" -m pytest -q --showlocals --tb=short -p no:cacheprovider "$publication_tests" \
+  -k "default_only_tail or validator_tightening or stale_tokens"
+"$native_python" -m pytest -q --showlocals --tb=short -p no:cacheprovider "$publication_tests" \
+  -k "across_processes or cross_process_descendant or reserves_the_live_ancestor"
+```
+
+The rebuilt native extension SHA-256 is
+`69a585972b7278b7fe52bd2e218cfb34167c28b557d19059b4aedbcc94f42caa`.
+The replay fixture SHA-256 is
+`2edb4a9b7a44de5b6413844875ac07c2f22e14c65273989b397dbbfab4bac004`.
+The installed package trees matched their sources byte for byte after testing.
+
+The existing bridge, session lifetime, history, query and provider-preflight
+regressions passed 21 tests with one Windows skip using the same installation.
+
+```bash
+"$native_python" -m pytest -xq --tb=short -p no:cacheprovider \
+  --basetemp "$suite_root/migration-publication-regression-provider-tmp" \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py
+```
 
 ## Existing behavior baseline
 
