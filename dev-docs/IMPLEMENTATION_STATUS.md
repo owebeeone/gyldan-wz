@@ -649,6 +649,64 @@ live_tests=gyldan-shared-py/tests/test_migration_live_binding.py
   "$live_tests::test_native_ancestor_receipt_requires_unchanged_earlier_reference_input"
 ```
 
+The same installed stage passed the remaining 13 live cases and the
+provider and preflight selection passed 21 tests with one Windows skip.
+Together the six live selections passed 16/16. The staged Python packages,
+native extension and fixture matched the exact submitted sources or binary
+outputs.
+
+```bash
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider "$live_tests" \
+  -k "migration_vocabulary or query_materializes or lens_reads or failed_native_conversion"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider "$live_tests" \
+  -k "close_withdraws or runtime_refusals or validation_failures or propagate_invalid_migration"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider "$live_tests" \
+  -k "target_reference_uses_captured_untouched_fields or rebuild_replays_only_committed or overlay_preserves_current_edits or late_nested_overlay_replays or nested_overlay_composes"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py
+```
+
+### Phase 2 final review stop
+
+**Phase 2 is NO-GO on `main` for GyldanDB alpha.** The final
+[Code](MIGRATION_LIVE-ReviewCode-4.md) and
+[State](MIGRATION_LIVE-ReviewState-4.md) reviews closed the previous three
+findings and returned NO-GO on root
+`8944cd187a81615129abc779b6666be56f86dee8` with lock blob
+`2cb3455bb349eb138e0de909f3f161625946c25c`.
+
+| Open finding | Independently reproduced result |
+| --- | --- |
+| Code P2-11 | An unrelated terminal pending edit causes Shared to refuse a cursor reusing an accepted earlier prefix with `migration_capture_changed`. The earlier observation and caller attempt still match. |
+| Code P2-12 | Shared accepts an ancestor's suffix receipt without proving the predecessor under the receiving overlay's source. The overlay inherits 125 where its own path yields 4200. |
+| State P2-4 | Both providers lose the causal input of an earlier detached producer in a dependent receipt. The overlay inherits 185 where its own path yields 245. The State reviewer classified the loss of exact producer association as architectural. |
+| State P2-5 | Both providers omit an observed retained target-reference field from receipt eligibility. The overlay inherits 2 where its own path yields 70. |
+| State P2-6 | Shared opens an overlay writer for an unchanged effective key observation when an unrelated key already has an absent tombstone. |
+
+The lane owner independently reproduced Code P2-11 on the same installed
+stage in 57.77 seconds, using the environment above with the absolute
+Shared test directory appended to `PYTHONPATH`.
+
+```bash
+export PYTHONPATH="$PYTHONPATH;$(cygpath -aw gyldan-shared-py/tests)"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  .gwz/liver4-root/test_prefix_terminal_edit.py::test_cursor_reuses_earlier_target_after_unrelated_terminal_edit
+```
+
+The review-loop remediation allowance has been exhausted. Reopening
+Phase 2 requires an operator decision on a revised causal-evidence
+design. That design must preserve the physical capture for each
+observation and prove inherited receipt chains through their exact
+predecessors and detached producers. The State review identifies a
+route to investigate using existing exact receipts and histories.
+Read-only preflight remains accepted at its recorded tuple. Guarded
+publication, its focused rollback and replay gate, bulk conversion,
+COW local migration and per-hop merge, final examples, and Raspberry Pi
+qualification remain open.
+
 ## Existing behavior baseline
 
 Commands are from the workspace root in Git Bash. These check the starting
