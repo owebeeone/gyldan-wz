@@ -5,8 +5,8 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
 and overrode the final NO-GO verdicts for that scope. The operator approved
-proceeding with explicit caller-owned guarded publication. The first Phase 3
-remediation passed Windows provider qualification and is in independent
+proceeding with explicit caller-owned guarded publication. The second
+Phase 3 remediation passed Windows qualification and is in independent
 re-review.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
@@ -71,7 +71,7 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 first remediation qualified on Windows | Obtain independent closure on the corrected tuple. |
+| C — transactions/publication | Phase 3 second remediation qualified on Windows | Obtain independent closure on the corrected ordinary inheritance case. |
 | D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Corrected Phase 3 Windows Shared Python and Reference tests passed. | Complete later gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
@@ -1081,6 +1081,100 @@ The corrected native extension SHA-256 is
 `a8eec88e1195461144989426513536a68d375eb2d91c5013f893e75ce2c419b5`.
 The replay fixture SHA-256 is
 `98eb898f948f35a630b606d039cedf01738a0ffbd82e2fb26e4d4e9d7a73201d`.
+
+The corrected installation also passed the 26-test provider and live
+regression command above, with one Windows skip. It used the same selector
+and environment with `stage="$suite_root/migration-publication-remediation-settled"`.
+
+### Phase 3 first re-review and second remediation
+
+The [Code](MIGRATION_PUBLICATION-ReviewCode-2.md) and
+[State](MIGRATION_PUBLICATION-ReviewState-2.md) reviewers closed all original
+findings on `2633cf647b5c4d0a495a4fa4bd167c5afd134d11`. The State reviewer
+independently repeated the corrected field-split and overlay rollback and
+replay checks, including the exact schema, accepted receipt and discarded
+state. Both reviewers returned NO-GO on a new bounded issue. An ordinary
+`extends` write could commit a new migrated ancestor for an already
+populated concept. Its old record then failed with `schema_changed` on
+current access and reopen. The fixed pre-edit view remained readable.
+
+The [second remediation](MIGRATION_PUBLICATION-RemPlan-2.md) checks existing
+concepts against both receiving graphs. Its focused tests cover direct and
+indirect inheritance, preservation of the existing record through replay,
+and ordinary extensions for unrelated or initially empty concepts.
+
+The Engine case keeps existing records in their original migration epoch,
+preserves their fixed and replayed values after a refused extension, and
+allows the first record to be created before or after a valid extension in
+one ordinary transaction. An overlay created after the stored transition
+also keeps its own new record current through journal replay. Windows
+Engine Release passed nine checks. Memory Release and Shared Debug passed
+two checks each.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-publication-remediation-2-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R '^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$'
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-publication-remediation-2-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R '^memory[.]database$|Memory[.]SourceRules'
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-shared/build/attempt-inline-debug-Windows --config Debug --target shared_native_fault_test --parallel 2 >gyldan-shared/build/attempt-inline-debug-Windows/migration-publication-remediation-2-build.log 2>&1 &&
+  "$cmake_dir/ctest.exe" --test-dir gyldan-shared/build/attempt-inline-debug-Windows -C Debug --output-on-failure -R '^(shared\.native_fault|SourceRules)$'
+```
+
+Reference passed seven focused inheritance cases and 113 migration and
+facade checks. The combined source run passed 432 tests with one skip.
+The focused cases include an older record owned only by a
+receiving overlay, an indirect change with the same flattened fields, and
+both creation orders on an initially empty class in a root or late overlay.
+The same current reads and reopened views left the handles idle.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+reference_tests=gyldan-test-py/tests/test_reference_migration_publication.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short "$reference_tests" -k "unproven or empty_concept"
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short "$reference_tests" \
+  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-python/tests/test_migration_publication.py gyldan-python/tests/test_live_migration_objects.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short \
+  gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+The installed Shared test reproduced the successful invalid commit against
+the first remediation. All 11 corrected installed publication tests passed.
+The new case preserves the original record and relationship state through
+live and fixed access, read-only reopen and forced replay. Its ordinary
+nonmigrating extension and empty root and late-overlay controls also passed.
+The corrected installation uses the same build and
+environment commands as the preceding qualification, with
+`stage="$suite_root/migration-publication-remediation-2-final"`.
+The rebuilt extension SHA-256 is
+`01b4979f0a2a9fa12bde7836c9a4c6cb032a2d9a7987fe2a71efe00777e22eca`.
+The replay fixture SHA-256 is
+`c8d3fa2952646a2d11af0aa2fc0c7664aa3b965df34a8484b2ce123c068230ad`.
+Both binaries and all four Python package trees matched the build
+outputs or member sources byte for byte.
+
+```bash
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_ordinary_inheritance_refuses_an_unproved_migration_for_existing_records"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "cross_process_descendant or reserves_the_live_ancestor"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "read_only_live_migration_refusal or committed_local_overlay_head or ordinary_overlay_schema_commit"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "default_only_tail or validator_tightening or stale_tokens"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_live_binding.py \
+  -k "late_nested_overlay_replays or nested_overlay_composes"
+```
 
 ## Existing behavior baseline
 
