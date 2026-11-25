@@ -6,7 +6,8 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance).
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
-Phase 4 bulk conversion passed provider qualification and awaits review.
+Phase 4 bulk conversion and its receipt-recovery correction passed
+provider qualification. The focused independent re-verdicts are pending.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -70,7 +71,7 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 provider qualification passed. | Obtain the independent bulk conversion verdicts. |
+| C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 recovery correction tested. | Obtain independent re-verdicts on receipt recovery and the public docs. |
 | D — bridge/conformance | Phases 1–3 accepted in the supported record-local scope. | Qualify bulk conversion, then COW, merge and the final platforms. |
 | COW local migration and merge | Pending bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
@@ -1479,7 +1480,7 @@ passed in 280.08 seconds. The caller-alias field split, rollback and replay
 control passed in 138.79 seconds. The external-input overlay recovery and
 replay control passed in 258.45 seconds. The installed provider selection
 passed 26 tests with one Windows skip in 272.58 seconds.
-Two independent Phase 4 verdicts are pending.
+The independent verdicts and remediation are recorded below.
 
 ```bash
 cmake_path="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
@@ -1510,6 +1511,115 @@ pub="$shared_tests/test_migration_publication_integration.py"
   "$shared_tests/test_migration_live_binding.py::test_native_lens_reads_migrated_membership_and_projection_then_rolls_back" \
   "$shared_tests/test_migration_live_binding.py::test_migration_vocabulary_uses_the_callers_transaction_and_reopens"
 ```
+
+### Phase 4 initial review and receipt recovery correction
+
+At `cb471af1d92ecffcbaf95beccede88dc9962361e` the independent
+[Code and Surface review](MIGRATION_BULK-ReviewCode.md) reported GO.
+It reran 53 source tests and the Engine database executable and verified
+the public call with both supported concept selectors. The
+[State review](MIGRATION_BULK-ReviewState.md) independently repeated the
+installed Shared bulk, rollback and replay witness and reported one bounded
+NO-GO for commit-time journal failure recovery.
+
+An attempt that converts a record and then edits an owned output refreshes
+the receipt's digest during commit. A definite journal append failure
+there occurred before a change number was selected for publication. The
+generic pre-publication failure path released the attempt without its
+staging error context or journal repair. The targeted Engine test
+reproduced the missing context on the initial candidate. The
+[correction](MIGRATION_BULK-RemPlan.md) uses the same attempt-scoped
+staging recovery as an ordinary write. Code's public documentation finding
+is included in the same package. Corrected verification follows.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test --parallel 2 >gyldan-engine/build/release-Windows/migration-bulk-receipt-baseline.log 2>&1 &&
+  gyldan-engine/build/release-Windows/tests/Release/gyldan_engine_database_test.exe bulk-receipt-staging-fault
+```
+
+The direct Engine fault witness passed after the correction. It checks
+the original cause and caller attempt, a rollback-only state at the
+unchanged Version, sticky acknowledgment, and same-session repair before
+a fresh bulk attempt. Engine Release passed all nine checks in 60.17
+seconds. Memory Release passed both checks in 1.04 seconds.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-bulk-remediation-build.log 2>&1 &&
+  gyldan-engine/build/release-Windows/tests/Release/gyldan_engine_database_test.exe bulk-receipt-staging-fault &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R "^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$"
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-bulk-remediation-build.log 2>&1 &&
+"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R "^memory[.]database$|Memory[.]SourceRules"
+```
+
+The Python [package walkthrough](../gyldan-python/README.md) and callable
+help explain concept name and same-handle object selection, descendant
+coverage, the count, and explicit commit and rollback. The Reference
+README example passed install, assessment, guarded publication, rollback,
+retry, and the committed zero-count case. The existing diagnostics example
+compiled. The following command runs the exact example checks.
+
+```bash
+export ASTICHI_LOWER_ENGINE=python
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+python_path=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$python_path" -m pydoc gyldan.migrations.run_migrations &&
+"$python_path" - <<'PY'
+from pathlib import Path
+import re
+
+from gyldan.migrations import run_migrations
+
+path = Path("gyldan-python/README.md")
+examples = re.findall(r"\x60{3}python\n(.*?)\n\x60{3}", path.read_text(encoding="utf-8"), re.S)
+assert len(examples) == 3
+book_example, migration_example, diagnostics_example = [
+    compile(code, str(path), "exec") for code in examples
+]
+exec(book_example, {})
+print("README object and query example passed")
+scope = {}
+exec(migration_example, scope)
+handle = scope["handle"]
+assert scope["note"].text == "First draft" and not handle.in_transaction()
+with handle.transaction():
+    assert run_migrations(handle, "Note") == 0
+print("README migration example passed: rollback, retry, commit and committed no-op")
+print("README diagnostics example compiles")
+PY
+git -C gyldan-python diff --check
+```
+
+The Shared native fault test forced a physical partial append while
+commit was refreshing the receipt digest. The error retained its phase,
+cause and original attempt. The root returned to its pinned base while
+a separate child committed. Acknowledgment preserved the original error.
+Same-session repair and retry committed a fresh receipt, and journal-only
+replay kept the accepted receipt and prior history. The failed receipt
+and padding write were absent. The native fault and source checks passed
+two tests in 113.61 seconds. The physical outcome check ran after repair
+made the torn journal readable. The Engine witness checks the immediate
+attempt outcome in its owner.
+
+```bash
+native_root=gyldan-shared/build/attempt-inline-debug-Windows
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build "$native_root" --config Debug --target shared_native_fault_test --parallel 2
+"$cmake_dir/ctest.exe" --test-dir "$native_root" -C Debug --output-on-failure -R '^(shared\.native_fault|SourceRules)$'
+```
+
+Rebuilding the installed Shared sequence above with
+`stage="$suite_root/migration-bulk-remediation-verified"` produced
+extension SHA-256 `5cf0856804d521f30773a97ff1f12fb45f0d6606e38b4a932fccc85954fc4a6d`
+and fixture SHA-256 `403d12405a63ff4844dc7a28e1a5ddb5992d14b9c6d6817e3d8035fcfe9a42f5`.
+All four installed Python package trees matched their tracked sources.
+The same four pytest commands passed the bulk witness in 258.78 seconds,
+the field-split rollback and replay control in 118.90 seconds, the overlay
+reopen and replay control in 235.63 seconds, and 26 provider checks with
+one Windows skip in 250.98 seconds.
 
 ## Existing behavior baseline
 
