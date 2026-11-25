@@ -6,8 +6,8 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance).
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
-Phase 4 bulk conversion and its receipt-recovery correction passed
-provider qualification. The focused independent re-verdicts are pending.
+[Phase 4 bulk conversion is accepted](#phase-4-acceptance) at `cae596d`.
+Phase 5 covers COW local chains and per-hop merge.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -71,9 +71,9 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 recovery correction tested. | Obtain independent re-verdicts on receipt recovery and the public docs. |
-| D — bridge/conformance | Phases 1–3 accepted in the supported record-local scope. | Qualify bulk conversion, then COW, merge and the final platforms. |
-| COW local migration and merge | Pending bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
+| C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 accepted at `cae596d`. | |
+| D — bridge/conformance | Phases 1–4 accepted in the supported record-local scope. | Qualify COW, merge and the final platforms. |
+| COW local migration and merge | Phase 5 next | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -82,9 +82,9 @@ been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication guards
 and publication recovery passed targeted Windows checks.
 
-The focused Phase 3 rollback and replay pass is complete. Bulk conversion,
-COW local migration, per-hop merge, final example qualification and
-Raspberry Pi qualification remain pending.
+The focused Phase 3 rollback and replay pass and Phase 4 bulk conversion
+are accepted. COW local migration, per-hop merge, final example qualification
+and Raspberry Pi qualification remain pending.
 
 ## Phase 1 read-only preflight
 
@@ -1620,6 +1620,21 @@ The same four pytest commands passed the bulk witness in 258.78 seconds,
 the field-split rollback and replay control in 118.90 seconds, the overlay
 reopen and replay control in 235.63 seconds, and 26 provider checks with
 one Windows skip in 250.98 seconds.
+
+### Phase 4 acceptance
+
+**Phase 4 accepted at `cae596d4c968daeab8316ac8d2b60cff4e7917ad` with
+lock blob `faee82959d18a47382e2f6b0c0d6c78e9573b5c4` on `main` for alpha.**
+Both the independent [Code](MIGRATION_BULK-ReviewCode-2.md) and
+[State](MIGRATION_BULK-ReviewState-2.md) re-reviews reported GO on the same
+clean tuple. Code ran the public README examples, pydoc, 53 focused Python
+tests and the Engine fault selector. State independently reran the Engine
+counterexample and Shared physical partial-append and replay tests.
+The Shared checks passed two tests in 104.87 seconds.
+
+Acceptance covers caller-controlled bulk conversion and its rollback,
+reopen, replay and definite staging-failure recovery in the supported
+record-local scope. Later COW and merge qualification remains Phase 5.
 
 ## Existing behavior baseline
 
