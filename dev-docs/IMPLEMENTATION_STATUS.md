@@ -3,13 +3,10 @@
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
-The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
-and overrode the final NO-GO verdicts for that scope. The operator approved
-proceeding with explicit caller-owned guarded publication. The Phase 3 final
-review reported NO-GO on a Reference writer reservation past a frozen COW
-boundary. The operator authorized a focused correction and a new review.
-The original writer issue is closed on both review axes. A related closure
-flag fix passed focused tests and awaits independent re-verdicts.
+The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance).
+[Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
+after independent GO verdicts on the Reference frozen-boundary corrections.
+Phase 4 bulk conversion is next.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -73,21 +70,20 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 frozen-closure correction tested | Await independent verdicts on the Reference closure evidence. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 focused Reference qualification passed. | Finish Phase 3 acceptance before later gates and final platform qualification. |
-| COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
+| C — transactions/publication | Phase 3 accepted at `5c1fb11` | Phase 4 explicit bulk conversion in the caller's transaction. |
+| D — bridge/conformance | Phases 1–3 accepted in the supported record-local scope. | Qualify bulk conversion, then COW, merge and the final platforms. |
+| COW local migration and merge | Pending bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
 host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication guards
-and publication recovery passed targeted Windows checks. The focused Reference
-closure correction is pending independent re-verdicts.
+and publication recovery passed targeted Windows checks.
 
 The focused Phase 3 rollback and replay pass is complete. Bulk conversion,
-COW local migration and per-hop merge remain pending Phase 3 acceptance.
-Final example qualification and Raspberry Pi qualification also remain pending.
+COW local migration, per-hop merge, final example qualification and
+Raspberry Pi qualification remain pending.
 
 ## Phase 1 read-only preflight
 
@@ -1388,7 +1384,8 @@ checks use that evidence. On the prior source the new cases reproduced
 `migration_token_stale` after preflight and after staging. The corrected
 selection passed 11 checks, including the case where the root was already
 closed at COW creation, plus true live contention and stale topology controls.
-The combined source suite and focused independent re-verdicts are pending.
+The combined source suite passed 448 tests with one skip in 130.41 seconds.
+The independent re-verdicts are recorded below.
 
 ```bash
 export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
@@ -1398,6 +1395,27 @@ source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
 "$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "uses_frozen_ancestor_closure or overlay_detachment_reserves_only or current_committed_topology or contended_reservations or guarded_overlay_publication_uses_the_same_frozen_boundary"
 "$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
 ```
+
+### Phase 3 acceptance
+
+**Phase 3 accepted at `5c1fb11b963e0fde45853302e876899ee37276a1` with lock
+blob `4f3d7e66c231ed520810b5852baedf546649de37` on `main` for alpha.**
+The independent [Code](MIGRATION_PUBLICATION-ReviewCode-6.md) and
+[State](MIGRATION_PUBLICATION-ReviewState-6.md) reviewers both reported GO
+on the same clean tuple. They closed the frozen-ancestor lifecycle finding
+and retained the original two-writer parity closure. Code verified nested
+COW birth closure, ordinary layering and unsupported multi-parent migration
+refusal. State independently repeated the original after-stage witness,
+verified valid closure before birth and after preflight, and confirmed
+stale assessment and contention for a live boundary writer. The State
+report also retains the verified native rollback, reopen and journal
+replay evidence for the unchanged Shared installation.
+
+Acceptance covers explicit caller-owned schema and exact Migration
+publication and the record-local live conversion and recovery scope.
+Cross-record callback reads remain an unsupported known limitation.
+Explicit bulk conversion, COW local chains and per-hop merge, final
+examples and Raspberry Pi qualification remain pending.
 
 ## Existing behavior baseline
 
