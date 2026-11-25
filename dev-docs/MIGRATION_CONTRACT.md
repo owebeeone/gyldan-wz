@@ -526,7 +526,8 @@ MigrationAssessment check_migrations(const PreparedMigration &prepared,
                                     const MigrationReportSink &sink) const;
 void stage_schema_change(Uuid expected_attempt, const PreparedMigration &prepared,
                          const MigrationAssessment &assessment);
-bool ensure_migrated(Uuid instance);  // requires supplied active transaction
+bool ensure_migrated(Uuid instance);  // requires an active transaction
+std::size_t run_migrations(const Uuid &concept_id);  // requires an active transaction
 ```
 
 `set_migration_runner` is endpoint-scoped and refuses during an active
@@ -583,6 +584,7 @@ class Handle:
     def stage_schema_change(self, expected_attempt: str, prepared: PreparedMigration,
                              assessment: MigrationAssessment) -> None: ...
     def ensure_migrated(self, instance_id: str) -> bool: ...
+    def run_migrations(self, concept_id: str) -> int: ...
 
 class MigrationRunner(Protocol):
     def runtime_manifest(self) -> str: ...
@@ -717,8 +719,9 @@ transaction attempt UUID. The provider independently verifies that attempt,
 the database runtime, endpoint, prepared change and assessment before acquiring
 any additional authority. Staging
 returns without committing. The caller ends the supplied transaction.
-`run_migrations` attaches all selected records as one isolated candidate batch
-and returns their converted count. It does not begin/end a transaction.
+`run_migrations` selects records of the concept and its descendants in one
+captured view. It attaches all newly converted records as one isolated batch and
+returns their count. The caller owns transaction begin, commit and rollback.
 The proposed `schema_change` context can build a detached proposal through the
 same API. Publication remains an explicit step in the caller's transaction.
 

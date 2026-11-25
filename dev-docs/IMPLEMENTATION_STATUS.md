@@ -6,7 +6,7 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance).
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
-Phase 4 bulk conversion is next.
+Phase 4 bulk conversion passed provider qualification and awaits review.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -70,7 +70,7 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 accepted at `5c1fb11` | Phase 4 explicit bulk conversion in the caller's transaction. |
+| C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 provider qualification passed. | Obtain the independent bulk conversion verdicts. |
 | D — bridge/conformance | Phases 1–3 accepted in the supported record-local scope. | Qualify bulk conversion, then COW, merge and the final platforms. |
 | COW local migration and merge | Pending bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
@@ -1416,6 +1416,100 @@ publication and the record-local live conversion and recovery scope.
 Cross-record callback reads remain an unsupported known limitation.
 Explicit bulk conversion, COW local chains and per-hop merge, final
 examples and Raspberry Pi qualification remain pending.
+
+## Phase 4 bulk conversion
+
+Phase 4 adds `run_migrations(handle, concept)` to the Python facade and the
+corresponding provider operations. It resolves a concept and its descendants
+in one caller capture. The provider evaluates the whole batch and then
+attaches the conversions and receipts together. It returns the number of
+newly converted records. The caller owns commit and rollback.
+
+The new Engine, Reference and installed Shared witnesses use a failure on
+a later selected record. They check that none of the explicit run's work
+attaches on failure while an earlier successful read and ordinary edit
+remain in the same transaction. They also check retry, zero-count repeat,
+derived record identity, rollback, and recovery of committed outputs.
+
+The Windows Core Debug build passed all 61 CTests in 12.91 seconds after
+rebuilding both test targets. The initial run had one manifest failure
+from the stale manifest helper, which the clean rebuild corrected.
+Memory Release passed both database and source checks in 0.95 seconds.
+Core Py and the Python facade passed 193 tests in 15.44 seconds. The
+extended source migration selection passed 130 in 34.46 seconds. The
+final Reference, Core Py and Python suite passed 449 with one skip in
+170.22 seconds. Engine Release passed all nine selected checks in 47.10
+seconds. Shared Debug passed its native-fault and source checks in 28.03
+seconds. The initial Engine test was corrected to compare the attempt
+fields and to inject the named migration fault expected by the witness.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-core/build/r1-011-Windows --config Debug --target core_tests core_manifest_dump --parallel 2 >gyldan-core/build/r1-011-Windows/phase4-bulk-core.log 2>&1 && "${cmake_path%/*}/ctest.exe" --test-dir gyldan-core/build/r1-011-Windows -C Debug --output-on-failure
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-bulk-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R "^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$"
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-bulk-build.log 2>&1 &&
+"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R "^memory[.]database$|Memory[.]SourceRules"
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-shared/build/attempt-inline-debug-Windows --config Debug --target shared_native_fault_test --parallel 2 >gyldan-shared/build/attempt-inline-debug-Windows/migration-bulk-build.log 2>&1 &&
+  "$cmake_dir/ctest.exe" --test-dir gyldan-shared/build/attempt-inline-debug-Windows -C Debug --output-on-failure -R '^(shared\.native_fault|SourceRules)$'
+```
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider gyldan-core-py/tests gyldan-python/tests
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py gyldan-python/tests/test_migration_publication.py gyldan-python/tests/test_live_migration_objects.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+The installed native candidate rebuilt both the extension and replay fixture.
+The extension SHA-256 is
+`ec7cc4cb972d158c60623b8e3010353f4f06bb1044d14123eec313b0f630da74`.
+The fixture SHA-256 is
+`8d91bb226337046604e5a12fe621fd1378dadd04ba2dd9275919fffe7c84e66f`.
+Both artifacts and all four Python package trees matched their build outputs
+or member sources byte for byte. The installed stored-Python bulk witness
+passed in 280.08 seconds. The caller-alias field split, rollback and replay
+control passed in 138.79 seconds. The external-input overlay recovery and
+replay control passed in 258.45 seconds. The installed provider selection
+passed 26 tests with one Windows skip in 272.58 seconds.
+Two independent Phase 4 verdicts are pending.
+
+```bash
+cmake_path="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-bulk-verified"
+rm -f "$suite_root/_native.dir/Debug/module.obj" "$suite_root/shared_py_fixture.dir/Debug/native_fixture.obj"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+shared_tests=gyldan-shared-py/tests
+pub="$shared_tests/test_migration_publication_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$shared_tests/test_migration_bulk_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$shared_tests/test_migration_bridge.py" "$shared_tests/test_session_lifetime.py" \
+  "$shared_tests/test_history_binding.py" "$shared_tests/test_migration_preflight_integration.py" \
+  "$shared_tests/test_core_provider.py::test_combined_reading_cache_view_and_transaction_revision" \
+  "$shared_tests/test_core_provider.py::test_close_rejects_retained_handles_cursors_and_cached_values" \
+  "$shared_tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph" \
+  "$shared_tests/test_migration_live_binding.py::test_native_query_materializes_filtered_candidates_as_the_cursor_advances" \
+  "$shared_tests/test_migration_live_binding.py::test_native_lens_reads_migrated_membership_and_projection_then_rolls_back" \
+  "$shared_tests/test_migration_live_binding.py::test_migration_vocabulary_uses_the_callers_transaction_and_reopens"
+```
 
 ## Existing behavior baseline
 
