@@ -2,7 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 accepted on `main` for alpha. The final bounded preflight correction is qualified locally and awaiting review.**
+**Current state: Phases 0 and 1 accepted on `main` for alpha. Phase 2 live conversion is active.**
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -63,10 +63,10 @@ implementation plan. Executable feature qualification is pending.
 | Work | State | Next bounded assignment after contract freeze |
 | --- | --- | --- |
 | Phase 0 shared gate | Accepted at `038f0e9` | Implement and qualify read-only preflight first. |
-| A — authoring/assessment | Phase 1 active | Qualify Python authoring, committed capture, detached scan and reports. |
-| B — effective reads/metadata | Core contracts and encoding verified | Read-through conversion, native query capture and replay follow preflight. |
+| A — authoring/assessment | Phase 1 accepted | Carry detached assessment through stored transition chains once their read path is available. |
+| B — effective reads/metadata | Phase 2 active | Qualify transactional read-through conversion, native query capture and replay. |
 | C — transactions/publication | Gated on preflight and live conversion | Qualify guarded caller-owned publication and Shared recovery. |
-| D — bridge/conformance | Phase 1 active | Qualify Core Py, Shared Python bridge and reference assessment. |
+| D — bridge/conformance | Phase 1 accepted | Qualify live records and transaction ownership with installed Shared Python and Reference. |
 | COW local migration and merge | Waiting for basic read/publication gates | G8 birth-view, local chain, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -75,10 +75,9 @@ host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Real Python native-query/capture, cross-process
 guard and recovery proofs are pending; publication remains gated on them.
 
-The plan, contract, reviews and status record the Phase 0 work. Migration
-preflight is in qualification. Live conversion, guarded publication, the
-focused rollback and replay pass, bulk conversion, COW local migration and
-merge qualification follow in that order.
+Live conversion follows accepted read-only preflight. Guarded publication,
+the focused rollback and replay pass, bulk conversion, COW local migration
+and merge qualification are the next gates in that order.
 
 ## Phase 1 read-only preflight
 
@@ -337,8 +336,12 @@ export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python
 gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
 ```
 
-The originating reviewers will verify the final correction and record the
-Phase 1 verdict.
+**Phase 1 accepted at `980bed4335d871f06faf9d5825f2a632496bd240`**
+with managed lock blob `aeeb01ebd42e6cfaa0d13d8096f01c26b222de9b`.
+The originating [Code](MIGRATION_PREFLIGHT-ReviewCode-4.md) and
+[State](MIGRATION_PREFLIGHT-ReviewState-4.md) reviewers reported GO
+on the same root and member tuple. Acceptance covers read-only
+preparation and detached assessment. Phase 2 qualifies live conversion.
 
 ## Existing behavior baseline
 
