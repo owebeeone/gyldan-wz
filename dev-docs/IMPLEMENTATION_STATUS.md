@@ -2,7 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 accepted on `main` for alpha. Read-only preflight implementation is active.**
+**Current state: Phase 0 accepted on `main` for alpha. Phase 1 preflight is in remediation.**
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -164,9 +164,48 @@ export PYTHONDONTWRITEBYTECODE=1
   gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen
 ```
 
-Preflight is ready for independent code review. It checks current committed
-schemas without publishing or starting a writer. Previously published lazy
-chains depend on the live-conversion and metadata work in the next gate.
+Independent [Code](MIGRATION_PREFLIGHT-ReviewCode.md) and
+[State](MIGRATION_PREFLIGHT-ReviewState.md) reviews returned NO-GO at
+`e71f5d0f8f21898fc13f0cfacb76462b7742f205`. They found concrete gaps in
+nonrepairing admission, callback mutation, session close, captured writer state,
+validation, canonical evidence and dependency attestation. The
+[remediation plan](MIGRATION_PREFLIGHT-RemPlan.md) identifies each closure case.
+
+The corrected Shared admission pins committed participant views without
+opening a writer, installing an ordinary participant entry, or attempting
+recovery. The installed Shared recovery case removes the child's derived
+working set from discovery, verifies refusal and an untouched journal, and
+then confirms ordinary writable recovery from that journal. Native and
+reference assessments use the same canonical evidence for copied data,
+rebound bindings, retained validator failures and retained COW views.
+
+The Core and Memory commands above passed again on the remediation sources.
+The Shared Release native-open and source rules checks passed 2/2.
+
+```bash
+"$cmake_path" --build gyldan-shared/build/release-Windows --config Release \
+  --target shared_native_open_test --parallel 2
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-shared/build/release-Windows \
+  -C Release --output-on-failure -R "^shared[.]native_open$|^SourceRules$"
+```
+
+The corrected Engine Release checks passed 7/7 using the same CTest
+selection above, after rebuilding `gyldan_engine_migration_test` and
+`gyldan_engine_database_test`. The installed Shared Debug command above
+passed 13 tests with 1 platform skip after rebuilding both targets and
+installing the current sources. This covers all four public preflight cases,
+callback mutation and concurrent close, as well as the existing fixed-view,
+rollback and reopen controls.
+
+The focused Python migration command above passed 36 tests on the corrected
+sources. It covers verified execution provenance, report truth conversion,
+copied-target dependency reads, and preserving error attribution when a
+converter catches an invalid assignment and later raises a separate error.
+
+The corrected call paths change Shared admission and mutation boundaries.
+The fresh Code and State reviews will re-run the original counterexamples
+on the same committed remediation tuple. Live conversion follows Phase 1
+acceptance.
 
 ## Existing behavior baseline
 
