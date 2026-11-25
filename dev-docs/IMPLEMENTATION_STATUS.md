@@ -386,7 +386,9 @@ export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-pa
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
 gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
-gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider \n  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \n  gyldan-python/tests/test_live_migration_objects.py
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider \
+  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-python/tests/test_live_migration_objects.py
 ```
 
 The frozen Windows Shared Python Debug stage passed six live tests. The
@@ -420,8 +422,90 @@ export PYTHONDONTWRITEBYTECODE=1
 ```
 
 The Phase 2 candidate uses committed schema and Migration records from
-private test fixtures. Code and State review govern the transition to
-guarded publication.
+private test fixtures. The [Code](MIGRATION_LIVE-ReviewCode.md) and
+[State](MIGRATION_LIVE-ReviewState.md) reviewers returned NO-GO on root
+`95a133700ba7fc4dc1d7f208c731e1ccfa3aee83` with lock blob
+`e24750d08f59a641e4a2fa18557a4cb253c4f96f`. State reproduced an ordinary
+overlay target edit being replaced on the next read. Both axes reproduced
+runtime mismatch after native writer admission. The [remediation plan](MIGRATION_LIVE-RemPlan.md)
+records those defects and the remaining cursor, tracked lens, invocation and
+failure propagation corrections. Phase 2 acceptance remains open. Guarded
+publication follows Phase 2 acceptance.
+
+### Phase 2 remediation qualification
+
+The Windows Engine Release command above passed all nine selections on the
+remediation. The database test rejects a cursor that predates a changed
+transitive converter input and preserves the later accepted conversion. It
+also verifies frozen reuse after an unrelated edit, the producing step in
+canonical target-read evidence, and replay of an ordinary overlay assignment
+and tombstone. Core again passed 54 unit tests and four CTest selections.
+Memory Release passed its database and source rule selections (2/2).
+The final Engine database rerun also verified that an idle capture reuses
+an eligible caller attempt at the same base, and refuses at a changed base
+without retaining a writer.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release \
+  --target gyldan_engine_database_test --parallel 2
+"${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows \
+  -C Release --output-on-failure -R "^engine[.]database$"
+```
+
+The final Python, Core Python and Reference regression run passed 380
+tests with one skip. The three focused suites passed 61 tests. They
+exercise receiving-layer cutoff and birth, explicit same-base cursor
+admission and later conflicting edits, dependency-aware reuse, and
+first migration publication with both normal and generic lens tracking.
+Both commands and their environment are the same as the combined and
+focused Python commands above.
+
+The fresh installed Shared Python stage passed the overlay assignment,
+removal, old-source capture and forced child replay case. The malformed and
+mismatched runtime, structured target validation and named graph refusal
+selection passed all three tests. The provider and preflight regression
+selection passed 13 tests with one Windows skip.
+Five earlier live controls also passed on the fresh stage. The isolated
+forced root journal replay rerun was in progress when this candidate was
+settled for review.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-live-remediation-settled"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+live_tests=gyldan-shared-py/tests/test_migration_live_binding.py
+"$native_python" -m pytest -xq -p no:cacheprovider \
+  "$live_tests::test_native_overlay_preserves_current_edits_and_uses_its_exact_old_source"
+"$native_python" -m pytest -xq -p no:cacheprovider "$live_tests" \
+  -k "runtime_refusals or validation_failures or propagate_invalid_migration"
+"$native_python" -m pytest -xq -p no:cacheprovider "$live_tests" \
+  -k "not (overlay_preserves or runtime_refusals or validation_failures or propagate_invalid_migration)"
+"$native_python" -m pytest -xq -p no:cacheprovider --tb=short \
+  "$live_tests::test_native_rebuild_replays_only_committed_migration_values_and_receipts"
+"$native_python" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py::test_raw_assignment_selectors_match_reference_and_installed_shared
+```
+
+The Raspberry Pi controller probe passed. Release qualification on XFS
+with one set of wheels and four pytest processes remains scheduled after
+the implementation gates.
+
+```bash
+gyldan-gci/.venv/Scripts/gyldan-gci.exe probe --repo gyldan-shared-py --platforms rpi
+```
 
 ## Existing behavior baseline
 
