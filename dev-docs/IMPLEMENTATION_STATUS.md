@@ -2,7 +2,11 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phases 0 and 1 accepted on `main` for alpha. Phase 2 live conversion is active.**
+**Current state.** Phases 0 and 1 are accepted on `main` for alpha.
+Phase 2 live conversion stopped at [NO-GO](#phase-2-final-review-stop)
+after exhausting the review-loop remediation allowance. Reopening Phase 2
+requires an operator decision.
+
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -60,24 +64,26 @@ and [Safety](MIGRATION_CONTRACT-Redesign-ReviewSafety-3.md) re-verdicts reported
 GO on the same root and member tuple. Acceptance covers the contract and
 implementation plan. Executable feature qualification is pending.
 
-| Work | State | Next bounded assignment after contract freeze |
+| Work | State | Outstanding work |
 | --- | --- | --- |
-| Phase 0 shared gate | Accepted at `038f0e9` | Implement and qualify read-only preflight first. |
-| A — authoring/assessment | Phase 1 accepted | Carry detached assessment through stored transition chains once their read path is available. |
-| B — effective reads/metadata | Phase 2 active | Qualify transactional read-through conversion, native query capture and replay. |
-| C — transactions/publication | Gated on preflight and live conversion | Qualify guarded caller-owned publication and Shared recovery. |
-| D — bridge/conformance | Phase 1 accepted | Qualify live records and transaction ownership with installed Shared Python and Reference. |
-| COW local migration and merge | Waiting for basic read/publication gates | G8 birth-view, local chain, journal recovery and per-hop conflict cases after G1–G7. |
+| Phase 0 shared gate | Accepted at `038f0e9` | |
+| A — authoring/assessment | Phase 1 accepted | |
+| B — effective reads/metadata | Phase 2 NO-GO at `8944cd1` | Operator decision on a revised causal-evidence design. |
+| C — transactions/publication | Blocked by Phase 2 NO-GO | Qualify guarded caller-owned publication, then run the focused rollback and replay pass. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 NO-GO. | Complete live-record and transaction-ownership qualification with installed Shared Python and Reference after Phase 2 reopens. |
+| COW local migration and merge | Pending read, publication and bulk conversion gates | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
 host and SHA-256 are viable extension points. No lower-dependency change has
-been demonstrated necessary. Real Python native-query/capture, cross-process
-guard and recovery proofs are pending; publication remains gated on them.
+been demonstrated necessary. Installed native query, capture and live
+conversion replay results are recorded below. Cross-process publication
+guards and publication recovery still require qualification.
 
-Live conversion follows accepted read-only preflight. Guarded publication,
-the focused rollback and replay pass, bulk conversion, COW local migration
-and merge qualification are the next gates in that order.
+After live conversion is accepted, the next gates are guarded publication,
+its focused rollback and replay pass, bulk conversion, and COW local migration
+and per-hop merge. Final examples and Raspberry Pi qualification also remain
+pending.
 
 ## Phase 1 read-only preflight
 
