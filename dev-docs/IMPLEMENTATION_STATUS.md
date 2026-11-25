@@ -3,9 +3,9 @@
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
-Phase 2 live conversion stopped at [NO-GO](#phase-2-final-review-stop)
-after exhausting the review-loop remediation allowance. Reopening Phase 2
-requires an operator decision.
+The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
+and overrode the final NO-GO verdicts for that scope. Guarded publication
+is the next implementation gate.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -68,10 +68,10 @@ implementation plan. Executable feature qualification is pending.
 | --- | --- | --- |
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
-| B — effective reads/metadata | Phase 2 NO-GO at `8944cd1` | Operator decision on a revised causal-evidence design. |
-| C — transactions/publication | Blocked by Phase 2 NO-GO | Qualify guarded caller-owned publication, then run the focused rollback and replay pass. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 NO-GO. | Complete live-record and transaction-ownership qualification with installed Shared Python and Reference after Phase 2 reopens. |
-| COW local migration and merge | Pending read, publication and bulk conversion gates | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
+| B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | Align the written contract and implementation plan with the supported scope. |
+| C — transactions/publication | Next gate | Qualify guarded caller-owned publication, then run the focused rollback and replay pass. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. | Qualify guarded publication and subsequent gates with installed Shared Python and Reference. |
+| COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -80,10 +80,9 @@ been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication
 guards and publication recovery still require qualification.
 
-After live conversion is accepted, the next gates are guarded publication,
-its focused rollback and replay pass, bulk conversion, and COW local migration
-and per-hop merge. Final examples and Raspberry Pi qualification also remain
-pending.
+The next gates are guarded publication, its focused rollback and replay
+pass, bulk conversion, and COW local migration and per-hop merge. Final
+examples and Raspberry Pi qualification also remain pending.
 
 ## Phase 1 read-only preflight
 
@@ -435,8 +434,8 @@ private test fixtures. The [Code](MIGRATION_LIVE-ReviewCode.md) and
 overlay target edit being replaced on the next read. Both axes reproduced
 runtime mismatch after native writer admission. The [remediation plan](MIGRATION_LIVE-RemPlan.md)
 records those defects and the remaining cursor, tracked lens, invocation and
-failure propagation corrections. Phase 2 acceptance remains open. Guarded
-publication follows Phase 2 acceptance.
+failure propagation corrections. Phase 2 acceptance remained open at this
+checkpoint.
 
 ### Phase 2 remediation qualification
 
@@ -594,7 +593,7 @@ reviews closed the preceding findings at root
 counterexamples returned NO-GO. The [bounded cleanup](MIGRATION_LIVE-RemPlan-3.md)
 covers an earlier target's ordinary reference, reuse of an already accepted
 detached prefix, and the effect of old referenced inputs on an inherited
-receipt. The Phase 2 gate remains open.
+receipt. The Phase 2 gate remained open at this checkpoint.
 
 ### Phase 2 bounded cleanup qualification
 
@@ -677,7 +676,7 @@ outputs.
 
 ### Phase 2 final review stop
 
-**Phase 2 is NO-GO on `main` for GyldanDB alpha.** The final
+**The reviewers returned NO-GO for Phase 2 on `main` for GyldanDB alpha.** The final
 [Code](MIGRATION_LIVE-ReviewCode-4.md) and
 [State](MIGRATION_LIVE-ReviewState-4.md) reviews closed the previous three
 findings and returned NO-GO on root
@@ -702,16 +701,27 @@ export PYTHONPATH="$PYTHONPATH;$(cygpath -aw gyldan-shared-py/tests)"
   .gwz/liver4-root/test_prefix_terminal_edit.py::test_cursor_reuses_earlier_target_after_unrelated_terminal_edit
 ```
 
-The review-loop remediation allowance has been exhausted. Reopening
-Phase 2 requires an operator decision on a revised causal-evidence
-design. That design must preserve the physical capture for each
-observation and prove inherited receipt chains through their exact
-predecessors and detached producers. The State review identifies a
-route to investigate using existing exact receipts and histories.
-Read-only preflight remains accepted at its recorded tuple. Guarded
-publication, its focused rollback and replay gate, bulk conversion,
-COW local migration and per-hop merge, final examples, and Raspberry Pi
-qualification remain open.
+The review-loop remediation allowance was exhausted at this checkpoint.
+The State review identifies a route to investigate causal evidence for
+cross-record conversions using existing exact receipts and histories.
+
+### Phase 2 operator acceptance
+
+**Accepted by operator decision for record-local live conversion on
+`main` for GyldanDB alpha** at root
+`8944cd187a81615129abc779b6666be56f86dee8` with lock blob
+`2cb3455bb349eb138e0de909f3f161625946c25c`.
+
+The supported guarantee covers converters whose record data comes wholly
+from the record being migrated. Converter reads of other records are
+outside that guarantee. All five final-review reproductions depend on
+such a read. The operator overrode the two NO-GO verdicts for the narrower
+scope. The filed findings and qualification results retain their original
+revisions and scope.
+
+The frozen contract still describes cross-record traversal and the
+current callback API permits it. This acceptance records the support
+boundary. Contract and plan alignment remain outstanding.
 
 ## Existing behavior baseline
 
