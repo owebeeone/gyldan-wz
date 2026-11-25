@@ -7,9 +7,10 @@ The operator [accepted Phase 2 for record-local live conversion](#phase-2-operat
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
 [Phase 4 bulk conversion is accepted](#phase-4-acceptance) at `cae596d`.
-The initial Phase 5 candidate passed installed COW and merge tests. Both
-independent reviews returned NO-GO on supported merge cases. Bounded
-remediation and an exact re-verdict are in progress.
+The initial Phase 5 candidate passed installed COW and merge tests. The
+first remediation closed the original review findings. Both re-reviews
+returned NO-GO on two additional supported merge cases. The operator
+authorized both corrections, and the next qualification is in progress.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -75,7 +76,7 @@ implementation plan. Executable feature qualification is pending.
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
 | C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 accepted at `cae596d`. | |
 | D — bridge/conformance | Phases 1–4 accepted in the supported record-local scope. | Qualify COW, merge and the final platforms. |
-| COW local migration and merge | Phase 5 initial NO-GO | Verify the bounded merge correction and obtain both independent re-verdicts. |
+| COW local migration and merge | Phase 5 NO-GO at `a8f8f02` | Verify the prospective derived concept and last-key removal corrections. Obtain both independent re-verdicts. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -1797,6 +1798,72 @@ source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
 "$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_merge_review.py
 "$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "merge or cow_publishes_and_materializes"
 "$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference.py gyldan-test-py/tests/test_layers.py gyldan-test-py/tests/test_conformance.py -k merge
+```
+
+### Phase 5 first re-verdict and second correction
+
+The [Code](MIGRATION_COW_MERGE-ReviewCode-2.md) and
+[State](MIGRATION_COW_MERGE-ReviewState-2.md) reviewers closed the original
+findings at `a8f8f02e5c69d7fbc284b758c7aed59a602ffc35`, lock Git blob
+`138ea5938c5fec09d9efd47f79ad506df5fa36e8`. Both returned NO-GO. Code
+reproduced an atomic Reference refusal when a child merges a new derived
+concept and its already-current record together. State independently
+reproduced an atomic Reference refusal of a selected last-key tombstone
+on a strict map. The operator confirmed that both cases should work. The
+[second correction](MIGRATION_COW_MERGE-RemPlan-2.md) preserves the parent’s
+committed approval while using the merge's prospective schema, and
+recognizes genuine last-key deletion without granting authority to an
+invented key.
+
+The earlier corrected Reference combined suite passed 473 tests with
+one skip in 204.75 seconds. Engine Release passed nine CTest checks and
+the direct migration merge witness. Memory Release and the Shared Debug
+native fault and source checks each passed two CTest checks. On installed
+Shared Python all eleven tests passed. These included compatible schema
+tails and collision refusal, conditional empty output, genuine absent
+and lazy overlay selections, nested merge and COW replay, ordinary merge
+controls, and the field-split, default-only and failing-validator examples.
+The reviewers independently ran the original counterexamples and
+reported exact commands in their re-verdicts.
+
+```bash
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-cow-merge-remediation-verified"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+tests=gyldan-shared-py/tests
+merge="$tests/test_migration_merge_integration.py"
+pub="$tests/test_migration_publication_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$merge::test_merge_accepts_compatible_schema_tails_and_refuses_an_overlay_collision"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$merge::test_merge_with_no_authorized_output_preserves_receiving_receipt"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$merge::test_same_edge_merge_uses_lazy_overlay_outputs_and_owned_legacy_input"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$merge::test_cow_merge_maps_an_older_source_only_into_its_receiving_parent"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_migration_cow_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_core_provider.py::TestNativeModel::test_child_snapshot_local_counters_merge" "$tests/test_core_provider.py::TestNativeModel::test_selected_inherited_cow_value"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_default_only_tail_keeps_the_applied_epoch_and_record_history"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_validator_tightening_refuses_strict_and_retains_existing_overlay"
+```
+
+Reference reproduced both original refusals before the second correction.
+Its final focused selection passed 11 cases, including the two original
+cases, the class-first control, an already-approved ordered path, a
+compatible receiving default, an invented key, incomplete coverage and
+mixed scalar coverage. The previous installed Shared build independently
+refused the derived concept and record together. It already accepted real
+strict-map tombstones and incomplete-key refusal. The second correction
+also aligns rejection of an invented empty-map key in both providers.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_merge_review.py -k "prospective_derived or before_receiving or strict_map or receiving_default_tail or mixed_last_key"
 ```
 
 ## Existing behavior baseline
