@@ -5,11 +5,10 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
 and overrode the final NO-GO verdicts for that scope. The operator approved
-proceeding with explicit caller-owned guarded publication. Phase 3 is blocked
-after final review. State reported GO on rollback, reopen and replay.
-Code reported NO-GO because an unrelated writer beyond a frozen copy-on-write
-boundary can abort a valid Reference overlay edit. The bounded review loop is
-exhausted. Further Phase 3 remediation requires an operator decision.
+proceeding with explicit caller-owned guarded publication. The Phase 3 final
+review reported NO-GO on a Reference writer reservation past a frozen COW
+boundary. The operator authorized a focused correction and a new review.
+The correction passed its focused tests. Phase 3 acceptance is pending.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -73,8 +72,8 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 NO-GO at `1169050` | Reference writer reservation crosses a frozen COW boundary. Further remediation awaits an operator decision. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 Windows checks passed apart from the targeted Reference parity finding. | Resolve the Phase 3 verdict before later gates and final platform qualification. |
+| C — transactions/publication | Phase 3 focused correction tested | Await independent verdicts on the Reference writer reservation fix. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 focused Reference qualification passed. | Finish Phase 3 acceptance before later gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -82,8 +81,8 @@ tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
 host and SHA-256 are viable extension points. No lower-dependency change has
 been demonstrated necessary. Installed native query, capture and live
 conversion replay results are recorded below. Cross-process publication guards
-and publication recovery passed targeted Windows checks. The final verdict is
-NO-GO on Reference writer reservation across a frozen COW boundary.
+and publication recovery passed targeted Windows checks. The focused Reference
+correction is pending a new review.
 
 The focused Phase 3 rollback and replay pass is complete. Bulk conversion,
 COW local migration and per-hop merge remain pending Phase 3 acceptance.
@@ -1339,6 +1338,34 @@ decision on a focused Reference writer-selection correction and re-review.
 The proposed closure keeps frozen ancestry in the evidence, excludes it
 from current writer reservations, and verifies that a genuinely live
 ancestor can still cause contention. No later gate has started.
+
+### Operator-authorized Reference writer reservation correction
+
+The operator authorized the [focused correction](MIGRATION_PUBLICATION-RemPlan-4.md)
+and a new review, keeping the prior NO-GO as the decision for its reviewed
+tuple. Reference now preserves the full captured topology while reserving
+the live ancestry through the first COW unit and the existing receiving
+participants. Both ordinary schema admission and guarded staging use that
+selection.
+
+The new ordinary regression reproduced `WriterBusy` on the prior Reference
+source with an outer root writer. The corrected focused selection passed
+eight checks, and the complete Reference publication file passed 43.
+Tests verify that the overlay commits its empty detachment while the frozen
+root retains its unrelated writer, that a live writer still causes contention,
+and that versions, fixed views and reopened state retain the frozen root.
+A guarded stage and commit also succeeds while the frozen root holds its writer.
+The combined source suite and the two review verdicts are pending.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "overlay_detachment_reserves_only or contended_reservations or current_committed_topology or does_not_reserve_retained_cow"
+"$source_python" -m pytest -q -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
 
 ## Existing behavior baseline
 
