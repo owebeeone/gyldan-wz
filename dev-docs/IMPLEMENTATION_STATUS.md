@@ -581,6 +581,74 @@ live_tests=gyldan-shared-py/tests/test_migration_live_binding.py
   "$live_tests::test_native_rebuild_replays_only_committed_migration_values_and_receipts"
 ```
 
+The fresh [Code](MIGRATION_LIVE-ReviewCode-3.md) and [State](MIGRATION_LIVE-ReviewState-3.md)
+reviews closed the preceding findings at root
+`ce5c7efd7183e25481dc2967e2b6aaf6c0dd5469` and lock blob
+`2a5d8866ff58f16e0d625c29cd7360f980de673f`. Three new bounded
+counterexamples returned NO-GO. The [bounded cleanup](MIGRATION_LIVE-RemPlan-3.md)
+covers an earlier target's ordinary reference, reuse of an already accepted
+detached prefix, and the effect of old referenced inputs on an inherited
+receipt. The Phase 2 gate remains open.
+
+### Phase 2 bounded cleanup qualification
+
+The Windows Engine Release selection passed 9/9 and Memory Release passed
+2/2 using the earlier commands. The final detached test validates values,
+existence and direct reference assignment at the step's exact target.
+An earlier assignment reports `invisible_reference` for a later-born
+record. The terminal assignment succeeds. The delayed cursor control
+reuses a completed prefix after the host input changes and keeps its
+producing step and caller attempt.
+
+The installed Windows Shared Debug stage passed all three new live cases.
+The earlier reference staged 300, and the delayed cursor staged 421 with
+one peer producer invocation and an unchanged peer value of 420. The
+inherited-receipt case preserved the overlay's 70 through commit, reopen
+and forced child replay while the parent retained 2. Its unchanged and
+target-epoch-only dependency controls followed ordinary inheritance.
+
+The final combined Reference, Core Python and Python selection passed 396
+tests with one skip using the combined command above. The focused
+selection passed 84 tests. It includes the old-reference receipt witness,
+an exact earlier target with a late overlay, earlier reference assignment,
+accepted-prefix reuse and an earlier snapshot that predates a committed
+peer receipt. Add the absolute Reference test directory to the Python
+environment above for the focused selection.
+
+```bash
+export PYTHONPATH="$PYTHONPATH;$(cygpath -aw gyldan-test-py/tests)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq \
+  -p no:cacheprovider --tb=short .gwz/liver3-state/test_inherited_read_evidence_reference.py \
+  .gwz/liver3-state/test_attest_reference.py .gwz/liver3-state/test_nested_birth_reference.py \
+  .gwz/liver3-state/test_original_reference.py .gwz/liver3-state/test_reference_receipt_store.py \
+  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-python/tests/test_live_migration_objects.py
+```
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-live-remediation-3-settled"
+rm -f "$suite_root/_native.dir/Debug/module.obj" \
+  "$suite_root/shared_py_fixture.dir/Debug/native_fixture.obj"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+live_tests=gyldan-shared-py/tests/test_migration_live_binding.py
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_earlier_target_reference_excludes_later_ordinary_state"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_delayed_cursor_reuses_accepted_intermediate_output"
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  "$live_tests::test_native_ancestor_receipt_requires_unchanged_earlier_reference_input"
+```
+
 ## Existing behavior baseline
 
 Commands are from the workspace root in Git Bash. These check the starting
