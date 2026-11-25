@@ -348,7 +348,7 @@ B+ write amplification per one-property commit: ~2,500 Mutation finds, 1,240 `se
   - `read_record` 5-7x (the `keys` call per property remains);
   - ORM `reading` op: schema part 0.66-51 ms → ~0.07-0.2 ms (E).
   - Write path: about 0 without phase 2 (epoch carry-forward), which would give -3% per commit at 1 instance and -7.6% at 50 properties.
-- **Needs:** a wording amendment of ENG-48/ENG-73 (`gyldan-engine/dev-docs/REQUIREMENTS.md:272-283, 446-454`) and of the `schema.h:1-4` comment. `DESIGN.md:139-142` already allows process-private schema caches.
+- **Needs:** a wording amendment of ENG-48/ENG-73 (`gyldan-engine/dev-docs/REQUIREMENTS.md:275-286, 449-457`) and of the `schema.h:1-4` comment. `DESIGN.md:139-142` already allows process-private schema caches.
 - **Effort:** M.
 - **Verdict:** confirmed with corrections. Exception caching was dropped; the read_record gain is 6x, not 10x.
 
