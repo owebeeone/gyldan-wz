@@ -258,7 +258,13 @@ cmp gyldan-shared-py/src/gyldan_shared/_migration.py "$suite_site/gyldan_shared/
 export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
 export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
 export PYTHONDONTWRITEBYTECODE=1
-"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \n  gyldan-shared-py/tests/test_migration_preflight_integration.py \n  gyldan-shared-py/tests/test_migration_bridge.py \n  gyldan-shared-py/tests/test_session_lifetime.py \n  gyldan-shared-py/tests/test_history_binding.py \n  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \n  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen
+"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py \
+  gyldan-shared-py/tests/test_migration_bridge.py \
+  gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \
+  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen
 ```
 
 ```bash
@@ -336,7 +342,14 @@ cmp gyldan-shared-py/src/gyldan_shared/_migration.py "$suite_site/gyldan_shared/
 export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
 export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
 export PYTHONDONTWRITEBYTECODE=1
-"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \n  gyldan-shared-py/tests/test_migration_preflight_integration.py \n  gyldan-shared-py/tests/test_migration_bridge.py \n  gyldan-shared-py/tests/test_session_lifetime.py \n  gyldan-shared-py/tests/test_history_binding.py \n  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \n  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen \n  gyldan-shared-py/tests/test_model_cli.py::test_cli_help_and_argument_errors_do_not_load_native
+"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_preflight_integration.py \
+  gyldan-shared-py/tests/test_migration_bridge.py \
+  gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \
+  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen \
+  gyldan-shared-py/tests/test_model_cli.py::test_cli_help_and_argument_errors_do_not_load_native
 ```
 
 ```bash
@@ -1270,12 +1283,25 @@ export PYTHONDONTWRITEBYTECODE=1
 native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
 publication_tests=gyldan-shared-py/tests/test_migration_publication_integration.py
 shared_tests=gyldan-shared-py/tests
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \n  "$publication_tests::test_ordinary_inheritance_refuses_competing_migrations_for_empty_and_new_concepts"
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \n  "$publication_tests::test_ordinary_detachment_preserves_empty_scope_and_refuses_to_invalidate_receipts"
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \n  -k 'public_field_split or accepted_external_value or unproved_migration'
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \n  -k 'cross_process_descendant or reserves_the_live_ancestor or read_only_live_migration_refusal or committed_local_overlay_head or ordinary_overlay_schema_commit'
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \n  -k 'default_only_tail or validator_tightening or stale_tokens'
-"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \n  "$shared_tests/test_migration_bridge.py" "$shared_tests/test_session_lifetime.py" \n  "$shared_tests/test_history_binding.py" "$shared_tests/test_migration_preflight_integration.py" \n  "$shared_tests/test_core_provider.py::test_combined_reading_cache_view_and_transaction_revision" \n  "$shared_tests/test_core_provider.py::test_close_rejects_retained_handles_cursors_and_cached_values" \n  "$shared_tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph" \n  "$shared_tests/test_migration_live_binding.py::test_native_query_materializes_filtered_candidates_as_the_cursor_advances" \n  "$shared_tests/test_migration_live_binding.py::test_native_lens_reads_migrated_membership_and_projection_then_rolls_back" \n  "$shared_tests/test_migration_live_binding.py::test_migration_vocabulary_uses_the_callers_transaction_and_reopens"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_ordinary_inheritance_refuses_competing_migrations_for_empty_and_new_concepts"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_ordinary_detachment_preserves_empty_scope_and_refuses_to_invalidate_receipts"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k 'public_field_split or accepted_external_value or unproved_migration'
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k 'cross_process_descendant or reserves_the_live_ancestor or read_only_live_migration_refusal or committed_local_overlay_head or ordinary_overlay_schema_commit'
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k 'default_only_tail or validator_tightening or stale_tokens'
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$shared_tests/test_migration_bridge.py" "$shared_tests/test_session_lifetime.py" \
+  "$shared_tests/test_history_binding.py" "$shared_tests/test_migration_preflight_integration.py" \
+  "$shared_tests/test_core_provider.py::test_combined_reading_cache_view_and_transaction_revision" \
+  "$shared_tests/test_core_provider.py::test_close_rejects_retained_handles_cursors_and_cached_values" \
+  "$shared_tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph" \
+  "$shared_tests/test_migration_live_binding.py::test_native_query_materializes_filtered_candidates_as_the_cursor_advances" \
+  "$shared_tests/test_migration_live_binding.py::test_native_lens_reads_migrated_membership_and_projection_then_rolls_back" \
+  "$shared_tests/test_migration_live_binding.py::test_migration_vocabulary_uses_the_callers_transaction_and_reopens"
 ```
 
 The earlier candidate counterexamples used the same first two pytest

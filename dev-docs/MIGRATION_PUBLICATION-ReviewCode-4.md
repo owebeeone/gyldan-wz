@@ -28,7 +28,9 @@
 - At entry and exit, `gwz status` reported clean `main`. `git rev-parse HEAD HEAD:gwz.conf/gwz.lock.yml` returned the root above and lock blob `4d5851fa210af4da381bdad06d87edd3216487a5`. The following command matched every member SHA at both checks.
 
 ```bash
-gwz --target @root --target gyldan-core --target gyldan-engine --target gyldan-shared \n  --target gyldan-core-py --target gyldan-test-py --target gyldan-python \n  --target gyldan-shared-py forall -- git rev-parse HEAD
+gwz --target @root --target gyldan-core --target gyldan-engine --target gyldan-shared \
+  --target gyldan-core-py --target gyldan-test-py --target gyldan-python \
+  --target gyldan-shared-py forall -- git rev-parse HEAD
 ```
 
 - Read `MIGRATION_PUBLICATION-RemPlan-3.md`, `IMPLEMENTATION_STATUS.md:1183–1275`, and migration contract §7.2. Compared Engine `database.h:2060–2111,2141–2203`, `migration_publication.h:369–443` and the staged receipt validation in `migration_metadata.h:1211–1226` with Reference `_migration_publication.py:142–178,458–576` and `migrations.py:245–301`.
@@ -41,7 +43,9 @@ export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-pa
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
 source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
-"$source_python" -m pytest -xq -p no:cacheprovider --tb=short \n  gyldan-test-py/tests/test_reference_migration_publication.py \n  -k 'competing_ordinary_heads or checks_competing_heads or detaching_respects'
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short \
+  gyldan-test-py/tests/test_reference_migration_publication.py \
+  -k 'competing_ordinary_heads or checks_competing_heads or detaching_respects'
 ```
 
 - The filed installed Shared gate passed the two dedicated closures, including reopen and journal rebuild. Independently verified the installed extension SHA-256 `d2a28e51b22ef3b89638e0002f0889d0c7676368f1e49a71aca9ab8c5b7a2d5c` and fixture SHA-256 `2aead744a4f440f80427230cded3284ca6c0ae953e51028d3ac67cda36093124` under `gyldan-shared-py/build/native/migration-publication-cleanup-verified`.
