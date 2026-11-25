@@ -11,6 +11,14 @@ repositories serve as references during phase 0 review. Application schema
 evolution preserves each record's concept and identity. Release-format
 compatibility with older alpha software is outside this design.
 
+**Alpha support scope.** A supported converter derives its result from the
+record it is migrating. The callback API can open another record, and doing
+so puts the conversion result outside the correctness and consistency
+guarantee. This is a known limitation accepted by the operator. It adds no
+gate to the implementation plan. This scope applies to the traversal
+mechanics and qualification examples below.
+[Phase 2 operator acceptance](IMPLEMENTATION_STATUS.md#phase-2-operator-acceptance)
+
 ## 1. Settled behavior and selected engineering defaults
 
 User decisions are fixed: a separate `Migration` record stores the Python
@@ -612,8 +620,9 @@ the evidence needed to validate the candidate. Old collection wrappers and
 reached source records are immutable. Keyed maps preserve `QueryKey` identity, not lossy raw
 dict equality between `True`, `1` and `1.0`. Attribute setters on `new` encode
 through existing PropertyValue rules. Identity/context attributes are immutable.
-Source reference traversal resolves only the captured old view; target reference
-values retain UUIDs and are validated in the target view. Calling
+Target reference values retain UUIDs and are validated in the target view.
+The callback traversal mechanics here describe the known unsupported behavior.
+Source reference traversal resolves only the captured old view. Calling
 `migration_view(new).reference()` looks up a read-only record in that target
 capture. Its read evidence is included in the batch.
 If that target lookup requires another conversion, evaluate it in the same

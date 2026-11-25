@@ -68,7 +68,7 @@ implementation plan. Executable feature qualification is pending.
 | --- | --- | --- |
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
-| B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | Align the written contract and implementation plan with the supported scope. |
+| B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
 | C — transactions/publication | Next gate | Qualify guarded caller-owned publication, then run the focused rollback and replay pass. |
 | D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. | Qualify guarded publication and subsequent gates with installed Shared Python and Reference. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
@@ -719,9 +719,11 @@ such a read. The operator overrode the two NO-GO verdicts for the narrower
 scope. The filed findings and qualification results retain their original
 revisions and scope.
 
-The frozen contract still describes cross-record traversal and the
-current callback API permits it. This acceptance records the support
-boundary. Contract and plan alignment remain outstanding.
+The callback API still permits cross-record reads. The operator accepted
+this as a known unsupported behavior. A converter that reads another
+record has no guarantee of correct or consistent results. The operator
+added no enforcement requirement or implementation gate for this
+limitation.
 
 ## Existing behavior baseline
 

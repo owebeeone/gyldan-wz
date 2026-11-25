@@ -6,6 +6,12 @@ for review before freezing, and the [implementation status](IMPLEMENTATION_STATU
 tracks the pending work. This phase covers the plan, contract, and status
 document. Member repositories serve as references for the review.
 
+**Alpha support scope.** Converter inputs are limited to the record being
+migrated for the supported guarantee. Cross-record reads are a known
+unsupported behavior, including where the callback exposes a lookup.
+The operator accepted this limitation as-is and added no gate for it.
+[Phase 2 operator acceptance](IMPLEMENTATION_STATUS.md#phase-2-operator-acceptance)
+
 ## Deliverable and authorization boundary
 
 The original planning assignment delivered this plan and used member
