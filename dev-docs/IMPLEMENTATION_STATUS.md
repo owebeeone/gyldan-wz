@@ -2,7 +2,7 @@
 
 Updated 25 November 2026. Use `main` for migration work and alpha integration.
 
-**Current state: Phase 0 accepted on `main` for alpha. The second Phase 1 correction is qualified locally and awaiting review.**
+**Current state: Phase 0 accepted on `main` for alpha. The final bounded preflight correction is qualified locally and awaiting review.**
 The draft [migration contract](MIGRATION_CONTRACT.md) records proposed
 schema identity, stored vocabulary, interfaces, transaction and capture
 semantics, and guarded publication.
@@ -260,6 +260,85 @@ gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -
 ```
 
 Independent Code and State re-reviews remain the Phase 1 gate.
+
+The [Code](MIGRATION_PREFLIGHT-ReviewCode-3.md) and
+[State](MIGRATION_PREFLIGHT-ReviewState-3.md) reviews both returned NO-GO at
+`fd7065e697520d02eb79c141e08fd10ab6dc79c0`. Each confirmed its prior
+cases and independently identified a missing selector on Reference's
+forbidden-output diagnostic. Code also found an unattested ordinary
+initializer import and a difference in accepted Python manifest text types.
+The [third remediation plan](MIGRATION_PREFLIGHT-RemPlan-3.md) is confined
+to these bounded corrections within the existing preflight interfaces.
+
+A broader installed Shared Debug run of the first correction produced 135
+passes, 8 skips and one harness failure: the manual environment
+had no `gyldan-shared.exe` console launcher. The CLI case passed separately
+after creating the project's existing launcher for that environment.
+
+```bash
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-env"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_env/Scripts/python.exe" -m pytest -q -p no:cacheprovider gyldan-shared-py/tests
+python - <<'PY'
+from pathlib import Path
+from pip._vendor.distlib.scripts import ScriptMaker
+
+scripts = Path("gyldan-shared-py/build/native/migration-preflight-env/Scripts").resolve()
+maker = ScriptMaker(None, str(scripts))
+maker.executable = str(scripts / "python.exe")
+maker.variants = {""}
+maker.make("gyldan-shared = gyldan_shared.cli:main")
+PY
+export PYTHONDONTWRITEBYTECODE=1
+gyldan-shared-py/build/native/migration-preflight-env/Scripts/python.exe -m pytest -q -p no:cacheprovider gyldan-shared-py/tests/test_model_cli.py::test_cli_help_and_argument_errors_do_not_load_native
+```
+
+The third correction passed 23 installed Shared Debug tests with 1 skip
+and 329 combined Python tests with 1 skip. The focused Python selection
+passed 59 tests. Full selector parity covers excluded and unknown outputs
+under both validator policies. The manifest subtype now refuses before
+invocation, and the runner verifies ordinary helper imports through
+initialization and execution.
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from pip._vendor.distlib.scripts import ScriptMaker
+
+scripts = Path("gyldan-shared-py/build/native/migration-preflight-corrected-env/Scripts").resolve()
+maker = ScriptMaker(None, str(scripts))
+maker.executable = str(scripts / "python.exe")
+maker.variants = {""}
+maker.make("gyldan-shared = gyldan_shared.cli:main")
+PY
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-shared-py/build/native --config Debug --target _native shared_py_fixture --parallel 2 || exit
+suite_root=gyldan-shared-py/build/native
+suite_env="$suite_root/migration-preflight-corrected-env"
+suite_site="$suite_env/Lib/site-packages"
+cp -R gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$suite_site/" || exit
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$suite_site" || exit
+cmp gyldan-shared-py/src/gyldan_shared/_migration.py "$suite_site/gyldan_shared/_migration.py" &&
+  cmp gyldan-python/src/gyldan/migrations.py "$suite_site/gyldan/migrations.py" &&
+  cmp gyldan-test-py/src/gyldan_testing/migrations.py "$suite_site/gyldan_testing/migrations.py" || exit
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$suite_root/Debug/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_env/Scripts/python.exe" -m pytest -xq -p no:cacheprovider \n  gyldan-shared-py/tests/test_migration_preflight_integration.py \n  gyldan-shared-py/tests/test_migration_bridge.py \n  gyldan-shared-py/tests/test_session_lifetime.py \n  gyldan-shared-py/tests/test_history_binding.py \n  gyldan-shared-py/tests/test_core_provider.py::test_persistent_reopen_fixed_history_and_rollback \n  gyldan-shared-py/tests/test_core_provider.py::test_property_validator_enforces_writes_and_persists_on_reopen \n  gyldan-shared-py/tests/test_model_cli.py::test_cli_help_and_argument_errors_do_not_load_native
+```
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe -m pytest -xq -p no:cacheprovider gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+The originating reviewers will verify the final correction and record the
+Phase 1 verdict.
 
 ## Existing behavior baseline
 
