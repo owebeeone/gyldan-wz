@@ -1,10 +1,10 @@
 # Migration implementation plan
 
-Phase 0 documentation review is active on `main` for alpha, updated
-25 November 2026. The [migration contract](MIGRATION_CONTRACT.md) is ready
-for review before freezing, and the [implementation status](IMPLEMENTATION_STATUS.md)
-tracks the pending work. This phase covers the plan, contract, and status
-document. Member repositories serve as references for the review.
+This plan targets `main` for alpha and was updated on 25 November 2026.
+The Phase 0 review accepted the [migration contract](MIGRATION_CONTRACT.md).
+The [implementation status](IMPLEMENTATION_STATUS.md) tracks the accepted
+phases, the guarded-publication candidate under review, and the work that
+follows it.
 
 **Alpha support scope.** Converter inputs are limited to the record being
 migrated for the supported guarantee. Cross-record reads are a known
@@ -327,10 +327,9 @@ value-only scope.
 
 ## Authoring examples
 
-The migration examples follow the approved call sequence. Proposal mappings
-and report fields are illustrative, and the migration helpers are pending
-implementation. The default-only example uses the existing schema API.
-In the examples, `handle` is the publishing ObjectHandle.
+The field split, default-only addition and validator tightening use APIs
+available in the Phase 3 candidate on `main` for alpha. Phase 3 acceptance
+remains in review. In these examples, `handle` is the publishing `ObjectHandle`.
 
 ```python
 from gyldan.migrations import configure_runner, install
@@ -354,10 +353,28 @@ The existing `Run` concept records a `title` and an integer
 `remaining_seconds` within the same concept. The `@concept` decorator
 uses the Python class name `Run` to identify the existing concept.
 
+On a fresh database, set up the original concept and a sample record in
+separate transactions. Capture the committed view before the split.
+
 ```python
-from gyldan import concept, concept_property
+from gyldan import concept, concept_property, instance_id
 
 
+@concept(name="Run")
+class OriginalRun:
+    title: str
+    duration_seconds: int
+
+
+with handle.transaction():
+    handle.define(OriginalRun)
+with handle.transaction():
+    run = handle.create("Run", title="Nightly run", duration_seconds=125)
+
+fixed_run = handle.at(handle.get_version()).get(instance_id(run))
+```
+
+```python
 @concept
 class Run:
     title: str
@@ -384,27 +401,55 @@ is a blocking conversion failure in this example because the target cannot
 obtain both required fields.
 
 ```python
-# Approved migration API, pending implementation
-from gyldan.migrations import check_migrations, prepare_schema_change, stage_schema_change
-
-
-split = prepare_schema_change(
-    handle,
-    {
-        "name": "split_duration",
-        "definition": Run,
-        "migrator": {
-            "source": split_duration_source,
-            "class_name": "SplitDuration",
-        },
-    },
+from gyldan.migrations import (
+    check_migrations,
+    prepare_schema_change,
+    stage_schema_change,
 )
-report = check_migrations(split)
-if not report.complete or report.blocking_count:
-    raise ValueError("Resolve the blocking preflight findings before staging")
 
+proposal = {
+    "name": "split_duration",
+    "definition": Run,
+    "migrator": {
+        "source": split_duration_source,
+        "class_name": "SplitDuration",
+    },
+}
+
+
+def assess_split():
+    prepared = prepare_schema_change(handle, proposal)
+    report = check_migrations(prepared)
+    if not report.eligible:
+        raise ValueError("Resolve the blocking preflight findings before staging")
+    return prepared, report.token
+```
+
+To try the change without publishing it, stage it and roll back the caller's
+transaction. The live reference follows the restored definition.
+
+```python
+split, token = assess_split()
 with handle.transaction() as transaction:
-    stage_schema_change(transaction, split, report.token)
+    stage_schema_change(transaction, split, token)
+    assert (run.whole_minutes, run.remaining_seconds) == (2, 5)
+    handle.rollback()
+
+assert run.duration_seconds == 125
+```
+
+To publish, assess again and let the staging transaction commit on normal
+exit. Reading the live record within that transaction also saves its
+conversion with the schema change.
+
+```python
+split, token = assess_split()
+with handle.transaction() as transaction:
+    stage_schema_change(transaction, split, token)
+    assert (run.whole_minutes, run.remaining_seconds) == (2, 5)
+
+assert run.title == "Nightly run"
+assert fixed_run.duration_seconds == 125
 ```
 
 The omitted validator policy defaults to `retain_existing`. The scan trials
@@ -454,6 +499,7 @@ stored representation.
 
 ```python
 from gyldan import concept, concept_property
+from gyldan.migrations import check_migrations, prepare_schema_change
 from gyldan_core.validation import value
 
 
@@ -463,7 +509,6 @@ class TaskWithEstimateRule:
     estimate_hours: int = concept_property(validator=value >= 0)
 
 
-# Approved migration API, pending implementation
 tightening = prepare_schema_change(
     handle,
     {
@@ -492,18 +537,15 @@ or an invalid rule blocks even with the retention policy.
 
 After publication, the rule applies on Estimates Review as follows.
 
-| Operation | Result under the plan |
+| Operation | Result |
 | --- | --- |
 | Read the task and its `estimate_hours` | The task is readable and the value is still `-2`. |
 | Change only the task's title | The title edit can commit with `-2` still stored. |
 | Set `estimate_hours` to `-3`, or explicitly reassign `-2` | Validation refuses the assignment. |
 | Set `estimate_hours` to `2` | The valid replacement can commit. |
 
-A disposable Native Shared check verified the read, title edit, rejected
-negative write and positive repair. Native validation also rejects an
-explicit assignment of the same negative value. Today's generated Python
-layer elides that identical assignment as a no-op before Native sees it.
-The migration implementation must validate that assignment before elision.
+Generated Python field assignment validates an explicit value before applying
+the no-op check, so reassigning the retained invalid estimate also fails.
 
 ## One guarded parent publication
 

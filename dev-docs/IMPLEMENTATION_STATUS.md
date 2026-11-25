@@ -5,8 +5,9 @@ Updated 25 November 2026. Use `main` for migration work and alpha integration.
 **Current state.** Phases 0 and 1 are accepted on `main` for alpha.
 The operator [accepted Phase 2 for record-local live conversion](#phase-2-operator-acceptance)
 and overrode the final NO-GO verdicts for that scope. The operator approved
-proceeding with explicit caller-owned guarded publication. Phase 3 is in
-independent review after Windows provider qualification.
+proceeding with explicit caller-owned guarded publication. The first Phase 3
+remediation passed Windows provider qualification and is in independent
+re-review.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -70,8 +71,8 @@ implementation plan. Executable feature qualification is pending.
 | Phase 0 shared gate | Accepted at `038f0e9` | |
 | A — authoring/assessment | Phase 1 accepted | |
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
-| C — transactions/publication | Phase 3 candidate qualified on Windows | Complete independent Code and focused State review. |
-| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Phase 3 Windows Shared Python and Reference tests passed. | Complete subsequent gates and final platform qualification. |
+| C — transactions/publication | Phase 3 first remediation qualified on Windows | Obtain independent closure on the corrected tuple. |
+| D — bridge/conformance | Phase 1 accepted. Phase 2 accepted for record-local live conversion. Corrected Phase 3 Windows Shared Python and Reference tests passed. | Complete later gates and final platform qualification. |
 | COW local migration and merge | Pending guarded publication and bulk conversion | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases after G1–G7. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
@@ -891,6 +892,195 @@ regressions passed 21 tests with one Windows skip using the same installation.
   gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph \
   gyldan-shared-py/tests/test_migration_preflight_integration.py
 ```
+
+The five focused live query, lens, rollback and replay regressions passed.
+The parallel Shared provider selection passed 26 tests with one Windows skip.
+
+```bash
+"$native_python" -m pytest -xq --tb=short -p no:cacheprovider \
+  --basetemp "$suite_root/migration-publication-regression-live-tmp" \
+  gyldan-shared-py/tests/test_migration_live_binding.py \
+  -k 'query_materializes or lens_reads or rebuild_replays_only_committed or overlay_preserves_current_edits or failed_native_conversion'
+"$native_python" -m pytest -q --tb=short -p no:cacheprovider \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py gyldan-shared-py/tests/test_migration_preflight_integration.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_combined_reading_cache_view_and_transaction_revision \
+  gyldan-shared-py/tests/test_core_provider.py::test_close_rejects_retained_handles_cursors_and_cached_values \
+  gyldan-shared-py/tests/test_core_provider.py::test_native_queries_derived_classes_and_folder_graph \
+  gyldan-shared-py/tests/test_migration_live_binding.py::test_native_query_materializes_filtered_candidates_as_the_cursor_advances \
+  gyldan-shared-py/tests/test_migration_live_binding.py::test_native_lens_reads_migrated_membership_and_projection_then_rolls_back \
+  gyldan-shared-py/tests/test_migration_live_binding.py::test_migration_vocabulary_uses_the_callers_transaction_and_reopens
+```
+
+### Phase 3 first independent review
+
+The [Code](MIGRATION_PUBLICATION-ReviewCode.md) and
+[State](MIGRATION_PUBLICATION-ReviewState.md) reviewers returned NO-GO on
+`b5f27a1ab845f4a9efb9483e0a2e7cb2587d46cc`. The focused State pass
+independently verified the caller's live references, fixed views, rollback,
+exact schema and Migration recovery in the publishing journal, persistence of
+committed conversions, and absence of rolled-back conversions. Both
+subprocess guard checks passed during the independent verification.
+
+The reviewers found that an ordinary local schema commit could incorrectly
+require a fresh parent pin or the journal of an unrelated COW child. Shared
+could also reuse a committed-only cache entry for a live read-only request
+that should refuse conversion. A parent could publish a schema while an
+affected overlay's local Migration head made the new transition unreachable.
+The [remediation plan](MIGRATION_PUBLICATION-RemPlan.md) records the corrections
+and focused closure tests, including setup for the public authoring examples.
+
+### Phase 3 first remediation qualification
+
+Windows Engine Release passed the nine selected CTest checks and
+Memory Release passed both checks. The Engine database case exercises a
+pinned ordinary overlay commit, a blocked shadowing Migration head, and
+the independent unsafe-fallback refusal when that overlay has a protected
+binding.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-publication-remediation-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R '^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$'
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-publication-remediation-build.log 2>&1 &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R '^memory[.]database$|Memory[.]SourceRules'
+```
+
+The Windows Shared Debug fault and source-rule checks passed. The parent
+committed a new empty concept while its unadmitted COW child's journal was
+displaced. The child remained unadmitted, its journal remained displaced, and
+a fresh read-only parent view saw the committed concept.
+
+```bash
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-shared/build/attempt-inline-debug-Windows --config Debug --target shared_native_fault_test --parallel 2 &&
+  "$cmake_dir/ctest.exe" --test-dir gyldan-shared/build/attempt-inline-debug-Windows -C Debug --output-on-failure -R '^(shared\.native_fault|SourceRules)$'
+git -C gyldan-shared diff --check
+```
+
+The corrected Reference provider passed 23 guarded-publication tests and
+106 focused migration and facade tests. The combined source suites passed
+425 tests with one skip. The tests preserve the independently committed
+overlay head and receipt across refusal and reopen. They also cover the
+pinned ordinary schema commit with and without a separate Migration head,
+incompatible fallback through a protected overlay, and a compatible tail
+while a retained COW writer is active.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+reference_tests=gyldan-test-py/tests/test_reference_migration_publication.py
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short "$reference_tests"
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short "$reference_tests" \
+  gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_migration_preflight.py \
+  gyldan-python/tests/test_migration_publication.py gyldan-python/tests/test_live_migration_objects.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short \
+  gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+The updated authoring example ran against a fresh Reference database. Setup
+committed a record at 125 seconds. Rolling back left the record and version
+at 125 seconds and change 3. Committing advanced to change 4 and exposed
+2 minutes and 5 seconds through the same record. The fixed view kept 125
+seconds.
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src)"
+gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe - <<'PY'
+from pathlib import Path
+import re
+
+from gyldan import ObjectHandle, instance_id
+from gyldan_testing import MemoryStorage
+
+path = Path("dev-docs/MIGRATION_IMPLEMENTATION_PLAN.md")
+text = path.read_text(encoding="utf-8")
+workflow = text.split("## Authoring examples", 1)[1].split("### Add a field with a default", 1)[0]
+setup, original, target, assess, abort, publish = re.findall(
+    r"\x60{3}python\n(.*?)\n\x60{3}", workflow, re.S,
+)
+storage = MemoryStorage()
+handle = ObjectHandle(storage.get_handle("root"))
+scope = {"handle": handle}
+
+def run_example(code):
+    exec(compile(code, str(path), "exec"), scope)
+
+run_example(setup)
+run_example(original)
+held = scope["run"]
+identity = instance_id(held)
+source = handle.get_version()
+assert not handle.in_transaction()
+print(f"setup committed: duration_seconds={held.duration_seconds}, change={source.layers[0].change_number}")
+
+run_example(target)
+run_example(assess)
+run_example(abort)
+assert not handle.in_transaction() and handle.get_version() == source
+assert handle.get(identity) is held and not hasattr(held, "whole_minutes")
+print(f"rollback: duration_seconds={held.duration_seconds}, change={source.layers[0].change_number}")
+
+run_example(publish)
+published = handle.get_version()
+assert not handle.in_transaction() and published != source
+assert handle.get(identity) is held
+assert instance_id(scope["fixed_run"]) == identity
+assert (held.whole_minutes, held.remaining_seconds, scope["fixed_run"].duration_seconds) == (2, 5, 125)
+print(f"commit: whole_minutes={held.whole_minutes}, remaining_seconds={held.remaining_seconds}, "
+      f"fixed_duration_seconds={scope['fixed_run'].duration_seconds}, change={published.layers[0].change_number}")
+PY
+```
+
+On the first installed candidate, the three new Python witnesses reproduced
+the cached read-only bypass, the eligible parent proposal despite a shadowing
+overlay head, and `migration_capture_changed` on the ordinary overlay
+commit. All three witnesses passed against the corrected installation.
+All 10 corrected installed publication tests passed, including the field-split
+and external-input overlay replays, both two-process guards, and the default,
+validator and token controls. The additional bridge, session, history and
+combined-reading regression selection passed 12 tests with one Windows skip.
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-publication-remediation-settled"
+rm -f "$suite_root/_native.dir/Debug/module.obj" "$suite_root/shared_py_fixture.dir/Debug/native_fixture.obj"
+"$cmake_path" --build "$suite_root" --config Debug --target _native shared_py_fixture --parallel 2
+"$cmake_path" --install "$suite_root" --config Debug --prefix "$stage"
+cp "$suite_root/Debug/shared_py_fixture.exe" "$stage/shared_py_fixture.exe"
+cp -a gyldan-core-py/src/gyldan_core gyldan-python/src/gyldan gyldan-test-py/src/gyldan_testing "$stage/"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+publication_tests=gyldan-shared-py/tests/test_migration_publication_integration.py
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "read_only_live_migration_refusal or committed_local_overlay_head or ordinary_overlay_schema_commit"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider \
+  "$publication_tests::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "cross_process_descendant or reserves_the_live_ancestor"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$publication_tests" \
+  -k "default_only_tail or validator_tightening or stale_tokens"
+"$native_python" -m pytest -xq --tb=short -p no:cacheprovider \
+  --basetemp "$suite_root/migration-publication-remediation-regression-tmp" \
+  gyldan-shared-py/tests/test_migration_bridge.py gyldan-shared-py/tests/test_session_lifetime.py \
+  gyldan-shared-py/tests/test_history_binding.py \
+  gyldan-shared-py/tests/test_core_provider.py::test_combined_reading_cache_view_and_transaction_revision \
+  gyldan-shared-py/tests/test_core_provider.py::test_close_rejects_retained_handles_cursors_and_cached_values
+```
+
+The corrected native extension SHA-256 is
+`a8eec88e1195461144989426513536a68d375eb2d91c5013f893e75ce2c419b5`.
+The replay fixture SHA-256 is
+`98eb898f948f35a630b606d039cedf01738a0ffbd82e2fb26e4d4e9d7a73201d`.
 
 ## Existing behavior baseline
 
