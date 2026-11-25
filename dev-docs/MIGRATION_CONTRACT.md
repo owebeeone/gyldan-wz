@@ -1056,6 +1056,15 @@ definitions that cannot be published as one exact receiving transition, refuse
 the hop. Already committed edges may form an ordered conversion path within
 the hop.
 
+A mapped selection covers the applicable stored inputs declared by each step.
+For keyed inputs, it covers the effective keys and any applicable scalar slot.
+Declared outputs authorize the receiving writes for the selected complete input.
+A retired binding loses its selection authority. A later step can select it again
+through a declared producer. An absent old definition does not clear a receiving
+field. A child Migration record and its receipts cannot serve as the receiving
+parent's authority. A receiving schema upgrade can be published and assessed
+separately before retrying a hop that requires it.
+
 ## 8. Errors, bridge proofs and ownership freeze
 
 Add named Core faults with matching Core Py reasons; keep existing I/O failure

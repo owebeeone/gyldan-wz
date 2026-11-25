@@ -7,7 +7,8 @@ The operator [accepted Phase 2 for record-local live conversion](#phase-2-operat
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
 [Phase 4 bulk conversion is accepted](#phase-4-acceptance) at `cae596d`.
-Phase 5 covers COW local chains and per-hop merge.
+Phase 5 validated local COW chains and direct-parent merges. Exact
+installed COW and merge reruns and independent review are pending.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -73,7 +74,7 @@ implementation plan. Executable feature qualification is pending.
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
 | C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 accepted at `cae596d`. | |
 | D — bridge/conformance | Phases 1–4 accepted in the supported record-local scope. | Qualify COW, merge and the final platforms. |
-| COW local migration and merge | Phase 5 next | Qualify G8 birth view, local chains, journal recovery and per-hop conflict cases. |
+| COW local migration and merge | Phase 5 candidate qualification | Finish exact installed COW and merge tests and independent review. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -1635,6 +1636,127 @@ The Shared checks passed two tests in 104.87 seconds.
 Acceptance covers caller-controlled bulk conversion and its rollback,
 reopen, replay and definite staging-failure recovery in the supported
 record-local scope. Later COW and merge qualification remains Phase 5.
+
+## Phase 5 local copy-on-write migration and per-hop merge
+
+The Reference and installed Shared witnesses each publish three exact
+transitions in a COW child and keep the old application record lazy until
+an explicit caller read. The child uses its frozen creation ancestry and
+its own old-field edit. The parent independently advances its data and
+schema outside that ancestry. A final-step failure attaches no receipt
+and preserves the caller attempt. Retry commits one ordered receipt and
+the original record and concept IDs. Reference reopens without a runner.
+Shared read-only reopen and forced child-journal replay restore the exact
+committed result with the converter's external test permit revoked.
+
+The focused Reference case passed in 1.19 seconds and the publication, live
+and layering suite passed 109 tests in 28.17 seconds. The installed Shared
+COW baseline witness passed in 274.26 seconds against the Phase 4 accepted
+native installation. Candidate-wide qualification follows merge integration.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k cow_publishes_and_materializes
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py gyldan-test-py/tests/test_live_migration.py gyldan-test-py/tests/test_layers.py
+```
+
+```bash
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-bulk-remediation-verified"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+"$suite_root/migration-preflight-env/Scripts/python.exe" -m pytest -q --tb=short --showlocals -p no:cacheprovider gyldan-shared-py/tests/test_migration_cow_integration.py
+```
+
+### Direct-parent merge implementation and qualification
+
+Each hop captures the child and its direct receiving parent independently.
+An unchanged binding uses ordinary selected-value semantics and validation.
+A mapped merge follows an approved receiving path over the child's
+captured values. It checks complete declared input fields, including all
+applicable keyed entries, and carries authorized outputs. A definition that
+loses its binding also loses its earlier selection authority.
+
+If the parent still needs its own conversion, the merge evaluates the
+parent's base separately. A true no-op leaves that record lazy. An effective
+hop publishes the receiving conversion and mapped edits together. An
+already-current parent keeps its receipt. A child identity new to the
+parent gets a receiving created receipt. The merge does not transfer child
+Migration records or receipts. An incompatible second hop leaves the first
+commit intact. The journal records the receiving writes and receipts for
+replay without running Python.
+
+On the accepted pre-G8 Shared build, the new nested test reached the
+first selected old-field merge and refused with `wrong_value_kind`.
+Reference passed nine migration and COW cases, eight ordinary merge
+cases, and 458 combined source tests with one skip in 184.10 seconds.
+The Reference witnesses include keyed complete and partial inputs, two
+approved steps in one merge, retained ordinary fields and retired
+definition authorization. Engine Release passed its nested selected/all
+merge and journal replay witness and all nine selected checks in 60.17
+seconds. Memory Release passed both selected checks in 1.10 seconds.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "merge or cow_publishes_and_materializes"
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference.py gyldan-test-py/tests/test_layers.py gyldan-test-py/tests/test_conformance.py -k merge
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests gyldan-core-py/tests gyldan-python/tests
+```
+
+```bash
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-engine/build/release-Windows --config Release --target gyldan_engine_database_test gyldan_engine_transaction_test gyldan_engine_replay_test gyldan_engine_model_view_test gyldan_engine_migration_test gyldan_engine_migration_metadata_test gyldan_engine_migration_read_test --parallel 2 >gyldan-engine/build/release-Windows/migration-cow-merge-final-build.log 2>&1 &&
+  gyldan-engine/build/release-Windows/tests/Release/gyldan_engine_database_test.exe migration-merge &&
+  "${cmake_path%/*}/ctest.exe" --test-dir gyldan-engine/build/release-Windows -C Release --output-on-failure -R "^engine[.](database|transaction|replay|model_view|migration|migration_metadata|migration_read)$|^Engine[.]SourceRules$|^Consumer[.]package$"
+cmake_path="C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
+"$cmake_path" --build gyldan-memory/build/release-Windows --config Release --target gyldan_memory_database_test --parallel 2 >gyldan-memory/build/release-Windows/migration-cow-merge-final-build.log 2>&1 &&
+"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/ctest.exe" --test-dir gyldan-memory/build/release-Windows -C Release --output-on-failure -R "^memory[.]database$|Memory[.]SourceRules"
+cmake_dir="/c/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin"
+"$cmake_dir/cmake.exe" --build gyldan-shared/build/attempt-inline-debug-Windows --config Debug --target shared_native_fault_test --parallel 2 >gyldan-shared/build/attempt-inline-debug-Windows/migration-cow-merge-final-build.log 2>&1 &&
+  "$cmake_dir/ctest.exe" --test-dir gyldan-shared/build/attempt-inline-debug-Windows -C Debug --output-on-failure -R '^(shared\.native_fault|SourceRules)$'
+```
+
+The installed Shared Debug candidate uses the Phase 4 build and copy steps
+with `stage="$suite_root/migration-cow-merge-verified"`. Its extension
+SHA-256 is `71ece13d30b8b811267dfae67d7329baf5350e1dbd72ddf1113f196301132db6`
+and its fixture SHA-256 is
+`2d406a0547ea6ffe558ceeef542d59b07797b12a066d25d197cbe39b5b545580`.
+All four installed Python trees and both binaries matched their sources
+or build outputs. The installed ordinary merge controls passed three cases
+in 8.93 seconds. The guarded split alias, rollback and replay case passed
+in 143.11 seconds, the accepted external overlay replay case in 275.88
+seconds, and the bulk rollback and replay case in 299.33 seconds. The
+Shared Debug native fault and source checks passed two tests in 139.10
+seconds. An earlier installed merge preview passed in 430.34 seconds.
+The exact installed COW and nested merge runs and independent reviews are
+pending.
+
+```bash
+suite_root=gyldan-shared-py/build/native
+stage="$suite_root/migration-cow-merge-verified"
+export GYLDAN_SHARED_PY_FIXTURE="$(cygpath -aw "$stage/shared_py_fixture.exe")"
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONPATH="$(cygpath -aw "$stage")"
+export PYTHONDONTWRITEBYTECODE=1
+cmp gyldan-test-py/src/gyldan_testing/_migration_merge.py "$stage/gyldan_testing/_migration_merge.py"
+native_python="$suite_root/migration-preflight-env/Scripts/python.exe"
+tests=gyldan-shared-py/tests
+pub="$tests/test_migration_publication_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_migration_cow_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_migration_merge_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_core_provider.py::TestNativeModel::test_child_snapshot_local_counters_merge" "$tests/test_core_provider.py::TestNativeModel::test_selected_inherited_cow_value"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_migration_bulk_integration.py"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
+"$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+```
 
 ## Existing behavior baseline
 
