@@ -7,8 +7,9 @@ The operator [accepted Phase 2 for record-local live conversion](#phase-2-operat
 [Phase 3 guarded publication is accepted](#phase-3-acceptance) at `5c1fb11`
 after independent GO verdicts on the Reference frozen-boundary corrections.
 [Phase 4 bulk conversion is accepted](#phase-4-acceptance) at `cae596d`.
-Phase 5 validated local COW chains and direct-parent merges. Exact
-installed COW and merge reruns and independent review are pending.
+The initial Phase 5 candidate passed installed COW and merge tests. Both
+independent reviews returned NO-GO on supported merge cases. Bounded
+remediation and an exact re-verdict are in progress.
 
 The [migration contract](MIGRATION_CONTRACT.md) records
 schema identity, stored vocabulary, interfaces, transaction and capture
@@ -74,7 +75,7 @@ implementation plan. Executable feature qualification is pending.
 | B — effective reads/metadata | Phase 2 accepted for record-local live conversion at `8944cd1` by operator decision | |
 | C — transactions/publication | Phase 3 accepted at `5c1fb11`. Phase 4 accepted at `cae596d`. | |
 | D — bridge/conformance | Phases 1–4 accepted in the supported record-local scope. | Qualify COW, merge and the final platforms. |
-| COW local migration and merge | Phase 5 candidate qualification | Finish exact installed COW and merge tests and independent review. |
+| COW local migration and merge | Phase 5 initial NO-GO | Verify the bounded merge correction and obtain both independent re-verdicts. |
 
 Verified by targeted source inspection: existing captured Version/query metadata,
 tagged values/keys, atomic ordinary per-unit journals, unit authority, CPython
@@ -1736,8 +1737,9 @@ in 143.11 seconds, the accepted external overlay replay case in 275.88
 seconds, and the bulk rollback and replay case in 299.33 seconds. The
 Shared Debug native fault and source checks passed two tests in 139.10
 seconds. An earlier installed merge preview passed in 430.34 seconds.
-The exact installed COW and nested merge runs and independent reviews are
-pending.
+The exact installed COW and nested merge tests passed in 334.13 and
+397.50 seconds, respectively. State independently ran the same nested
+merge test against the verified installed artifacts in 327.86 seconds.
 
 ```bash
 suite_root=gyldan-shared-py/build/native
@@ -1756,6 +1758,45 @@ pub="$tests/test_migration_publication_integration.py"
 "$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$tests/test_migration_bulk_integration.py"
 "$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_public_field_split_is_atomic_across_aliases_rollback_and_replay"
 "$native_python" -m pytest -q --tb=short --showlocals -p no:cacheprovider "$pub::test_publication_overlay_keeps_the_accepted_external_value_across_replay"
+```
+
+### Phase 5 initial review and bounded remediation
+
+The [Code](MIGRATION_COW_MERGE-ReviewCode.md) and
+[State](MIGRATION_COW_MERGE-ReviewState.md) reports returned NO-GO at
+`bb8ec212e6b9b6f47009acf1a1274452cbb04054`, lock Git blob
+`568ca22b40e6a196b314e45de0a470ca8a417d84`. Both independently
+reproduced an in-place converter output colliding with its own input and a
+selected Reference merge publishing an unselected reference target. Other
+findings covered compatible schema additions, scalar tombstones, empty
+mapped output, and two lazy overlay selection paths. The
+[remediation](MIGRATION_COW_MERGE-RemPlan.md) maps the bounded defects to
+their corrections and closure cases. The earlier COW and merge passes
+remain evidence for the initial candidate.
+
+The correction preserves a named logical selection through detached
+materialization, and resolves a complete owned legacy input from its exact
+captured source using receiving authority. It preserves genuine absence as
+a no-op. Reference uses effective receiving writes to retain selected
+dependencies. Both providers allow the existing receiving compatible-tail
+guard to check prospective schema additions. An incompatible projected
+overlay binding returns the named merge conflict. The receiving journal
+and the public merge entry points retain their existing formats.
+
+Reference passed 15 review regression cases and nine prior migration and
+COW controls. The ordinary Reference merge selection passed eight tests.
+The original Code cases were also re-run from their archived probe. The
+combined Reference, C++ and installed Shared checks on the correction are
+recorded with the resulting re-verdict.
+
+```bash
+export GYLDAN_VALIDATOR_NATIVE="$(cygpath -aw .gwz/gyldan-docs-check/Lib/site-packages/gyldan_validator/_native/gyldan_validator.dll)"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$(cygpath -aw gyldan-core-py/src);$(cygpath -aw gyldan-python/src);$(cygpath -aw gyldan-test-py/src);$(cygpath -aw gyldan-test-py/tests)"
+source_python=gyldan-shared-py/build/native/round5-test-env/Scripts/python.exe
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_merge_review.py
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference_migration_publication.py -k "merge or cow_publishes_and_materializes"
+"$source_python" -m pytest -xq -p no:cacheprovider --tb=short gyldan-test-py/tests/test_reference.py gyldan-test-py/tests/test_layers.py gyldan-test-py/tests/test_conformance.py -k merge
 ```
 
 ## Existing behavior baseline
