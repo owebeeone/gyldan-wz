@@ -69,7 +69,7 @@ members:
     path: gyldan-docs
     source_id: src_gyldan_docs
     source_kind: git
-    commit: e5936dbc9ab55794c991bc801e8464e4ced82081
+    commit: 622183db0c877bb1021574205b6aed5168e0bde3
     branch: main
     detached: false
     dirty: false
