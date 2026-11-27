@@ -60,7 +60,7 @@ members:
     path: gyldan-core-py
     source_id: src_gyldan_core_py
     source_kind: git
-    commit: 1d17aa854b30cbdf69137f86bf0eb414f2b2e87a
+    commit: b5604195a65b1463c0f4c8cede1d729628aefd9a
     branch: main
     detached: false
     dirty: false
