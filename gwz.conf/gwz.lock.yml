@@ -281,12 +281,3 @@ members:
     detached: false
     dirty: false
     materialized: true
-  mem_gyldan_viewer:
-    path: gyldan-viewer
-    source_id: src_gyldan_viewer
-    source_kind: git
-    commit: 6a09d04463a20138e577542e9d8964ab0e3fec9a
-    branch: main
-    detached: false
-    dirty: false
-    materialized: true

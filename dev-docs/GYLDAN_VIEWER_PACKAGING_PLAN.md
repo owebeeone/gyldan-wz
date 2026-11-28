@@ -21,8 +21,10 @@ port. The package appears next to `gyldan` on PyPI and in searches.
 
 - A release tag on `glade`, with release notes. Glade is not published as a
   package.
-- A new `gyldan-viewer` repository, registered as a `gyldan-wz` member, that
-  builds the `gyldan-viewer` PyPI package. Its wheels include the Glade node
+- A new `gyldan-viewer` repository that builds the `gyldan-viewer` PyPI
+  package. It was first registered as a `gyldan-wz` member. On 28 November
+  2026 it moved to `gyld-gyldan-wz`, because it builds from `gyld-gyldan-db`
+  and `gyld-gyldan-ui` and Gyldan must not depend on Gyld. Its wheels include the Glade node
   binary, built from that tag.
 - A release workflow for `gyldan-viewer` and a documentation page.
 

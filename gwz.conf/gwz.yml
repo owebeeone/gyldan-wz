@@ -398,7 +398,7 @@ members:
   path: gyldan-viewer
   type: git
   source_id: src_gyldan_viewer
-  active: true
+  active: false
   desired:
     branch: main
   remotes:
