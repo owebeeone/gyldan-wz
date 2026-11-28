@@ -72,7 +72,7 @@ members:
     commit: ef1f61d54f9e7adec9484b95620a3ab1ca661105
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_engine:
     path: gyldan-engine
@@ -222,7 +222,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 2ceaa25ef1b9b702d7322d516eff8c3d598942a1
+    commit: f01fa1a8442e3ddbfe06053e2ef5c34d9d3bcd52
     branch: main
     detached: false
     dirty: true
@@ -234,7 +234,7 @@ members:
     commit: 3e2f4e16ee53bf81084e1e786ca31cf050652c23
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_space_probe:
     path: gyldan-space-probe
