@@ -1,0 +1,172 @@
+
+=== coarse256: segment 256 KiB, 15 s, preload 1000, 42 layouts, reps 1-1, bytes from file sizes ===
+  txn_per_s (rows: bplus, columns: radix)
+     b\r        4        8       16       32       64      128      256
+       4      9.7     11.5     13.1     13.2      7.7     12.6      9.7
+       8     11.0     13.1     14.7     13.6     13.7     13.7     12.4
+      16     10.5     12.0     14.6     14.3     13.7     13.3     12.0
+      32      9.4     11.2     14.0     13.4     14.2     12.3     12.8
+      64      9.3     11.7     12.8     12.4     13.5     12.8     12.5
+     128      7.6      9.7     11.5     12.9     12.1     11.8     11.6
+  bytes_per_txn (rows: bplus, columns: radix)
+     b\r        4        8       16       32       64      128      256
+       4   155478   118192   105917   104067   104858   120034   146230
+       8   138968   108565    95325    93349    96713   107415   132481
+      16   141027   110072    96957    92665    95441   104858   131796
+      32   150593   110787    98616    94735    95996   102884   124245
+      64   176622   125114   105131   103736   105891   110592   130371
+     128   227951   151863   119707   114857   120210   128850   141618
+  fastest 12 (end-to-end txn/s):
+    b=8    r=16   txn/s= 14.65 [14.65..14.65] B/txn=   95325 [95325..95325] begin/ops/commit ms=nan/35.9/32.4 n=1 vs 8:64: speed x1.068 [1.068..1.068] bytes x0.986
+    b=16   r=16   txn/s= 14.56 [14.56..14.56] B/txn=   96957 [96957..96957] begin/ops/commit ms=nan/35.1/33.6 n=1 vs 8:64: speed x1.061 [1.061..1.061] bytes x1.003
+    b=16   r=32   txn/s= 14.30 [14.30..14.30] B/txn=   92665 [92665..92665] begin/ops/commit ms=nan/36.7/33.3 n=1 vs 8:64: speed x1.042 [1.042..1.042] bytes x0.958
+    b=32   r=64   txn/s= 14.17 [14.17..14.17] B/txn=   95996 [95996..95996] begin/ops/commit ms=nan/37.2/33.4 n=1 vs 8:64: speed x1.033 [1.033..1.033] bytes x0.993
+    b=32   r=16   txn/s= 13.97 [13.97..13.97] B/txn=   98616 [98616..98616] begin/ops/commit ms=nan/36.4/35.2 n=1 vs 8:64: speed x1.018 [1.018..1.018] bytes x1.020
+    b=8    r=64   txn/s= 13.72 [13.72..13.72] B/txn=   96713 [96713..96713] begin/ops/commit ms=nan/38.0/34.9 n=1 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
+    b=16   r=64   txn/s= 13.66 [13.66..13.66] B/txn=   95441 [95441..95441] begin/ops/commit ms=nan/37.4/35.8 n=1 vs 8:64: speed x0.996 [0.996..0.996] bytes x0.987
+    b=8    r=128  txn/s= 13.65 [13.65..13.65] B/txn=  107415 [107415..107415] begin/ops/commit ms=nan/36.3/36.9 n=1 vs 8:64: speed x0.995 [0.995..0.995] bytes x1.111
+    b=8    r=32   txn/s= 13.56 [13.56..13.56] B/txn=   93349 [93349..93349] begin/ops/commit ms=nan/39.2/34.6 n=1 vs 8:64: speed x0.988 [0.988..0.988] bytes x0.965
+    b=64   r=64   txn/s= 13.50 [13.50..13.50] B/txn=  105891 [105891..105891] begin/ops/commit ms=nan/36.5/37.6 n=1 vs 8:64: speed x0.984 [0.984..0.984] bytes x1.095
+    b=32   r=32   txn/s= 13.45 [13.45..13.45] B/txn=   94735 [94735..94735] begin/ops/commit ms=nan/38.4/35.9 n=1 vs 8:64: speed x0.980 [0.980..0.980] bytes x0.980
+    b=16   r=128  txn/s= 13.32 [13.32..13.32] B/txn=  104858 [104858..104858] begin/ops/commit ms=nan/37.9/37.2 n=1 vs 8:64: speed x0.971 [0.971..0.971] bytes x1.084
+  smallest 12 (bytes per transaction):
+    b=16   r=32   txn/s= 14.30 [14.30..14.30] B/txn=   92665 [92665..92665] begin/ops/commit ms=nan/36.7/33.3 n=1 vs 8:64: speed x1.042 [1.042..1.042] bytes x0.958
+    b=8    r=32   txn/s= 13.56 [13.56..13.56] B/txn=   93349 [93349..93349] begin/ops/commit ms=nan/39.2/34.6 n=1 vs 8:64: speed x0.988 [0.988..0.988] bytes x0.965
+    b=32   r=32   txn/s= 13.45 [13.45..13.45] B/txn=   94735 [94735..94735] begin/ops/commit ms=nan/38.4/35.9 n=1 vs 8:64: speed x0.980 [0.980..0.980] bytes x0.980
+    b=8    r=16   txn/s= 14.65 [14.65..14.65] B/txn=   95325 [95325..95325] begin/ops/commit ms=nan/35.9/32.4 n=1 vs 8:64: speed x1.068 [1.068..1.068] bytes x0.986
+    b=16   r=64   txn/s= 13.66 [13.66..13.66] B/txn=   95441 [95441..95441] begin/ops/commit ms=nan/37.4/35.8 n=1 vs 8:64: speed x0.996 [0.996..0.996] bytes x0.987
+    b=32   r=64   txn/s= 14.17 [14.17..14.17] B/txn=   95996 [95996..95996] begin/ops/commit ms=nan/37.2/33.4 n=1 vs 8:64: speed x1.033 [1.033..1.033] bytes x0.993
+    b=8    r=64   txn/s= 13.72 [13.72..13.72] B/txn=   96713 [96713..96713] begin/ops/commit ms=nan/38.0/34.9 n=1 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
+    b=16   r=16   txn/s= 14.56 [14.56..14.56] B/txn=   96957 [96957..96957] begin/ops/commit ms=nan/35.1/33.6 n=1 vs 8:64: speed x1.061 [1.061..1.061] bytes x1.003
+    b=32   r=16   txn/s= 13.97 [13.97..13.97] B/txn=   98616 [98616..98616] begin/ops/commit ms=nan/36.4/35.2 n=1 vs 8:64: speed x1.018 [1.018..1.018] bytes x1.020
+    b=32   r=128  txn/s= 12.33 [12.33..12.33] B/txn=  102884 [102884..102884] begin/ops/commit ms=nan/40.0/41.1 n=1 vs 8:64: speed x0.899 [0.899..0.899] bytes x1.064
+    b=64   r=32   txn/s= 12.41 [12.41..12.41] B/txn=  103736 [103736..103736] begin/ops/commit ms=nan/38.2/42.4 n=1 vs 8:64: speed x0.905 [0.905..0.905] bytes x1.073
+    b=4    r=32   txn/s= 13.18 [13.18..13.18] B/txn=  104067 [104067..104067] begin/ops/commit ms=nan/38.1/37.7 n=1 vs 8:64: speed x0.961 [0.961..0.961] bytes x1.076
+
+=== diag256: segment 256 KiB, 200 txns, preload 1000, 31 layouts, reps 2-2, bytes exact (allocation mark) ===
+  fastest 12 (end-to-end txn/s):
+    b=18   r=40   txn/s= 16.22 [16.15..16.29] B/txn=   84854 [84768..84940] begin/ops/commit ms=30.9/3.1/27.7 n=2 vs 8:64: speed x1.170 [1.169..1.171] bytes x0.876
+    b=26   r=56   txn/s= 16.06 [16.06..16.06] B/txn=   86416 [86410..86422] begin/ops/commit ms=30.2/2.8/29.2 n=2 vs 8:64: speed x1.158 [1.155..1.162] bytes x0.892
+    b=22   r=48   txn/s= 16.04 [15.91..16.17] B/txn=   85114 [84933..85295] begin/ops/commit ms=30.8/2.8/28.7 n=2 vs 8:64: speed x1.157 [1.144..1.170] bytes x0.879
+    b=20   r=44   txn/s= 15.95 [15.82..16.08] B/txn=   84561 [84558..84565] begin/ops/commit ms=31.5/2.8/28.4 n=2 vs 8:64: speed x1.150 [1.137..1.164] bytes x0.873
+    b=16   r=36   txn/s= 15.88 [15.81..15.94] B/txn=   84940 [84936..84944] begin/ops/commit ms=30.3/3.3/29.3 n=2 vs 8:64: speed x1.145 [1.137..1.153] bytes x0.877
+    b=12   r=28   txn/s= 15.86 [15.86..15.87] B/txn=   84897 [84887..84908] begin/ops/commit ms=30.9/3.5/28.6 n=2 vs 8:64: speed x1.144 [1.141..1.148] bytes x0.876
+    b=15   r=34   txn/s= 15.75 [15.61..15.89] B/txn=   84880 [84780..84979] begin/ops/commit ms=31.4/3.4/28.7 n=2 vs 8:64: speed x1.136 [1.122..1.150] bytes x0.876
+    b=17   r=38   txn/s= 15.71 [15.49..15.92] B/txn=   84888 [84784..84992] begin/ops/commit ms=31.6/3.2/28.9 n=2 vs 8:64: speed x1.133 [1.114..1.152] bytes x0.876
+    b=24   r=52   txn/s= 15.68 [15.44..15.91] B/txn=   86076 [86017..86135] begin/ops/commit ms=31.6/2.8/29.4 n=2 vs 8:64: speed x1.131 [1.110..1.151] bytes x0.889
+    b=14   r=32   txn/s= 15.62 [15.60..15.64] B/txn=   84552 [84518..84586] begin/ops/commit ms=31.2/3.5/29.3 n=2 vs 8:64: speed x1.127 [1.121..1.132] bytes x0.873
+    b=30   r=32   txn/s= 15.37 [15.27..15.47] B/txn=   89946 [89760..90131] begin/ops/commit ms=31.3/3.3/30.5 n=2 vs 8:64: speed x1.109 [1.105..1.112] bytes x0.929
+    b=13   r=30   txn/s= 15.37 [15.18..15.55] B/txn=   85322 [85009..85636] begin/ops/commit ms=33.0/3.5/28.6 n=2 vs 8:64: speed x1.108 [1.098..1.118] bytes x0.881
+  smallest 12 (bytes per transaction):
+    b=14   r=32   txn/s= 15.62 [15.60..15.64] B/txn=   84552 [84518..84586] begin/ops/commit ms=31.2/3.5/29.3 n=2 vs 8:64: speed x1.127 [1.121..1.132] bytes x0.873
+    b=20   r=44   txn/s= 15.95 [15.82..16.08] B/txn=   84561 [84558..84565] begin/ops/commit ms=31.5/2.8/28.4 n=2 vs 8:64: speed x1.150 [1.137..1.164] bytes x0.873
+    b=18   r=40   txn/s= 16.22 [16.15..16.29] B/txn=   84854 [84768..84940] begin/ops/commit ms=30.9/3.1/27.7 n=2 vs 8:64: speed x1.170 [1.169..1.171] bytes x0.876
+    b=15   r=34   txn/s= 15.75 [15.61..15.89] B/txn=   84880 [84780..84979] begin/ops/commit ms=31.4/3.4/28.7 n=2 vs 8:64: speed x1.136 [1.122..1.150] bytes x0.876
+    b=17   r=38   txn/s= 15.71 [15.49..15.92] B/txn=   84888 [84784..84992] begin/ops/commit ms=31.6/3.2/28.9 n=2 vs 8:64: speed x1.133 [1.114..1.152] bytes x0.876
+    b=12   r=28   txn/s= 15.86 [15.86..15.87] B/txn=   84897 [84887..84908] begin/ops/commit ms=30.9/3.5/28.6 n=2 vs 8:64: speed x1.144 [1.141..1.148] bytes x0.876
+    b=16   r=36   txn/s= 15.88 [15.81..15.94] B/txn=   84940 [84936..84944] begin/ops/commit ms=30.3/3.3/29.3 n=2 vs 8:64: speed x1.145 [1.137..1.153] bytes x0.877
+    b=22   r=48   txn/s= 16.04 [15.91..16.17] B/txn=   85114 [84933..85295] begin/ops/commit ms=30.8/2.8/28.7 n=2 vs 8:64: speed x1.157 [1.144..1.170] bytes x0.879
+    b=13   r=30   txn/s= 15.37 [15.18..15.55] B/txn=   85322 [85009..85636] begin/ops/commit ms=33.0/3.5/28.6 n=2 vs 8:64: speed x1.108 [1.098..1.118] bytes x0.881
+    b=10   r=24   txn/s= 15.34 [15.08..15.59] B/txn=   85619 [85613..85626] begin/ops/commit ms=31.8/3.6/29.9 n=2 vs 8:64: speed x1.106 [1.084..1.128] bytes x0.884
+    b=11   r=26   txn/s= 15.29 [15.01..15.58] B/txn=   85645 [85489..85802] begin/ops/commit ms=32.2/3.6/29.6 n=2 vs 8:64: speed x1.103 [1.086..1.120] bytes x0.884
+    b=24   r=52   txn/s= 15.68 [15.44..15.91] B/txn=   86076 [86017..86135] begin/ops/commit ms=31.6/2.8/29.4 n=2 vs 8:64: speed x1.131 [1.110..1.151] bytes x0.889
+
+=== hone256: segment 256 KiB, 200 txns, preload 1000, 72 layouts, reps 1-1, bytes exact (allocation mark) ===
+  txn_per_s (rows: bplus, columns: radix)
+     b\r       16       20       24       28       32       36       40       48       64
+       6     14.2     13.8     14.9     14.3     13.2     13.8     14.8     13.5     14.8
+       8     14.2     14.9     14.0     15.1     13.1     14.7     15.1     15.1     14.6
+      10     14.2     15.1     15.1     14.6     14.5     15.3     14.7     15.6     15.0
+      12     14.8     14.9     15.2     16.4     15.3     15.0     15.6     14.6     14.3
+      14     14.6     15.3     14.2     15.3     15.9     15.1     15.3     15.4     15.9
+      16     13.5     14.5     15.0     14.4     15.1     16.4     15.3     13.8     14.7
+      20     13.4     13.9     14.8     15.2     15.1     15.3     15.8     14.1     14.8
+      24     14.3     15.0     14.8     15.3     14.9     15.2     15.5     14.9     15.0
+  bytes_per_txn (rows: bplus, columns: radix)
+     b\r       16       20       24       28       32       36       40       48       64
+       6    93417    96379    94243    95675    92989    95846    95784    95367    98207
+       8    95013    88455    92306    92306    92604    92661    90577    94008    97432
+      10    93101    91575    85853    90975    90612    88833    91342    88952    93026
+      12    94157    91979    90802    84676    90135    90165    91190    92015    94054
+      14    90682    91826    90562    90838    84172    90500    90057    89531    90297
+      16    96158    93441    91053    91588    92370    85005    91858    91530    94774
+      20    96583    93742    92343    92350    91600    91518    91472    91849    94621
+      24    98468    95748    94821    92491    92681    92844    93034    92953    95720
+  fastest 12 (end-to-end txn/s):
+    b=12   r=28   txn/s= 16.42 [16.42..16.42] B/txn=   84676 [84676..84676] begin/ops/commit ms=30.2/3.5/27.2 n=1 vs 8:64: speed x1.127 [1.127..1.127] bytes x0.869
+    b=16   r=36   txn/s= 16.37 [16.37..16.37] B/txn=   85005 [85005..85005] begin/ops/commit ms=30.5/3.2/27.3 n=1 vs 8:64: speed x1.124 [1.124..1.124] bytes x0.872
+    b=14   r=64   txn/s= 15.92 [15.92..15.92] B/txn=   90297 [90297..90297] begin/ops/commit ms=30.9/2.9/29.0 n=1 vs 8:64: speed x1.093 [1.093..1.093] bytes x0.927
+    b=14   r=32   txn/s= 15.89 [15.89..15.89] B/txn=   84172 [84172..84172] begin/ops/commit ms=30.2/3.4/29.4 n=1 vs 8:64: speed x1.091 [1.091..1.091] bytes x0.864
+    b=20   r=40   txn/s= 15.80 [15.80..15.80] B/txn=   91472 [91472..91472] begin/ops/commit ms=30.9/3.0/29.3 n=1 vs 8:64: speed x1.084 [1.084..1.084] bytes x0.939
+    b=10   r=48   txn/s= 15.64 [15.64..15.64] B/txn=   88952 [88952..88952] begin/ops/commit ms=32.1/3.0/28.8 n=1 vs 8:64: speed x1.073 [1.073..1.073] bytes x0.913
+    b=12   r=40   txn/s= 15.56 [15.56..15.56] B/txn=   91190 [91190..91190] begin/ops/commit ms=31.0/3.3/30.0 n=1 vs 8:64: speed x1.068 [1.068..1.068] bytes x0.936
+    b=24   r=40   txn/s= 15.51 [15.51..15.51] B/txn=   93034 [93034..93034] begin/ops/commit ms=31.2/3.0/30.3 n=1 vs 8:64: speed x1.065 [1.065..1.065] bytes x0.955
+    b=14   r=48   txn/s= 15.39 [15.39..15.39] B/txn=   89531 [89531..89531] begin/ops/commit ms=31.8/2.9/30.3 n=1 vs 8:64: speed x1.056 [1.056..1.056] bytes x0.919
+    b=12   r=32   txn/s= 15.35 [15.35..15.35] B/txn=   90135 [90135..90135] begin/ops/commit ms=31.9/3.5/29.7 n=1 vs 8:64: speed x1.054 [1.054..1.054] bytes x0.925
+    b=20   r=36   txn/s= 15.35 [15.35..15.35] B/txn=   91518 [91518..91518] begin/ops/commit ms=31.8/3.1/30.2 n=1 vs 8:64: speed x1.054 [1.054..1.054] bytes x0.939
+    b=10   r=36   txn/s= 15.34 [15.34..15.34] B/txn=   88833 [88833..88833] begin/ops/commit ms=32.0/3.5/29.7 n=1 vs 8:64: speed x1.053 [1.053..1.053] bytes x0.912
+  smallest 12 (bytes per transaction):
+    b=14   r=32   txn/s= 15.89 [15.89..15.89] B/txn=   84172 [84172..84172] begin/ops/commit ms=30.2/3.4/29.4 n=1 vs 8:64: speed x1.091 [1.091..1.091] bytes x0.864
+    b=12   r=28   txn/s= 16.42 [16.42..16.42] B/txn=   84676 [84676..84676] begin/ops/commit ms=30.2/3.5/27.2 n=1 vs 8:64: speed x1.127 [1.127..1.127] bytes x0.869
+    b=16   r=36   txn/s= 16.37 [16.37..16.37] B/txn=   85005 [85005..85005] begin/ops/commit ms=30.5/3.2/27.3 n=1 vs 8:64: speed x1.124 [1.124..1.124] bytes x0.872
+    b=10   r=24   txn/s= 15.08 [15.08..15.08] B/txn=   85853 [85853..85853] begin/ops/commit ms=32.3/3.5/30.5 n=1 vs 8:64: speed x1.035 [1.035..1.035] bytes x0.881
+    b=8    r=20   txn/s= 14.94 [14.94..14.94] B/txn=   88455 [88455..88455] begin/ops/commit ms=32.9/3.7/30.3 n=1 vs 8:64: speed x1.025 [1.025..1.025] bytes x0.908
+    b=10   r=36   txn/s= 15.34 [15.34..15.34] B/txn=   88833 [88833..88833] begin/ops/commit ms=32.0/3.5/29.7 n=1 vs 8:64: speed x1.053 [1.053..1.053] bytes x0.912
+    b=10   r=48   txn/s= 15.64 [15.64..15.64] B/txn=   88952 [88952..88952] begin/ops/commit ms=32.1/3.0/28.8 n=1 vs 8:64: speed x1.073 [1.073..1.073] bytes x0.913
+    b=14   r=48   txn/s= 15.39 [15.39..15.39] B/txn=   89531 [89531..89531] begin/ops/commit ms=31.8/2.9/30.3 n=1 vs 8:64: speed x1.056 [1.056..1.056] bytes x0.919
+    b=14   r=40   txn/s= 15.33 [15.33..15.33] B/txn=   90057 [90057..90057] begin/ops/commit ms=31.1/3.2/30.9 n=1 vs 8:64: speed x1.052 [1.052..1.052] bytes x0.924
+    b=12   r=32   txn/s= 15.35 [15.35..15.35] B/txn=   90135 [90135..90135] begin/ops/commit ms=31.9/3.5/29.7 n=1 vs 8:64: speed x1.054 [1.054..1.054] bytes x0.925
+    b=12   r=36   txn/s= 15.00 [15.00..15.00] B/txn=   90165 [90165..90165] begin/ops/commit ms=33.5/3.4/29.8 n=1 vs 8:64: speed x1.030 [1.030..1.030] bytes x0.925
+    b=14   r=64   txn/s= 15.92 [15.92..15.92] B/txn=   90297 [90297..90297] begin/ops/commit ms=30.9/2.9/29.0 n=1 vs 8:64: speed x1.093 [1.093..1.093] bytes x0.927
+
+=== scale20k: segment 4096 KiB, 200 txns, preload 20000, 11 layouts, reps 2-2, bytes exact (allocation mark) ===
+  fastest 12 (end-to-end txn/s):
+    b=20   r=44   txn/s=  9.36 [9.32..9.39] B/txn=   90905 [90857..90953] begin/ops/commit ms=52.6/4.2/50.1 n=2 vs 8:64: speed x1.109 [1.107..1.111] bytes x0.865
+    b=30   r=64   txn/s=  9.30 [9.30..9.31] B/txn=   97124 [97074..97175] begin/ops/commit ms=48.7/4.1/54.7 n=2 vs 8:64: speed x1.103 [1.102..1.105] bytes x0.924
+    b=16   r=36   txn/s=  9.22 [9.19..9.26] B/txn=   90849 [90736..90963] begin/ops/commit ms=50.1/4.3/54.0 n=2 vs 8:64: speed x1.094 [1.088..1.100] bytes x0.864
+    b=14   r=32   txn/s=  9.16 [9.12..9.21] B/txn=   89969 [89866..90072] begin/ops/commit ms=50.1/4.4/54.6 n=2 vs 8:64: speed x1.087 [1.079..1.094] bytes x0.856
+    b=14   r=64   txn/s=  9.05 [8.98..9.13] B/txn=   98434 [97991..98877] begin/ops/commit ms=50.0/4.3/56.1 n=2 vs 8:64: speed x1.073 [1.067..1.080] bytes x0.936
+    b=12   r=28   txn/s=  8.93 [8.92..8.95] B/txn=   91114 [91079..91149] begin/ops/commit ms=54.1/5.1/52.7 n=2 vs 8:64: speed x1.059 [1.056..1.063] bytes x0.867
+    b=10   r=24   txn/s=  8.81 [8.76..8.86] B/txn=   91704 [91697..91712] begin/ops/commit ms=51.7/5.2/56.6 n=2 vs 8:64: speed x1.044 [1.037..1.052] bytes x0.872
+    b=16   r=64   txn/s=  8.79 [8.77..8.80] B/txn=  103676 [103266..104086] begin/ops/commit ms=52.2/4.3/57.3 n=2 vs 8:64: speed x1.042 [1.038..1.045] bytes x0.986
+    b=16   r=32   txn/s=  8.70 [8.67..8.72] B/txn=   98162 [98071..98253] begin/ops/commit ms=52.5/4.3/58.2 n=2 vs 8:64: speed x1.031 [1.030..1.032] bytes x0.934
+    b=8    r=20   txn/s=  8.50 [8.47..8.52] B/txn=   93858 [93775..93940] begin/ops/commit ms=55.2/5.5/57.1 n=2 vs 8:64: speed x1.007 [1.002..1.012] bytes x0.893
+    b=8    r=64   txn/s=  8.43 [8.42..8.45] B/txn=  105134 [104658..105611] begin/ops/commit ms=56.2/4.7/57.7 n=2 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
+  smallest 12 (bytes per transaction):
+    b=14   r=32   txn/s=  9.16 [9.12..9.21] B/txn=   89969 [89866..90072] begin/ops/commit ms=50.1/4.4/54.6 n=2 vs 8:64: speed x1.087 [1.079..1.094] bytes x0.856
+    b=16   r=36   txn/s=  9.22 [9.19..9.26] B/txn=   90849 [90736..90963] begin/ops/commit ms=50.1/4.3/54.0 n=2 vs 8:64: speed x1.094 [1.088..1.100] bytes x0.864
+    b=20   r=44   txn/s=  9.36 [9.32..9.39] B/txn=   90905 [90857..90953] begin/ops/commit ms=52.6/4.2/50.1 n=2 vs 8:64: speed x1.109 [1.107..1.111] bytes x0.865
+    b=12   r=28   txn/s=  8.93 [8.92..8.95] B/txn=   91114 [91079..91149] begin/ops/commit ms=54.1/5.1/52.7 n=2 vs 8:64: speed x1.059 [1.056..1.063] bytes x0.867
+    b=10   r=24   txn/s=  8.81 [8.76..8.86] B/txn=   91704 [91697..91712] begin/ops/commit ms=51.7/5.2/56.6 n=2 vs 8:64: speed x1.044 [1.037..1.052] bytes x0.872
+    b=8    r=20   txn/s=  8.50 [8.47..8.52] B/txn=   93858 [93775..93940] begin/ops/commit ms=55.2/5.5/57.1 n=2 vs 8:64: speed x1.007 [1.002..1.012] bytes x0.893
+    b=30   r=64   txn/s=  9.30 [9.30..9.31] B/txn=   97124 [97074..97175] begin/ops/commit ms=48.7/4.1/54.7 n=2 vs 8:64: speed x1.103 [1.102..1.105] bytes x0.924
+    b=16   r=32   txn/s=  8.70 [8.67..8.72] B/txn=   98162 [98071..98253] begin/ops/commit ms=52.5/4.3/58.2 n=2 vs 8:64: speed x1.031 [1.030..1.032] bytes x0.934
+    b=14   r=64   txn/s=  9.05 [8.98..9.13] B/txn=   98434 [97991..98877] begin/ops/commit ms=50.0/4.3/56.1 n=2 vs 8:64: speed x1.073 [1.067..1.080] bytes x0.936
+    b=16   r=64   txn/s=  8.79 [8.77..8.80] B/txn=  103676 [103266..104086] begin/ops/commit ms=52.2/4.3/57.3 n=2 vs 8:64: speed x1.042 [1.038..1.045] bytes x0.986
+    b=8    r=64   txn/s=  8.43 [8.42..8.45] B/txn=  105134 [104658..105611] begin/ops/commit ms=56.2/4.7/57.7 n=2 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
+
+=== speed4m: segment 4096 KiB, 300 txns, preload 1000, 11 layouts, reps 5-5, bytes exact (allocation mark) ===
+  fastest 12 (end-to-end txn/s):
+    b=16   r=36   txn/s= 31.02 [27.81..31.22] B/txn=   84502 [84432..84609] begin/ops/commit ms=17.9/3.3/11.3 n=5 vs 8:64: speed x1.062 [1.029..1.176] bytes x0.881
+    b=20   r=44   txn/s= 30.90 [29.20..31.94] B/txn=   84275 [84172..84452] begin/ops/commit ms=17.6/3.0/11.6 n=5 vs 8:64: speed x1.115 [1.066..1.178] bytes x0.877
+    b=30   r=64   txn/s= 30.81 [28.06..31.15] B/txn=   87409 [87184..87594] begin/ops/commit ms=18.3/2.7/11.8 n=5 vs 8:64: speed x1.071 [1.041..1.174] bytes x0.908
+    b=14   r=64   txn/s= 30.61 [28.59..31.29] B/txn=   89577 [89552..89641] begin/ops/commit ms=19.1/2.9/10.8 n=5 vs 8:64: speed x1.098 [1.043..1.158] bytes x0.933
+    b=14   r=32   txn/s= 30.00 [27.81..31.94] B/txn=   83685 [83505..83758] begin/ops/commit ms=18.6/3.4/10.5 n=5 vs 8:64: speed x1.062 [1.032..1.159] bytes x0.871
+    b=12   r=28   txn/s= 29.88 [28.03..32.03] B/txn=   84120 [84042..84220] begin/ops/commit ms=18.4/3.5/11.6 n=5 vs 8:64: speed x1.070 [1.027..1.207] bytes x0.875
+    b=16   r=32   txn/s= 29.34 [27.49..29.69] B/txn=   91157 [91018..91708] begin/ops/commit ms=18.3/3.4/12.1 n=5 vs 8:64: speed x1.050 [1.003..1.106] bytes x0.949
+    b=16   r=64   txn/s= 29.30 [27.11..29.83] B/txn=   95219 [95091..96123] begin/ops/commit ms=19.0/2.9/12.1 n=5 vs 8:64: speed x1.049 [0.989..1.113] bytes x0.994
+    b=10   r=24   txn/s= 28.27 [27.20..30.59] B/txn=   84891 [84736..84989] begin/ops/commit ms=18.5/3.5/13.7 n=5 vs 8:64: speed x1.034 [0.994..1.128] bytes x0.885
+    b=8    r=64   txn/s= 27.41 [26.19..29.59] B/txn=   96009 [95688..96652] begin/ops/commit ms=20.1/3.2/13.4 n=5 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
+    b=8    r=20   txn/s= 27.33 [26.69..30.25] B/txn=   87760 [87558..87901] begin/ops/commit ms=20.2/3.7/12.4 n=5 vs 8:64: speed x1.022 [0.974..1.082] bytes x0.912
+  smallest 12 (bytes per transaction):
+    b=14   r=32   txn/s= 30.00 [27.81..31.94] B/txn=   83685 [83505..83758] begin/ops/commit ms=18.6/3.4/10.5 n=5 vs 8:64: speed x1.062 [1.032..1.159] bytes x0.871
+    b=12   r=28   txn/s= 29.88 [28.03..32.03] B/txn=   84120 [84042..84220] begin/ops/commit ms=18.4/3.5/11.6 n=5 vs 8:64: speed x1.070 [1.027..1.207] bytes x0.875
+    b=20   r=44   txn/s= 30.90 [29.20..31.94] B/txn=   84275 [84172..84452] begin/ops/commit ms=17.6/3.0/11.6 n=5 vs 8:64: speed x1.115 [1.066..1.178] bytes x0.877
+    b=16   r=36   txn/s= 31.02 [27.81..31.22] B/txn=   84502 [84432..84609] begin/ops/commit ms=17.9/3.3/11.3 n=5 vs 8:64: speed x1.062 [1.029..1.176] bytes x0.881
+    b=10   r=24   txn/s= 28.27 [27.20..30.59] B/txn=   84891 [84736..84989] begin/ops/commit ms=18.5/3.5/13.7 n=5 vs 8:64: speed x1.034 [0.994..1.128] bytes x0.885
+    b=30   r=64   txn/s= 30.81 [28.06..31.15] B/txn=   87409 [87184..87594] begin/ops/commit ms=18.3/2.7/11.8 n=5 vs 8:64: speed x1.071 [1.041..1.174] bytes x0.908
+    b=8    r=20   txn/s= 27.33 [26.69..30.25] B/txn=   87760 [87558..87901] begin/ops/commit ms=20.2/3.7/12.4 n=5 vs 8:64: speed x1.022 [0.974..1.082] bytes x0.912
+    b=14   r=64   txn/s= 30.61 [28.59..31.29] B/txn=   89577 [89552..89641] begin/ops/commit ms=19.1/2.9/10.8 n=5 vs 8:64: speed x1.098 [1.043..1.158] bytes x0.933
+    b=16   r=32   txn/s= 29.34 [27.49..29.69] B/txn=   91157 [91018..91708] begin/ops/commit ms=18.3/3.4/12.1 n=5 vs 8:64: speed x1.050 [1.003..1.106] bytes x0.949
+    b=16   r=64   txn/s= 29.30 [27.11..29.83] B/txn=   95219 [95091..96123] begin/ops/commit ms=19.0/2.9/12.1 n=5 vs 8:64: speed x1.049 [0.989..1.113] bytes x0.994
+    b=8    r=64   txn/s= 27.41 [26.19..29.59] B/txn=   96009 [95688..96652] begin/ops/commit ms=20.1/3.2/13.4 n=5 vs 8:64: speed x1.000 [1.000..1.000] bytes x1.000
