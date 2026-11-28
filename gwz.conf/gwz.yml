@@ -394,3 +394,11 @@ members:
     url: git@github.com:owebeeone/gyldan-space-probe.git
     fetch: true
     push: true
+- id: mem_gyldan_viewer
+  path: gyldan-viewer
+  type: git
+  source_id: src_gyldan_viewer
+  active: true
+  desired:
+    local_only: true
+  remotes: []
