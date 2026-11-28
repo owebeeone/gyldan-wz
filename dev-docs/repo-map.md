@@ -1,7 +1,8 @@
 # The Gyldan repositories and how they relate
 
-Status reviewed **18 November 2026**. This workspace coordinates **24 active
-member repositories**. The map includes normal source and documented assembly
+Status reviewed **18 November 2026**; map dependencies updated **28 November
+2026**. This workspace coordinates **31 member repositories**. Seven were added
+after the status survey and carry a grey border. The map includes normal source and documented assembly
 contracts; an arrow is not evidence that the whole database is already complete.
 
 - [Open the dependency/status map](repo-map.svg), generated from [repo-map.dot](repo-map.dot).
@@ -21,8 +22,8 @@ contracts; an arrow is not evidence that the whole database is already complete.
 | **Pale-green fill** | No production dependency on another Gyldan member. This is independent of completion. |
 | **A → B** | A directly uses B under the documented architecture/source contract. Some dependencies are supplied transitively by exported CMake targets. |
 | **Grey dependency arrows to Base** | Ordinary Base use, visually de-emphasized. |
-| **Amber dashed edges** | Planned integration: native Python bindings or Engine's proposed logging adapter. |
-| **Labelled optional / external dashed edges** | An optional binding or an external runtime/build/tool dependency. |
+| **Thick grey border** | Added after the 18 November survey; see that member's own validation record for status. |
+| **Labelled optional / external dashed edges** | An optional binding or extra, a release input, or an external runtime/build/tool dependency. |
 
 All status borders have a larger stroke width of four. External tools have their
 own styling and are not included in the member status counts. Test-consumer
@@ -67,7 +68,7 @@ changing file. Scratch probes do not count as member implementations.
 | [gyldan-log](../gyldan-log/dev-docs/VALIDATION.md) | Dark green | Independent structured logging with owned deferred capture and lazy context; 28 checks across seven Debug/Release profiles plus Clang sanitizers. Database integration remains follow-up. |
 | [gyldan-core-py](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-core-py) | Light green | Python contract, values, catalogue/history APIs and reusable suites delivered. |
 | [gyldan-test-py](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-test-py) | Light green | Pure Python reference store and memory catalogue delivered. |
-| [gyldan-python](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-python) | Dark green | Pure object/query/folder layer delivered; native binding and richer declarations remain. |
+| [gyldan-python](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-python) | Dark green | Object/query/folder layer and migrations delivered; the native provider is supplied by gyldan-shared-py. |
 | [gyldan-testing](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-testing) | Dark green | Reusable support slice delivered; remaining file/process helpers are explicit. |
 | [gyldan-gci](REPOSITORY_STATUS_AND_ROADMAP.md#gyldan-gci) | Light green | Installable parallel/sequential source-snapshot runner delivered. |
 
@@ -95,20 +96,20 @@ shared Radix slot domain. Object Table uses Base/Store/Radix, with Generations
 only in an optional test integration. A test edge must not become a production
 cycle.
 
-Python's **delivered runtime** uses Core Py, YIDL and Astichi. The arrows from
-Python to native Core/Memory/Shared and pybind11 represent planned integration.
-Test Py is used by object-layer tests; it is not the hidden production provider
-for the future native package. Core's Taut edge denotes its generated-code and
+Python's runtime uses Core Py, YIDL and Astichi. Native Shared reaches it as a
+Core Py provider supplied by Shared Py, which links `gyldan::shared` and
+`gyldan::fsmon` through the CPython extension API. Test Py is used by
+object-layer tests; it is not a hidden production provider for the native path. Core's Taut edge denotes its generated-code and
 compiled-foundation ownership, not a runtime Python-package requirement for
 ordinary C++ consumers.
 
-The six members independent of other Gyldan production packages are **Base,
-BigInt, Key Encoding, Core Py, Log and GCI**. Log uses the C++ standard library
+The members independent of other Gyldan production packages are **Base,
+BigInt, Key Encoding, Core Py, Log, GCI, Validator, Space Probe and Docs**.
+Core Py's Validator edge is an optional extra. Log uses the C++ standard library
 and threads; GCI also uses external Python/build/SSH tooling.
 
-Files now directly links `gyldan::log`. Engine is the proposed database/model
-logging integration point; that amber dashed edge is not an implemented
-dependency. Log has no dependency on Engine, Core, Base or Files. See the
+Files and Shared directly link `gyldan::log`; Shared routes database-scoped
+logging. Log has no dependency on Engine, Core, Base or Files. See the
 [logging integration proposal](../gyldan-log/dev-docs/GYLDAN_INTEGRATION.md).
 
 The graph is acyclic. Engine and Memory have no production path to Files,

@@ -2,8 +2,9 @@
 // An arrow from A to B means A uses B directly. A dependency reached only
 // through another repository is not drawn. Pale arrows go to gyldan-base.
 // gyldan-testing is used by the tests of every C++ repository; those arrows
-// are not drawn. Dashed amber arrows are planned integration;
-// dashed grey arrows name external packages/tools, not workspace members.
+// are not drawn. Dashed grey arrows name external packages/tools, not
+// workspace members. Grey borders mark members added after the 18 November
+// status survey; their status is in their own validation records.
 digraph gyldan_repos {
     rankdir = TB;
     newrank = true;
@@ -14,16 +15,17 @@ digraph gyldan_repos {
     labelloc = "t";
     label = <
         <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="8" CELLPADDING="6">
-            <TR><TD COLSPAN="3"><FONT POINT-SIZE="18"><B>GyldanDB repository map</B></FONT></TD></TR>
-            <TR><TD COLSPAN="3">18 November 2026 — 24 workspace members — working checkpoint and current follow-up</TD></TR>
+            <TR><TD COLSPAN="4"><FONT POINT-SIZE="18"><B>GyldanDB repository map</B></FONT></TD></TR>
+            <TR><TD COLSPAN="4">28 November 2026 — 31 workspace members — status borders from the 18 November survey</TD></TR>
             <TR>
                 <TD BORDER="4" COLOR="#86efac" BGCOLOR="#ffffff"><B>Complete</B><BR/>Light green · 5 repos</TD>
                 <TD BORDER="4" COLOR="#15803d" BGCOLOR="#ffffff"><B>Stable — with deferred/open work</B><BR/>Dark green · 19 repos</TD>
                 <TD BORDER="4" COLOR="#f59e0b" BGCOLOR="#ffffff"><B>In progress</B><BR/>Amber · 0 repos</TD>
+                <TD BORDER="4" COLOR="#9ca3af" BGCOLOR="#ffffff"><B>Not in the survey</B><BR/>Grey · 7 repos</TD>
             </TR>
-            <TR><TD COLSPAN="3">Dark green includes documented deferrals or qualification limits; it does not certify every required acceptance gate.</TD></TR>
-            <TR><TD COLSPAN="3">A → B: A uses B directly. Green fill: no Gyldan production dependency. Test-consumer arrows are omitted.</TD></TR>
-            <TR><TD COLSPAN="3"><FONT COLOR="#b45309">Dashed amber: planned integration</FONT> · Dashed grey: external package/tool · Dashed labelled edge: optional binding</TD></TR>
+            <TR><TD COLSPAN="4">Dark green includes documented deferrals or qualification limits; it does not certify every required acceptance gate.</TD></TR>
+            <TR><TD COLSPAN="4">A → B: A uses B directly. Green fill: no Gyldan production dependency. Test-consumer arrows are omitted.</TD></TR>
+            <TR><TD COLSPAN="4">Dashed grey: external package/tool · Dashed labelled edge: optional binding or extra</TD></TR>
         </TABLE>
     >;
 
@@ -34,7 +36,8 @@ digraph gyldan_repos {
     subgraph cluster_python {
         label = "Python";
         style = "rounded,filled"; color = "#d9c3dc"; fillcolor = "#f8f0f9";
-        python  [label = "gyldan-python\nobject/query/folder layer stable\nnative integration remains"];
+        python  [label = "gyldan-python\nobject/query/folder layer + migrations\nnative provider via gyldan-shared-py"];
+        sharedpy [label = "gyldan-shared-py\nnative Core Py provider, catalog,\nlogging controls and CLI"];
         testpy  [label = "gyldan-test-py\nreference store + memory catalogue\nexplicit history + ordered parents"];
         corepy  [label = "gyldan-core-py\nPython API + catalogue contract complete\nshared model / layer / Query conformance"];
     }
@@ -42,7 +45,7 @@ digraph gyldan_repos {
     subgraph cluster_model {
         label = "The database in C++ (knows the model)";
         style = "rounded,filled"; color = "#b9c7e0"; fillcolor = "#eef2fa";
-        shared [label = "gyldan-shared\nnative assembly + recovery implemented\nqualified frozen checkpoint\nlogging integration separate"];
+        shared [label = "gyldan-shared\nnative assembly + recovery implemented\nqualified frozen checkpoint\ndatabase-scoped logging"];
         memory [label = "gyldan-memory\nheap database + capture/replay\nqualified working checkpoint"];
         engine [label = "gyldan-engine\nmodel, transactions, query, history\nMemory checkpoint: 1,360 test passes"];
         core   [label = "gyldan-core\nAPI, Query binding and owned codecs\nbackend/schema integration tracked"];
@@ -55,6 +58,7 @@ digraph gyldan_repos {
         journal [label = "gyldan-journal\ntransactional log and recovery\narchived provider checkpoint qualified"];
         catalog [label = "gyldan-catalog\ncommon header, inventory and creation\narchived provider checkpoint qualified"];
         files   [label = "gyldan-files\nfiles, mapping, locks, sync\nimplemented; durability gates remain"];
+        fsmon   [label = "gyldan-fsmon\ndirectory change wakeups"];
     }
 
     subgraph cluster_blocks {
@@ -70,6 +74,7 @@ digraph gyldan_repos {
         keyenc [label = "gyldan-key-encoding\nbyte-comparable keys"];
         bigint [label = "gyldan-bigint\nintegers of any size"];
         base   [label = "gyldan-base\ntyped numbers, errors, UUIDs,\nbytes and checksums"];
+        json   [label = "gyldan-json\nstrict RFC 8259 parser"];
     }
 
     subgraph cluster_diagnostics {
@@ -78,17 +83,30 @@ digraph gyldan_repos {
         logging [label = "gyldan-log\nstructured logging + owned lazy context\n28 checks / 7 platform profiles"];
     }
 
+    subgraph cluster_schema {
+        label = "Schema validation";
+        style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
+        validator [label = "gyldan-validator\nschema rules, JSON codec\nC++ and Python"];
+    }
+
     subgraph cluster_testing {
         label = "Test support";
         style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
         testing [label = "gyldan-testing\nworlds, error assertions, allocation helpers,\nshared CMake/source checks\n(file/process helpers planned)"];
         gci [label = "gyldan-gci\nPython CLI: snapshot source;\nparallel CMake/CTest over SSH/WSL"];
+        probe [label = "gyldan-space-probe\nstandalone out-of-space probe"];
+    }
+
+    subgraph cluster_release {
+        label = "Release and documentation";
+        style = "rounded,filled"; color = "#cfcfcf"; fillcolor = "#f6f6f6";
+        release [label = "gyldan\nrelease builds and wheels"];
+        docs    [label = "gyldan-docs\nproduct documentation site"];
     }
 
     // Outside gyldan
     yidl     [label = "yidl\n(released package)", style = "rounded,dashed", color = "#888888"];
     astichi  [label = "Astichi\n(released package)", style = "rounded,dashed", color = "#888888"];
-    pybind11 [label = "pybind11\n(third party)", style = "rounded,dashed", color = "#888888"];
     taut     [label = "taut\n(schema / code generation)", style = "rounded,dashed", color = "#888888"];
     gcitools [label = "PyYAML, Git, SSH,\nCMake/CTest and toolchains\n(external development tools)", style = "rounded,dashed", color = "#888888"];
     gci -> gcitools [style = dashed, color = "#888888"];
@@ -97,13 +115,18 @@ digraph gyldan_repos {
     python -> corepy;
     python -> yidl     [style = dashed, color = "#888888"];
     python -> astichi  [style = dashed, color = "#888888"];
-    // The shipped Python layer runs without a native provider. These are the
-    // planned native bridge, not current runtime imports or completed bindings.
-    python -> shared   [style = dashed, color = "#f59e0b"];
-    python -> memory   [style = dashed, color = "#f59e0b"];
-    python -> core     [style = dashed, color = "#f59e0b"];
-    python -> pybind11 [style = dashed, color = "#f59e0b"];
+    // Native Shared reaches the object layer as a Core Py provider:
+    // ObjectHandle(database.get_handle("main")).
+    sharedpy -> corepy;
+    sharedpy -> shared;
+    sharedpy -> fsmon;
     testpy -> corepy;
+    testpy -> validator;
+    corepy -> validator [style = dashed, label = "optional extra", fontsize = 9];
+
+    // The release repository builds wheels from pinned component revisions.
+    release -> python   [style = dashed, label = "release input", fontsize = 9];
+    release -> sharedpy [style = dashed, label = "release input", fontsize = 9];
 
     // The database in C++
     shared -> engine;
@@ -113,6 +136,7 @@ digraph gyldan_repos {
     shared -> catalog;
     shared -> files;
     shared -> gens;
+    shared -> logging;
 
     memory -> engine;
     memory -> core;
@@ -127,7 +151,8 @@ digraph gyldan_repos {
     engine -> radix;
     engine -> keyenc;
     engine -> query;
-    engine -> logging [style = dashed, color = "#f59e0b", label = "planned integration", fontsize = 9];
+    engine -> validator;
+    engine -> json;
 
     core -> bigint;
     core -> query;
@@ -141,6 +166,7 @@ digraph gyldan_repos {
     journal -> files;
     catalog -> files;
     files -> logging;
+    fsmon -> files;
 
     // Building blocks
     gens  -> store;
@@ -152,6 +178,7 @@ digraph gyldan_repos {
     table -> radix;
     radix -> store;
     query -> keyenc;
+    json  -> bigint;
 
     // Uses of gyldan-base
     edge [color = "#b0b0b0", arrowsize = 0.6];
@@ -171,6 +198,7 @@ digraph gyldan_repos {
     memory  -> base;
     testing -> base;
     query   -> base;
+    json    -> base;
 
     // Independent production libraries (standard library only).
     base   [fillcolor = "#dcfce7"];
@@ -179,6 +207,9 @@ digraph gyldan_repos {
     corepy [fillcolor = "#dcfce7"];
     gci    [fillcolor = "#dcfce7"];
     logging [fillcolor = "#dcfce7"];
+    validator [fillcolor = "#dcfce7"];
+    probe   [fillcolor = "#dcfce7"];
+    docs    [fillcolor = "#dcfce7"];
 
     // Survey status, 18 November 2026. "Stable" describes delivered scope and
     // preserves documented deferred work/qualification limits in the report.
@@ -207,7 +238,17 @@ digraph gyldan_repos {
     python  [color = "#15803d", penwidth = 4];
     logging [color = "#15803d", penwidth = 4];
 
+    // Added after the 18 November survey.
+    sharedpy  [color = "#9ca3af", penwidth = 4];
+    validator [color = "#9ca3af", penwidth = 4];
+    json      [color = "#9ca3af", penwidth = 4];
+    fsmon     [color = "#9ca3af", penwidth = 4];
+    probe     [color = "#9ca3af", penwidth = 4];
+    release   [color = "#9ca3af", penwidth = 4];
+    docs      [color = "#9ca3af", penwidth = 4];
+
     { rank = same; shared; memory; }
     { rank = same; bplus; grow; table; gens; }
     { rank = same; keyenc; bigint; base; }
+    { rank = same; python; sharedpy; }
 }
