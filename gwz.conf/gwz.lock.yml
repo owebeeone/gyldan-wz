@@ -231,10 +231,10 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: 3e2f4e16ee53bf81084e1e786ca31cf050652c23
+    commit: 5b50b23ed06afb554d2849aeac3285865887ced3
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_space_probe:
     path: gyldan-space-probe
