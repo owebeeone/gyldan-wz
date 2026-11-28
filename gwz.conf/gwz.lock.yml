@@ -6,7 +6,7 @@ members:
     path: gyldan
     source_id: src_gyldan
     source_kind: git
-    commit: b70579c7e2bb730d2960b3b0b0f0c3abc303d3d6
+    commit: 03a17bca394951e4537b5f643218e1bff0e401c3
     branch: main
     detached: false
     dirty: false
