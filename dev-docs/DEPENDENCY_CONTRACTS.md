@@ -404,7 +404,8 @@ directory; counters distinguish scan work from recovery and body checks.
 
 **Settled by current requirements.** SHR-40 distinguishes lock-taking writable
 recovery from opens that return the last published state. SHR-50/55/56 require
-read-only opening to take no locks, write nothing shared and read no journal.
+read-only opening to hold the existing database format lock shared with read
+access and to limit journal inspection to header metadata.
 It refuses by name when the working copy is missing, damaged or untrusted;
 a writable opener must repair it before the reader retries. Private replay
 is not required. Acceptance must exercise these distinct opening paths.
