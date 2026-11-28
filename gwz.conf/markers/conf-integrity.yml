@@ -3,4 +3,4 @@
 schema: gwz.conf-integrity/v0
 files:
   gwz.conf/gwz.lock.yml: sha256:b6e123d021b44d3b28cb13950e8a8de4df817fc82bfe24c27a726f481d75a604
-  gwz.conf/gwz.yml: sha256:d783451a5e2e6dc286c6c0242e58d7765e85a7059a30f20ab20734e2e1f1df7a
+  gwz.conf/gwz.yml: sha256:39b5b36e5ec552ce5f592385e4760cffda0ab5b92509aa734c2328bb868aa7d6
