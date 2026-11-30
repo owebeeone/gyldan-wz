@@ -1,4 +1,4 @@
-<!-- gwz-managed-file: sha256=e2fb908b0259e2aef1e9e4071be1fd2ae46b7f6836a3e62a42658412496138c8 -->
+<!-- gwz-managed-file: sha256=252edb65019f2e2f8d5f3881b8e16f66c477cc513248055f1e19e2f72324f9ee -->
 
 # GWZ Workspace
 
@@ -26,13 +26,20 @@ that finds an uncommitted hand edit.
 ## Searching a Workspace
 
 Member repositories are listed in the root repository's `.git/info/exclude`, so
-any tool that honours git ignore rules walks past every member when run from the
-workspace root. `rg pattern .` reports no matches and does not say that members
-were skipped.
+`rg`, `fd`, `ag` and any other tool that honours git ignore rules walks past
+every member when run from the workspace root. `rg pattern .` reports no
+matches and does not say that members were skipped.
 
-- **Treat a zero-hit search from the workspace root as inconclusive** until it is repeated with `rg -uu` or run inside a member. A silent skip reads exactly like an absent symbol.
-- Search with `rg -uu` from the root, or `cd` into a member and search there.
-- `gwz forall -- <cmd>` runs the search once per member, each under its own repository's ignore rules.
+- **Do not search the workspace with `rg` from the root.** A zero-hit search there is inconclusive: a silent skip reads exactly like an absent symbol.
+- Search every repository with `git grep`, run once per repository by GWZ:
+
+  ```sh
+  gwz --target @all forall -- git grep -n -I 'pattern'
+  ```
+
+  `--target @all` includes the root repository; without it only the members are searched. `git grep` exits 1 when a repository has no match, so the closing `N/M failed: ...` line lists the repositories with no match, not errors; `forall` still runs every repository.
+- Each repository's results follow its `=== <path> ===` banner, with paths relative to that repository. Add `-- '*.rs'` (any pathspec) after the pattern to narrow by file.
+- To search one member, `cd` into it and use `rg` or `git grep` there. `rg -uu` from the root reaches the members too, but it also searches ignored build output (`target/`, `node_modules/`), so it is slow and noisy.
 
 Install `gwz` from the latest release:
 
