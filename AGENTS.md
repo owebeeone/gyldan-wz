@@ -2,16 +2,22 @@ Read and follow `AGENTS_GWZ.md` before doing any work in this workspace.
 
 ## Release compatibility policy
 
-Until GyldanDB ships its first actual minor release, do not provide backward
-compatibility with earlier alpha revisions anywhere in this workspace. Update
-affected APIs, callers, stored formats, journals, tests, and documentation
-together as needed. Do not add compatibility modes, legacy readers, shims, or
-migrations for earlier alpha data or interfaces.
+Until GyldanDB ships its first actual minor release, update APIs, callers,
+derived storage formats, tests, and documentation together. Alpha interfaces
+and derived segment files can change without compatibility modes or shims.
 
-Once backward compatibility applies, newer minor and patch releases must
+Every journal format shipped by GyldanDB, including alpha formats and earlier
+major lines, must have a tested conversion path to the current format.
+A release that changes the journal format ships any new conversion step
+and its user documentation. The separate upgrade tool reads older journals
+and writes a new catalog in the current format. Normal open of a recognized
+older format reports that upgrade is required and points to the tool.
+Normal recovery builds new segment files from the converted journals.
+
+Once interface compatibility applies, newer minor and patch releases must
 remain compatible with earlier releases covered by the policy in the same
-major release line. Each new major release starts a new compatibility line.
-GyldanDB 1.0 starts the 1.x line with no compatibility requirement for 0.x.
+major release line. Each new major release starts a new interface
+compatibility line.
 
 ## Release targets for fixes
 

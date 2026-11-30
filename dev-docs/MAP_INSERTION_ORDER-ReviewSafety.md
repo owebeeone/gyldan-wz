@@ -1,0 +1,70 @@
+# MAP_INSERTION_ORDER — SAFETY-AXIS REVIEW
+
+**Review object:** `MAP_INSERTION_ORDER_DESIGN.md`, draft at `620f3d59144bd7a1f35304f8c180d94d039ac28a` in `C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4`  
+**Date:** 2026-11-30, Australia/Sydney  
+**Axis:** Independent, adversarial, read-only review of publication, recovery, branching, and failure behavior. Filed verbatim by the lane owner.  
+**Verdict: NO-GO.** Three P2 findings block design acceptance. Their target is `main`, next GyldanDB alpha.
+
+## 0. Evidence base
+
+`git rev-parse HEAD` matched the following tuple before and after inspection. The draft and source evidence were read via `git show` at the listed revisions. No tests, builds, or file writes were performed. The sequences below are source-derived design counterexamples.
+
+| Repository | Revision |
+| --- | --- |
+| Workspace | `0c559592fd3766bb25723f9ee91f994bf9ed547e` |
+| gyldan-core | `a1ca59422f574e72182125ec5956d0b02300c73f` |
+| gyldan-core-py | `3284868dbdfd0dca5100ca4bb36b9359e6240c9a` |
+| gyldan-engine | `b25756cb5d991eaa3f3a186bf40036721caa4b0c` |
+| gyldan-python | `357b759a8c03c2c11cc7baee5f2ce0e106a5a2f7` |
+| gyldan-shared-py | `5b50b23ed06afb554d2849aeac3285865887ced3` |
+| gyldan-test-py | `c96e420b793ff8ef8b03f2cc0eeaf8819a4439f1` |
+| gyldan-shared | `e6a41aaedf018641202a3017feb35b0dba7c753a` |
+| gyldan-journal | `0246714c7103c3e3aaf59915e49e802a935f2af2` |
+| gyldan-store | `8feaba2c21ff45c1cc0172b23dd47711f1226af0` |
+| Draft checkpoint | `620f3d59144bd7a1f35304f8c180d94d039ac28a` |
+
+- Core requirements `CORE-25/26/100–109`, `CORE-54/87/89/96`, and `CORE-60–78`; Python requirements `PY-72/74/76/78/83/99`; Engine requirements `ENG-30–42`; Journal requirements `JRN-18/34–36`; Core Python `OBJECT_LAYER_API.md` lines 7–59. [Core](/E:/projects/limbo/gyldan-wz/gyldan-core/dev-docs/REQUIREMENTS.md:281), [Python](/E:/projects/limbo/gyldan-wz/gyldan-python/dev-docs/REQUIREMENTS.md:405), [Engine](/E:/projects/limbo/gyldan-wz/gyldan-engine/dev-docs/REQUIREMENTS.md:125), [Journal](/E:/projects/limbo/gyldan-wz/gyldan-journal/dev-docs/REQUIREMENTS.md:114), [Provider contract](/E:/projects/limbo/gyldan-wz/gyldan-core-py/dev-docs/OBJECT_LAYER_API.md:7)
+- Python create and flush, native provider collection and reference reads, and Engine slot resolution, effect preparation, merge planning, and replay delivery. [Python object writes](/E:/projects/limbo/gyldan-wz/gyldan-python/src/gyldan/objects.py:782), [Shared bridge](/E:/projects/limbo/gyldan-wz/gyldan-shared-py/native/core_provider.h:1144), [Engine slot resolution](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/model_view.h:369), [Effect preparation](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/transaction.h:626), [Replay publication](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:4372)
+- Migration callback reads and writes, capture comparison, pinned storage, transformed merges, and existing cursor and merge fixtures. The findings cite the specific source paths. Shared’s native replay stream and journal adapter were checked for existing encoding guards. [Pinned storage](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/migration_resolution.h:15), [Replay encoding guard](/E:/projects/limbo/gyldan-wz/gyldan-shared/include/gyldan/shared/native_replay.h:106), [Journal encoding guards](/E:/projects/limbo/gyldan-wz/gyldan-shared/include/gyldan/shared/journal_adapter.h:361)
+
+## Problem, requirement provenance, and scope
+
+The operator required Python insertion order across save and reload, agreed that a same-value delete and reinsert must move the key to the end, and conditioned implementation on design review. The draft's scratch evidence shows the saved order becoming canonical and the same-value move producing no new change, even through underlying Core calls. Committed source explains both outcomes. Engine `keys()` sorts by canonical key and transaction preparation drops a final write whose value equals its original value. Tracking order only in Python or reconstructing it from committed key/value rows cannot recover the discarded move. [Draft evidence](/C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4/MAP_INSERTION_ORDER_DESIGN.md:11), [Engine key traversal](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/model_view.h:376), [Engine effect preparation](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/transaction.h:626)
+
+A per-slot token is a plausible localized extension because the existing slot already determines visibility and publication. The draft establishes a need to touch Core logical effects, Engine storage and replay, Python object edits, both Python providers, and Shared format admission as required by their consumers. Generated migration maps already expose the same Python surface and require coverage. The source-token merge rule is a proposed design decision. The lower-level journal and store remain reference dependencies where their existing mechanisms carry the new data. The workspace rules supply the alpha incompatibility policy. Separate decorator work, release packaging, and task ontology are outside this review. [Draft implementation boundary](/C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4/MAP_INSERTION_ORDER_DESIGN.md:64), [Workspace release policy](/E:/projects/limbo/gyldan-wz/AGENTS.md:3), [Workspace process](/E:/projects/limbo/gyldan-wz/AGENTS_GWZ.md)
+
+## 1. Findings
+
+### [P2-1] A supported shape edit can expose a live map with missing tokens
+
+Draft lines 32–36 require a token on every live map slot, and line 46 preserves existing shape-change policies. Engine accepts `shape` as property metadata. Its ordinary write validation has no shape-transition check, and the direct schema guard permits edits when there is no applicable migration head.
+
+Start in a fresh new-format catalog on a concept without a migration head. Define a numeric list and commit its keyed entries. In a later ordinary Core transaction, set the property's `shape` metadata to `map`. The existing slot values remain visible under the new metadata. Under the draft's representation they have no tokens because they were written as list entries. The ordered reader therefore rejects a validly committed map as inconsistent. A mixed provider rollout or an older alpha catalog is unnecessary to reach this state.
+
+Specify how every supported schema change that exposes populated slots as a map establishes their initial tokens before the shape becomes visible. State the authority for any change to which edits are allowed. Close with a fresh-catalog list-to-map case and a binding-change case using existing populated slots, with fixed pre-change reads, ordered post-change reads, and replay. Also verify that the fresh bootstrap gives built-in `properties` and `extends` their required tokens. Bootstrap constructs journal effects directly, bypassing ordinary keyed `set`. [Draft representation and shape policy](/C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4/MAP_INSERTION_ORDER_DESIGN.md:30), [Schema validation](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/schema.h:526), [Direct schema guard](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:2327), [Bootstrap](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:3231)
+
+### [P2-2] Migration freshness can accept a result computed from stale map order
+
+Draft line 46 makes generated migration map traversal order observable and relies on existing migration validation during refresh. That validation currently compares canonical key sets, values, and owning layers. Migration evidence hashes likewise encode canonical keys and their origins. The patch digest sorts slots by address and hashes their values and output owners. None of these checks binds order.
+
+Reuse the Engine test fixture that keeps a live cursor at an earlier pending revision. Let the converter select the first key from a settings record's generated target-side map. Capture a cursor while that map is `a, b`, then move `a` to the end with the same value on the same owning layer. Advance the old cursor. The old projection computes `a`, while the current transaction would compute `b`. The revision changed, but the existing observation comparison still accepts the old projection, allowing it to attach writes and a receipt to the current attempt.
+
+Require ordered enumeration to record order-aware evidence and require attachment, accepted-projection reuse, and effect digests to distinguish order-only changes. Keep canonical raw observations consistent with their existing contract. Close by adapting the existing stale-cursor test to use a same-value map move. Assert that the old conversion cannot attach, the current conversion sees `b`, and the durable receipt and replay reflect the accepted result. [Draft migration rules](/C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4/MAP_INSERTION_ORDER_DESIGN.md:46), [Migration observations](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/migration.h:910), [Attachment validation](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:1647), [Patch digest](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/migration_metadata.h:1185), [Existing stale-cursor test](/E:/projects/limbo/gyldan-wz/gyldan-engine/tests/database_test.cpp:1143)
+
+### [P2-3] Transformed merges lack a collision-free and repeatable token allocation rule
+
+Draft lines 34–36 pair the writing handle UUID with an allocation seeded by captured layers. Lines 46 and 52 extend that policy to migration-aware merges and require both source placement and repeatable no-op behavior. A receiving-schema conversion can use an old child capture to create a new key that never had a source token. Existing merge planning explicitly separates that conversion input from the destination publication.
+
+Start with a parent and a copy-on-write child pinned at rank 1 for a map whose only key is `base`. In the parent, approve a converter that declares the map as both input and output and emits a new key according to the value of `base`. Materialize the parent's own conversion so it adds `p` with `(2, parent)`. The child updates `base` in place, preserving rank 1, and then merges the complete old input selection. The converter run against the child's capture emits `c`, has no `p` to remove, and starts from rank 1. The parent writes the result, so literal application of the source seed and receiving writer UUID gives `c` the same complete token as destination-only `p`. If the conversion instead uses the child's UUID, it publishes a child-origin allocation in the parent without advancing the child's counter. A later native append on the pinned child can mint that same complete token. Seeding each conversion from the current parent head prevents the first collision but can mint a different placement on every repeat of the same merge.
+
+Define separate rules for transferring existing source tokens and assigning durable tokens to converter-generated entries. Specify the allocation authority, the seed, and what identifies a previously applied placement on repeat. Close with the receiving-only conversion fixture extended to the map sequence above. Check that destination-only `p` survives, `c` has a unique token, a repeated selected merge and full merge reach no-op, a later child append cannot recycle a published token, and replay reproduces the accepted placements. [Draft allocation and merge rules](/C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-review-jqq14cg4/MAP_INSERTION_ORDER_DESIGN.md:30), [Converter input capture](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/migration_merge.h:249), [Selection and destination comparison](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/migration_merge.h:513), [Receiving publication](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:3740), [Existing receiving-only conversion fixture](/E:/projects/limbo/gyldan-wz/gyldan-engine/tests/database_test.cpp:852)
+
+## 2. Invariant analysis
+
+- For ordinary maps whose binding remains stable, I found no counterexample to carrying value and token under existing nearest-layer precedence. A child-owned entry retains both after the parent deletes and reinserts that key. An unshadowed parent insertion in an overlay can interleave with a child insertion, which is the documented captured-view policy. Equal ranks from distinct origins have a deterministic order. A repeated direct merge of the same effective value and token can elide the write.
+- The proposed Python staging algorithm can obtain any intended sequence by retaining an in-order prefix and moving the remaining entries in sequence. Keeping the explicit reinsert marker until its provider operation succeeds is required for terminal same-value reinsertion and retry. A single move/upsert keeps the existing slot value and reference validation boundary.
+- Recording exact tokens on effective writes makes ordinary rollback and replay consistent with the existing publication protocol. Historical migration pinning selects the storage at the requested change. A replay must use that captured base and the effective recorded tokens. The record-encoding epoch belongs in the Core and Shared admission layer because the journal treats that number as caller-owned metadata. The draft requires rejection of earlier incompatible alpha histories before writes, including a warm reopen as well as forced replay.
+
+## 3. Risks and next action
+
+Revise the design to close P2-1 through P2-3 before source changes. The next review should retrace the fresh-catalog shape transition, stale migration cursor, and receiving-only conversion merge against the revised rules.

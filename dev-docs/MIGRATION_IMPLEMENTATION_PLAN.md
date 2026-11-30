@@ -808,9 +808,12 @@ The following cases specify the proposed alpha behavior.
 | Converter, source history or dependency missing, converter fails, or output is invalid | Report which record or definition failed and refuse the hop. A pre-existing invalid value can survive only under the agreed retention rule for untouched values. Every new effective write must satisfy the destination constraints. |
 | Source, destination, relevant ancestors or affected topology changes after assessment | Reject the stale assessment and obtain a fresh one before publication. A token binds the selected writes and conversions to the exact views checked. |
 
-Compare converted candidate values for no-op detection after checking their
-source and target interpretations. An implicit change in meaning with no
-declared schema transition is outside what the merge can infer.
+Compare each record's authorized candidate value, removal and placement
+effects against its validated detached receiver. An ineffective selection
+leaves the receiver-local conversion detached. After an effective selection
+or independent publication reason, fold the authorized local and import
+sequences. Reuse the longest compatible prefix and resolve the remainder in
+receiving order. See [the accepted map-order amendment](MAP_INSERTION_ORDER_REVISED_DESIGN.md#1-collection-wide-transformed-placement).
 
 For example, an older COW grandchild can merge a Run that stores
 `duration_seconds = 125` into its parent that uses the split duration

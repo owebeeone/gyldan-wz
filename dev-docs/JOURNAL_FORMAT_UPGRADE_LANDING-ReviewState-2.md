@@ -1,0 +1,66 @@
+# Alpha 7 map order and journal upgrade — State re-verdict
+
+**Review object**  
+The frozen Alpha 7 implementation controlled by DRAFT `dev-docs/JOURNAL_FORMAT_UPGRADE_LANDING.md` at workspace SHA `6c678ae392a4d9dff1563e1c6cd84f898fc1f6ff` and Engine SHA `88d8b52aaef8ee76df6dd321cfeea713096ee548`. Target `main` for GyldanDB Alpha 7.
+
+**Baseline**  
+The first journal landing candidate, with the exact revisions recorded below. I compared the committed revisions and inspected the frozen sources and fixtures.
+
+**Date**  
+2026-11-30
+
+**Axis**  
+State. Independent, adversarial, and read-only. I reviewed filesystem publication, recovery, locking, and legal restart states as the replacement State reviewer.
+
+**Verdict: GO** — All five prior State blockers are closed by static retrace. I found no new P0, P1, or P2 in the remediation. The lane owner records the focused runtime results separately.
+
+## Prior-finding closure table
+
+| Prior State finding | Original counterexample retraced | Corrected sequence and regression evidence | Disposition |
+| --- | --- | --- | --- |
+| P2-1 · Merge source closes too early | The scheduler advanced a smaller-UUID child through its unnumbered close while the parent still had pending changes ahead of the recorded merge. The source's numbered coordinate remained available, so Engine subsequently reached its closed-source check and refused. | The converter counts recorded merges by source handle and delays that handle's close until every such merge has been applied. Each merge still waits for the recorded dependency layers. The previous-writer lifecycle fixture places sources on both sides of the root UUID and puts three parent writes before each merge. The test checks both historical merge results, the source write outcomes and version coordinates, and the final closed flags after v1 conversion and v2 copy. See `gyldan-shared-py/native/journal_upgrade.cpp:275–335`, `gyldan-engine/include/gyldan/engine/database.h:4437–4461,4581–4606`, and `gyldan-shared-py/tests/test_journal_upgrade.py:360–414`. | Closed by replacement reviewer |
+| P2-2 · Prepared child blocks upgrade | The child journal name was durable at the interruption cut before committed parent adoption. The old converter treated every inventoried journal as requiring a committed creation. | The converter starts at the root and traverses committed adoption. It keeps an adopted child with an empty journal, drops an unadopted clean journal at its beginning position, and refuses a missing adopted journal or an unadopted journal with committed history. The lifecycle fixture contains the prepared and adopted-empty forms. The negative tests remove an adopted journal and substitute a committed orphan, then check refusal, absent destination, and unchanged source. See `gyldan-shared/include/gyldan/shared/unit_files.h:92–98`, `gyldan-shared-py/native/journal_upgrade.cpp:131–172,446–513`, and `gyldan-shared-py/tests/test_journal_upgrade.py:347–357,379–449`. | Closed by replacement reviewer |
+| P2-3 · Empty root blocks the selected catalog | Creating and closing a database before the first handle access produced a durable root journal with zero commits. The old converter required a committed creation and attempted to read its label. | After adoption filtering, the lone empty root bypasses logical replay. V1 conversion reuses the common header identities and creates a new empty current journal. V2 copy preserves the file bytes. Shared prepares and activates an empty physical working set, returns no recovered Engine, and leaves journaled root creation to first handle access. The mixed-catalog test exercises empty v1 and v2 alongside populated v1, through both conversion modes. It checks the database and first handle IDs, and compares the empty journal bytes before and after writable open and first handle access. See `gyldan-shared-py/native/journal_upgrade.cpp:275–278,339–366,509–513`, `gyldan-shared/include/gyldan/shared/native_open.h:1762–1770,1819–1866,1929–1938`, and `gyldan-shared-py/tests/test_journal_upgrade.py:379–424`. | Closed by replacement reviewer |
+| P2-4 · Nested destination changes source storage | An absent destination under the source `.gyldan` passed the original exclusive directory creation call, inserting a directory into the source inventory. | The converter resolves the source and storage, canonicalizes the existing destination parent, and checks each ancestor for physical equivalence before destination creation. The final exclusive directory creation remains. Direct and aliased cases check refusal and source entries. A sibling succeeds and the original reopens with the same root ID. See `gyldan-shared-py/native/journal_upgrade.cpp:521–546,573–578` and `gyldan-shared-py/tests/test_journal_upgrade.py:452–483`. | Closed by replacement reviewer |
+| P2-5 · Missing lock excludes a complete offline copy | The ordinary lock admission gate refused a complete v1 copy with no lock and refused the converter's own unopened journal-only v2 output. | `--offline-copy` admits a missing lock under the documented stable-copy condition. A present regular lock still takes the exclusive database-open lease, including under the flag. The tests exercise old offline input, current copy of a journal-only result, ordinary refusal of missing locks, and an active writer under both invocations. They also compare source contents. See `gyldan-shared-py/native/journal_upgrade.cpp:395–410,547–556`, `gyldan-shared-py/src/gyldan_shared/journal_upgrade.py:25–29,42–55`, and `gyldan-shared-py/tests/test_journal_upgrade.py:379–411,486–505`. | Closed by replacement reviewer |
+
+## Changed-range analysis
+
+The production changes are in the Shared Python converter and launcher, and Shared's native cold-rebuild path. The workspace adds the previous reports and remediation plan and updates the design and landing draft. Shared Python adds the previous-writer lifecycle fixture and focused tests. Gyldan Docs updates the upgrade workflow and compatibility matrix. Core, Engine, Core Python, Python, and the Python reference implementation have identical SHAs in the first and second journal landing candidates.
+
+I traced the unchanged Engine replay and map readers where the new scheduling and Shared rebuild call them. The empty-root branch is reachable only for the selected root after the Shared replay plan validates and yields no committed prefix. Nonempty journals and adopted children use the existing receiver path. The empty branch rejoins ordinary candidate durability, retirement, and activation before the open result is exposed.
+
+## 0. Evidence base
+
+| Repository | Prior landing candidate | Reviewed revision |
+| --- | --- | --- |
+| Workspace | `3d56282a0a64d7194a4856bb5965f07b6c03a070` | `6c678ae392a4d9dff1563e1c6cd84f898fc1f6ff` |
+| `gyldan-core` | `7e7535fbf838f47dc59e303ca4361bdc5f86252c` | `7e7535fbf838f47dc59e303ca4361bdc5f86252c` |
+| `gyldan-engine` | `88d8b52aaef8ee76df6dd321cfeea713096ee548` | `88d8b52aaef8ee76df6dd321cfeea713096ee548` |
+| `gyldan-shared` | `67285e0f8f2b67df414a523bfa7f2d94ab5e48bc` | `607cbaf8495f5e490007b5be9f2d5d741b6dfbf4` |
+| `gyldan-core-py` | `eb31f8bcf828019bdd9cb688d563b6f220011955` | `eb31f8bcf828019bdd9cb688d563b6f220011955` |
+| `gyldan-python` | `8261d3e73e843def806368018f129d6f61f3e95e` | `8261d3e73e843def806368018f129d6f61f3e95e` |
+| `gyldan-test-py` | `533bee950e56241b6c9637bf9b66d865297f48d9` | `533bee950e56241b6c9637bf9b66d865297f48d9` |
+| `gyldan-shared-py` | `69ef47a6a1e098a7d874406256a03bc9c171efc7` | `4edbf05b4a34c458b91c2c36c13ec4d08241701c` |
+| `gyldan-docs` | `01da164c1887af0d93df7957a8c59162350b1cbd` | `27af61de1628f34f20aee63b0f780c917bc9aa76` |
+
+Entry and exit `git rev-parse HEAD` matched the frozen manifest in all nine checkouts. `git status --porcelain` was clean in the eight members on both passes. The root reported only the eight nested checkout directories as untracked on both passes.
+
+I read the frozen workspace rules, previous-round reports, merged remediation plan, upgrade design and plan, and SHR-14, SHR-67, SHR-80, ENG-82, and ENG-84. The static walkthrough used the files in the closure table and traced Shared `discovery.h:157–254,294–414`, `authority.h:250–301`, and `native_replay_plan.h:300–380,592–639`. The durability walkthrough used the vendored reference implementations in Files `basic_folder.h:175–198,437–495` and Journal `reader.h:548–560` and `writer.h:311–358`. I inspected test source and fixture provenance. This was an inspection-only review.
+
+## Problem, requirement provenance, and scope
+
+The new record format stores map positions the shipped older format lacked. The operator requires Python insertion order and continuing overlay behavior, assigns carry publication to the writer, and makes committed journals authoritative. The converter must retain encoded history, produce a separate destination for all databases by default, allow optional rebuild of all adopted handles, and expose the chosen 500,000-item decode budget and normal storage defaults. Frozen `AGENTS.md` requires a tested conversion path for shipped journal formats.
+
+The original issue and each remediation have a local implementation path. Existing database-open leases protect ordinary sources. Stable offline input can use the existing journal reader without creating lock artifacts. Shared already makes committed adoption authoritative and permits empty roots before first handle access. Reusing its recovery machinery preserves those states in the destination. The converter, launcher, Shared cold rebuild, fixtures, and documentation changes are within the authorized scope. Catalog, Files, and Journal are reference dependencies. The review applied the agreed writer-authority boundary for map carry.
+
+## 2. Invariant analysis
+
+- **Consistent source and destination admission.** Default selection sorts database IDs and captures all applicable exclusive leases before reading any selected history. Leases remain live through publication. Named selection uses the same read and staging path for the chosen ID. The converter checks selection again before creating the destination. Current copy verifies physical source identity and copies retained journal bytes. Offline mode relies on the documented requirement that the copy remains closed and unchanged for the run.
+- **Publication and crash cuts.** A stop after exclusive destination creation or staging creation leaves no `.gyldan` publication. Partial legacy commits, current copies, and completed journals from only some databases all remain within `.journal-upgrade`. Files flushes creation candidates before publishing their names and uses the folder barrier or the platform's post-name file flush. The legacy writer flushes appended data before writing and flushing the checkpoint slot. The same-parent rename follows every selected journal's completion. The final `DiskFolders::make` uses the directory barrier on supported filesystems. The failure path distinguishes visible journals from confirmed final directory durability. Eager recovery begins after that journal publication and can fail with converted input still available for writable retry. See `gyldan-shared-py/native/journal_upgrade.cpp:339–392,573–603` and `gyldan-shared-py/tests/test_journal_upgrade.py:152–169`.
+- **Empty-root crash and restart.** The Shared replay plan supplies preservation and ordering evidence before journal preparation or derived-file mutation. The empty-root branch creates a physical candidate, makes it durable, and uses the existing replacement and ready transition. Restart before ready can rebuild from the same empty journal. After ready, a writable open can admit the empty working set and first handle access can publish root creation through the normal journal path. See `gyldan-shared/include/gyldan/shared/native_open.h:973–993,1143–1225,1711–1769,1819–1875,1929–1938`.
+- **History, format refusal, and budget.** The converter preserves the legacy common-header identities and transaction UUIDs while the Journal writer computes new frame offsets and checkpoint slots. Legacy ranks come from stable unit and committed-record traversal. Native header admission classifies older records before writable setup. The decode limit follows legacy conversion, current validation, and destination recovery. Conversion refusal precedes staging. An admitted stored activation row bounds its item count by physical byte length while retaining the codec's byte and depth limits. Historical placement still checks the selected cut, binding, and incarnation before accepting retained activation data. See `gyldan-shared/include/gyldan/shared/unit_files.h:20–42`, `gyldan-shared-py/native/journal_upgrade.cpp:50–95,251–268,339–367,557–571`, and `gyldan-engine/include/gyldan/engine/model_layout.h:263–285` and `model_view.h:848–968`.
+
+## 3. Risks and next action
+
+This verdict establishes the State closures through source inspection. The lane owner should merge the two independent verdicts against this exact tuple and record the focused runtime qualification before marking the Alpha 7 landing accepted.

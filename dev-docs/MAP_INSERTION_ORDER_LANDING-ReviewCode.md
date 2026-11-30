@@ -1,0 +1,72 @@
+# Map insertion order landing — Code-AXIS REVIEW
+
+**Review object** — `dev-docs/MAP_INSERTION_ORDER_LANDING.md`, DRAFT at workspace `e61f053b3d415db36c3f401c6980af38bb48282b` and Engine `a18751a66b0371e18a91ba236d349d343150d7b8`, targeting `main` for the next GyldanDB alpha.
+
+**Date** — 2026-11-30.
+
+**Axis** — Code architecture, producer and reader paths, declaration interfaces, and journal compatibility. Independent, adversarial, read-only review.
+
+**Verdict: NO-GO.** One P1 and one P2 block the landing. I pre-commit to GO on a revision that resolves P1-1 and P2-1 as specified.
+
+## 0. Evidence base
+
+I verified all eight HEADs and previous-to-candidate name-only deltas against the frozen manifest at entry and exit. All eight ranges passed `git diff --check`. Member worktrees were clean. The workspace status listed the seven frozen member checkouts. I inspected source and fixtures with `git diff`, `rg`, and `Get-Content`. I ran no builds or tests and opened no catalogs.
+
+| Repository | Previous | Reviewed |
+| --- | --- | --- |
+| Workspace | `4a9068da311132f0a6d8936edcfcaebac7ef9156` | `e61f053b3d415db36c3f401c6980af38bb48282b` |
+| gyldan-core | `f41e1c70980d1a4b0a31168e1a4c3a3f6f859415` | same |
+| gyldan-engine | `6043008986ded23da4adf902c5ff9c749d70b18f` | `a18751a66b0371e18a91ba236d349d343150d7b8` |
+| gyldan-shared | `6fe2b2ebefae63f290c21104efece3f91e112069` | same |
+| gyldan-core-py | `eb31f8bcf828019bdd9cb688d563b6f220011955` | same |
+| gyldan-python | `6a3c40deb1377fa1a680e5dd7ead1a90c43e3fb5` | `4efe20fe4b5a6be25047a06bff4a44eb15945cb8` |
+| gyldan-test-py | `d0b092b7f9cc0d237c3650fb73f627cf867897a2` | `4478620aabf4141ca8386c4b43bf9e5728c101b0` |
+| gyldan-shared-py | `d562c146637f09a875b3ecab45be94f36969a496` | `002bce598e71a3281bf4611fc762a4f64d6e59a1` |
+
+The workspace delta files the landing draft and historical reviews. Engine changes `database.h`, `model_view.h`, and its requirements. Test Py changes its planner, reference fixtures, and requirements. Python changes `concepts.py`, declaration fixtures, and its README. Shared Py changes its native fixture adapter and two regression files. I checked the landing draft against the base and revised designs, the continuation Code and State findings, the bounded prototype reports, and the relevant Engine, Core, Shared, Core Py, Test Py, and Python requirements.
+
+## Problem, requirement provenance, and scope
+
+The operator authorized working list and map declarations and persistent map order across direct publication, supported merges and migration, selected historical reads, and native recovery. The earlier implementation could discard an existing effective position when a lower schema publication left the receiving map’s binding and raw incarnation intact. The new writer-side comparison addresses that failure using the existing pinned publication frontier and activation record. This applies to values received through an ordinary ordered-parent join as well as a single-parent overlay.
+
+The existing activation representation can hold the full token and optional recipe, and the existing recovery reader can apply the writer’s recorded rows. The demonstrated oversized prototype refusal supports checking the completed commit against the existing decoder budget before durability. Genuine owner-activation checks and structural and identity checks still apply. The operator expressly placed independent replay verification of otherwise well-formed carry authority and well-formed omissions outside the requirement. Neither finding asks replay to perform that verification.
+
+Engine and Test Py own publication planning. Python owns declaration reconciliation. Shared Py’s changed fixtures exercise the native provider without adding a production path. Core, Shared and Core Py are unchanged reference dependencies in this delta. The operator’s explicit, tested journal-upgrade policy is a separate requirement for the format-changing alpha landing and is outside this map-only verdict. Neither blocker needs a format change, a wider topology contract, or journal-upgrade work. [Landing draft](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/dev-docs/MAP_INSERTION_ORDER_LANDING.md>) · [Base design](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/dev-docs/MAP_INSERTION_ORDER_DESIGN.md:42>)
+
+## 1. Findings
+
+### [P1-1] A single list-to-map conversion can commit its initial entries without positions
+
+The Engine and Test Py activation planners screen out a changed binding if its prior capture had neither keyed entries nor a header. That screen also applies when the prospective publication includes new, surviving keys written while the binding was a list. The publisher must establish an effective position for each winning key exposed by a genuine activation. [Engine planner](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/database.h:1345>) · [Reference planner](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-test-py/src/gyldan_testing/map_order.py:850>)
+
+Create an empty list property on a record and commit it. In the next direct transaction, write sparse list keys `8` and `0` through the keyed API in that order, then change the same property definition’s shape to `map` once and commit. The writes have raw incarnations and absent authored map placements. The planner sees the changed binding and skips initializing it because the prior list was empty. Native online application accepts the structurally valid slot effects. A committed ordered read in either provider then has no header or authored placement, and the raw fallback does not apply to slots owned by the effective map layer. During forced native recovery, the existing final-winner placement check reaches the same missing placement and refuses the publication. This is a source counterexample with two keys and a single shape change, independent of the repeated-toggle allowance and decoder budget. The existing empty-owner fixture leaves the publisher’s collection empty after the change. [Native call-time placement](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/transaction.h:317>) · [Native committed lookup](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/model_view.h:1046>) · [Native replay check](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/database.h:4874>) · [Empty-owner control](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-shared-py/tests/test_map_position_publication.py:273>)
+
+For `main`, next alpha, let the writer’s ordinary activation decision account for prospective winners that need initialization. Use the existing activation sequence and retain empty-header elision when the transition genuinely needs no row. Synchronize any affected genuine owner-activation predicate with the writer and retain the existing final-winner replay check. Add the empty-list sequence to both providers. Assert ordered keys `(0, 8)`, preserved values, and native warm reopen and forced recovery. Retain the existing empty-owner and omitted-genuine-owner-header controls.
+
+### [P2-1] Reconciliation treats optional collection entry metadata as mandatory
+
+`_field_changes` calls `get_property` for `element_type` or `value_type` whenever the stored shape is a collection and its declared `property_type` is `unknown`. The built-in property schema and provider schema readers allow optional entry metadata to be absent. The decorator’s documented same-shape reconciliation with compatible stored values owns this conversion. [Decorator reconciliation](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-python/src/gyldan/concepts.py:179>) · [Engine metadata reader](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/schema.h:207>) · [Reference metadata reader](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-test-py/src/gyldan_testing/schema.py:109>)
+
+Commit a concept with an attached property named `items`, `shape="list"`, `property_type="unknown"`, and no `element_type`. Leave it empty. In a subsequent transaction, use `handle.define` with a declaration for that concept containing `items: list[str]`. The property is a same-shape match and has no incompatible values. The mandatory metadata read raises `NotThere` before `_validate_type_changes` or `_attach_property` can run. The equivalent `dict[QueryKey, str]` fails with a map lacking `value_type`. Existing reconciliation fixtures supply alternate metadata in both cases. [List fixture](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-python/tests/test_concept_declarations.py:235>) · [Map fixture](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-python/tests/test_concept_declarations.py:328>)
+
+For `main`, next alpha, read the alternate field as optional and let an absent alternate retain `unknown` for the existing type-change comparison. Let the existing default, value, and reference checks govern reconciliation. Test both empty shapes without alternate type metadata, subsequent normal object operations, and a no-op repeated declaration. Keep the existing alternate-metadata and incompatible-value controls.
+
+## 2. Invariant analysis
+
+| Prior finding or regression | Changed-range disposition by source inspection |
+| --- | --- |
+| Historical Code P2-3, joined scope loses its own order following shared-ancestor conversion | Closed for the reported sequence. The reference planner compares the exact prior and prospective winning pairs using the ordered projections, then records the complete continuing joined scope when a lower initialization changes a survivor’s effective position. The fixture checks exact joined and fixed pairs and a later-born child. The independent sibling control still resolves an isolated lower-parent key through its own projection. |
+| Historical State P2-7, middle layer copies the value and rebinds in one commit | Closed for the reported sequence. The continuing upper scope compares the winning raw incarnation with the prior capture. The unchanged incarnation receives the prior effective pair directly when prospective placement disappears. That bypasses the old inference from the first local copy’s post-publication shape. Native and reference fixtures cover the same-commit route and the reinsert control. |
+| Historical State P2-8, late key loses its first effective placement on a later parent rebind | Closed for the reported sequence. The writer obtains the late key’s exact position from the prior lower activation and puts it in the complete upper carry. The native fixture compares incarnation, token, recipe, owner, and before-vector for direct rebinds and selected and full merges. The test also changes membership and checks that a fresh incarnation leaves the retained sequence. |
+| Prototype older selected capture | The Engine and reference readers bound header applicability by the selected coordinates and can seek an earlier eligible header. The native fixtures distinguish an older overlay activation, an earlier parent carry, and recovery of the prior lower activation. The history fallback requires the same winning incarnation and continuing binding. |
+| Prototype oversized compound commit | The direct and merge producers invoke the existing default commit decoder on the finalized carry-bearing body before durability. Native recovery uses the same decoder limit. The fixture checks refusal, unchanged versions and journal rows, and the subsequent rebuild of the prior roots. |
+
+[Native regressions](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-shared-py/tests/test_map_position_publication.py:73>) · [Reference regressions](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-test-py/tests/test_reference_map_order.py:140>) · [Prototype verdict](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/dev-docs/MAP_REBIND_POSITION_PROTOTYPE-ReviewVerdict.md>)
+
+Native direct transactions and admitted migration publications enter the same final planner through `commit`. Schema-bearing selected and full merges enter it through `merge_unit` and use the planned headers for final receipt evaluation and journal creation. Test Py merges enter `_commit_guarded`, the same publication path used by direct and admitted migration transactions. The carry pass enumerates after-capture winners, copies the full prior pair for a surviving incarnation, and uses prospective placement for fresh incarnations. Masked and deleted rows are outside that winner population. In-scope replay continues to check owner and capture coordinates, genuine owner activations, and placement identity. [Native direct and migration commit](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/database.h:1422>) · [Native merge](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-engine/include/gyldan/engine/database.h:4101>) · [Reference commit](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-test-py/src/gyldan_testing/storage.py:601>)
+
+The new `list[T]` and `dict[QueryKey, T]` declarations enter ordinary object-layer descriptors using the existing shape and reference-target fields. The key restriction matches the contract for mixed tagged keys. The fixtures cover scalar and reference members, recursive list references, ordinary collection edits, query membership, and distinct boolean, integer, real and text map keys. P2-1 concerns the existing-field reconciliation path. [Declaration code](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-python/src/gyldan/concepts.py:83>) · [Core Py collection contract](<C:/Users/gianni/.codex/review-checkpoints/gyldan-map-landing-nw005n56/gyldan-core-py/dev-docs/OBJECT_LAYER_API.md:112>)
+
+## 3. Risks and next action
+
+Keep this tuple unaccepted. Address P1-1 and P2-1 in one revision, then run their focused regressions and the declared landing qualification against that revision. Dispositions for the historical cases above are source findings and fixture traces. Runtime qualification belongs to the lane owner.

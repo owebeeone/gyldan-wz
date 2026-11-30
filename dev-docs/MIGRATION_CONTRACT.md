@@ -196,7 +196,7 @@ ancestry stays at creation, including for recovery.
 | `source_version` | canonical full Version for converted; absent for created |
 | `runtime_digest` | optional string, digest of runner manifest for converted Python paths |
 | `read_set`, `retained` | canonical arrays described in sections 3.3/5; empty arrays for created |
-| `writes_digest` | SHA-256 of the final owned slot patch associated with this marker in this transaction, recomputed during final preparation after subsequent user edits |
+| `writes_digest` | SHA-256 of the finalized ordered patch and map witnesses, including applicable later target-epoch edits in the same attempt |
 
 The existing handle-local store property `migration_applied`, keyed by the
 canonical string `<record_uuid>/<target_schema_uuid>`, references that handle's
@@ -271,16 +271,24 @@ UTF-8; do not normalize its whitespace or line endings.
   It never installs/upgrades dependencies implicitly. This is an identity
   contract, not a prohibition on imports. A loaded environment change invalidates
   the binding/token; an unverifiable environment refuses certification.
-- Patch digest: array of `(record UUID, definition UUID, storage name, typed key,
-  typed value-or-absence, output owner UUID)` rows sorted by record UUID,
-  definition UUID, UTF-8 storage name, Core key order, then owner UUID.
+- Patch digest uses `['gyldan.migration.ordered_patch.v1', patch_rows, map_witnesses]`.
+  Each row holds the record UUID, definition UUID, storage name, typed key,
+  typed value or absence, output owner UUID, final placement or null, and
+  lowercase repeat-recipe hex or null. Sort by record UUID, definition UUID,
+  UTF-8 storage name, Core key order and owner UUID. Each witness names the
+  record UUID, effective definition UUID and storage name, followed by its
+  final visible traversal. A witness for an empty map carries `[]`. A retired
+  binding carries null. Sort witnesses by record UUID, definition UUID and
+  UTF-8 storage name. A persisted activation supplies placement and repeat
+  provenance together when that activation owns the position.
 
 Hash each preimage below using SHA-256 of canonical JSON. Labels in the first
 array column are literal strings and domain-separate those digests.
 
 | Digest | Exact preimage |
 | --- | --- |
-| A read's `digest` | `["gyldan.migration.read.v1",kind,payload]`, with the payload table below |
+| A raw read's `digest` | `["gyldan.migration.read.v1",kind,payload]`, with the payload table below |
+| An ordered map read's `digest` | `["gyldan.migration.ordered_keys.v1","ordered_keys",payload]` |
 | Read-set digest | `["gyldan.migration.read_set.v1",rows]`, with all canonical ReadEvidence rows sorted and deduplicated by complete canonical bytes |
 | A binding's `scan_digest` | `["gyldan.migration.scan.v1",handle,version,source_graph_digest,target_graph_digest,read_set_digest,counts,blocking_count]` |
 | `assessment_digest` | `["gyldan.migration.assessment.v1",proposal_digest,topology_digest,runtime_digest,read_set_digest,scans,counts,blocking_count,complete,eligible]` |
@@ -312,6 +320,7 @@ for absence without a supplying layer or step.
 | --- | --- |
 | `slot` | `[definition_or_null,typed_value_or_null,origin]`. An absent value is bare JSON null, a stored model null uses the Value encoding. |
 | `keys` | `[definition_or_null,entries]`; each entry is `[typed_key,origin]` for a returned effective key, sorted by Core key order. An empty key set is `[]`. |
+| `ordered_keys` | `[definition_or_null,entries]`; each entry is `[typed_key,origin,placement]` in effective map traversal order. A durable placement is `["durable",origin_uuid,decimal_rank]`. A provisional placement is `["provisional",recipe_digest,decimal_position]`. |
 | `schema` | `[actual_concept_uuid_or_null,graph_digest_or_null]` for the resolved effective definition graph. |
 | `existence` | `[actual_concept_uuid_or_null,origin]` with both elements null for an absent record. |
 
@@ -618,7 +627,11 @@ corresponding raw read or target view with tagged values, typed keys, identity
 and schema. Raw members such as `get`, `set`, `schema` and `uuid` reserve no
 application field names. Attribute reads use the class's usual defaults.
 Raw `get` distinguishes missing slots from stored nulls. Both forms record
-the evidence needed to validate the candidate. Old collection wrappers and
+the evidence needed to validate the candidate. Generated maps use their
+effective insertion order. Raw `keys` keeps its canonical key order.
+An express generated map replacement gives its surviving members placement
+intent. An in-place edit gives placement intent to an insertion or move.
+Old collection wrappers and
 reached source records are immutable. Keyed maps preserve `QueryKey` identity, not lossy raw
 dict equality between `True`, `1` and `1.0`. Attribute setters on `new` encode
 through existing PropertyValue rules. Identity/context attributes are immutable.
@@ -979,12 +992,14 @@ release extras and retry ordered
 nonblocking acquisition. Do not wait holding an out-of-order destination writer.
 At admission compare the caller's pending old-epoch delta with the assessed
 schema and input evidence. Refuse changes that affect captured slots,
-key sets, definition bindings, reference visibility, or the assessed record set,
+key sets, observed map placements, definition bindings, reference visibility, or the assessed record set,
 including relevant creations. Unrelated pending edits survive. Seal the proposal
 and source against those same dependencies and check the seal during final
 preparation. Post-stage target-schema edits and creations are valid ordinary
 work after their required conversions. Keep them in the target epoch and
-validate them normally. They do not modify the sealed old input. A change
+validate them normally. The final preparation checks the old-epoch effects
+against the sealed observations separately, including when a target edit uses
+the same physical address. A change
 that does modify the assessed source or prepared graph needs fresh assessment
 and cannot publish through this attempt's old token.
 
@@ -1043,6 +1058,15 @@ recovery dependency for local publication. Fixed child views keep their
 captured schema and values. Inheriting overlays of the child follow §7.2.
 
 Use the [per-hop merge rules](MIGRATION_IMPLEMENTATION_PLAN.md#schema-and-record-rules-for-each-merge-hop).
+For transformed maps, compare selected presence, value, placement recipe and
+selected subsequence before attaching any local conversion for that record.
+The final detached traversal constrains the admitted sequence across every
+step in the path. When a receiving conversion consumes a detached child
+projection, its input includes the projected values, their producing steps and
+their placement intents. These inputs do not become receiving slot effects
+unless selection or a receiving conversion admits them. The selected effect
+owns its placement when it overrides a local intent for the same key. Final receipts use the published pair after
+activation resolution. See the [accepted map-order amendment](MAP_INSERTION_ORDER_REVISED_DESIGN.md).
 Validate compatible selected values directly. When conversion is required,
 resolve the approved path from the record's actual source to the prospective
 destination and validate its authorized mapped outputs. A missing path or

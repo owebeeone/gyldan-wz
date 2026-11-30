@@ -1,0 +1,67 @@
+# Revised map insertion order design — Safety review
+
+**Verdict NO-GO.** One P2 blocks acceptance. A later write through a committed list binding can discard the placement still used by a live overlay whose map binding never changed. The reported same-attempt roundtrip closes at design level under the operator’s revised scope. I pre-commit to GO on a revision that resolves Safety P2-5 as specified.
+
+**Review object** `MAP_INSERTION_ORDER_REVISED_DESIGN.md` at `fe6e4f51094950e02086e7ade23aae83128f87f3`, targeting `main` for the next GyldanDB alpha. Independent, peer-blind, read-only Safety review dated 30 November 2026, Australia/Sydney.
+
+## Prior-finding closure table
+
+| Finding | Claimed disposition | Counterexample retraced | Status |
+| --- | --- | --- | --- |
+| Safety P2-4 | Best-effort order inside an accepted map-to-list-to-map roundtrip, with valid committed state and exact recovery | The previously imported `0` has a receiving incarnation distinct from its imported placement. The intermediate list update carries the slot’s authored pair. Once the map shape returns, a matching activation row takes precedence, and the recorded slot pair supplies the position when the row misses. An eligible slot without an authored position uses its own raw incarnation with absent recipe. The final plan and replay use the recorded effects, and the earlier fixed view retains its captured roots. | **Closed at design level under amended authority.** Exact preservation throughout the temporary shape sequence was expressly relaxed. Stable committed maps and genuine committed list-to-map conversions retain their ordering requirements. |
+| Safety P2-1 through P2-3, affected controls | Retain earlier safeguards | The activation pair still follows the winning scope and incarnation. The old-input seal remains separate from target edits and final receipts. Detached temporary positions still become receiver-owned, and composed-prefix retention preserves the relative order of admitted members. | **Earlier design conclusions retained** for these controls. |
+
+## Changed-range analysis
+
+The amendment replaces group-local allocation with one sequence per effective receiving collection, gives activation rows durable ownership of their optional recipe, and specifies a bounded rule for keyed writes during an intermediate list binding. The inherited base is byte-identical at the revised checkpoint.
+
+Safety P2-5 is a distinct cross-layer counterexample under the retained representation and non-map write rules. It exposes a gap that predates this amendment. The same-attempt repair leaves it reachable across separate commits. The correction can use the existing optional slot fields and does not require a new publication boundary.
+
+## 0. Evidence base
+
+I verified the following heads at the beginning and end. I read the drafts, filed operator decision, historical reports, and source with `git show` against the pinned commits. I verified the base against the revised checkpoint with `git diff`, and computed SHA-256 from the raw `git show` bytes. The revised digest was `3e80e908e3929878890fa975c162b7286705a4233ff844639ed6467e98243684`. The inherited base digest was `b80a544edc529d06b7b9bd01b0538a8e156c9b693522f3c4aad4ad47f3ab9d6f`. I ran no implementation tests or builds and made no writes.
+
+| Repository or checkpoint | Verified revision |
+| --- | --- |
+| Revised design | `fe6e4f51094950e02086e7ade23aae83128f87f3` |
+| Inherited design base | `2310d97f8ee02eb3bde2bb66d746413b6f498d4f` |
+| Gyldan workspace | `0c559592fd3766bb25723f9ee91f994bf9ed547e` |
+| `gyldan-core` | `a1ca59422f574e72182125ec5956d0b02300c73f` |
+| `gyldan-core-py` | `3284868dbdfd0dca5100ca4bb36b9359e6240c9a` |
+| `gyldan-engine` | `b25756cb5d991eaa3f3a186bf40036721caa4b0c` |
+| `gyldan-python` | `357b759a8c03c2c11cc7baee5f2ce0e106a5a2f7` |
+| `gyldan-shared-py` | `5b50b23ed06afb554d2849aeac3285865887ced3` |
+| `gyldan-test-py` | `c96e420b793ff8ef8b03f2cc0eeaf8819a4439f1` |
+| `gyldan-shared` | `e6a41aaedf018641202a3017feb35b0dba7c753a` |
+| `gyldan-journal` | `0246714c7103c3e3aaf59915e49e802a935f2af2` |
+| `gyldan-store` | `8feaba2c21ff45c1cc0172b23dd47711f1226af0` |
+
+## Problem, requirement provenance, and scope
+
+The operator requires persisted Python insertion order, stable position on updates, and an append on same-value reinsertion. Independent layers may compose deterministically. The filed scope decision allows best-effort exact order during an intermediate list/map roundtrip in one attempt and requires valid committed and recovered state. The revised review also covers order across approved migration steps and optional repeat provenance in the activation row that owns placement. The base records a fresh-catalog probe that saved `b,a,c` as `a,b,c` and elided a same-value reinsert. The pinned Engine sorts visible keys and folds value-equivalent writes. A reader-only fix or history scan cannot recover a move already discarded by the writer. [Base probe and mechanism](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_DESIGN.md:11>) · [Operator decision](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER-ReviewVerdict.md#operator-decision-for-a-revised-design>) · [Engine traversal](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/model_view.h:376) · [Engine commit preparation](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/transaction.h:626)
+
+Atomic slot, activation and receipt effects fit the existing Engine publication and Shared recovery interfaces. CORE-112’s ordinary store property is handle-local and cannot carry inherited or merged placement. Journal exposes the application encoding marker and Store supplies immutable published roots. Both can serve as reference and integration boundaries. The pinned explicit schema route covers scalar and reference maps independently of decorator work. The gate concerns the design only. [CORE-112](/E:/projects/limbo/gyldan-wz/gyldan-core/dev-docs/REQUIREMENTS.md:645) · [Journal application version](/E:/projects/limbo/gyldan-wz/gyldan-journal/dev-docs/REQUIREMENTS.md:114) · [Store publication](/E:/projects/limbo/gyldan-wz/gyldan-store/dev-docs/REQUIREMENTS.md:34) · [Explicit map fixtures](/E:/projects/limbo/gyldan-wz/gyldan-python/tests/conftest.py:21)
+
+## 1. Findings
+
+### [Safety P2-5] A list writer can discard the position of a live overlay’s stable map entry
+
+The base protects an authored pair on a surviving update when the writer sees a map. Its ordinary non-map rule protects the raw incarnation alone. The revised rule adds pair preservation only for keyed writes under an intermediate list binding in the same attempt. A live overlay can still consume the authored pair after the lower writer commits a list binding. The overlay’s stable map requires the same effective position through a value-only update. [Base allocation and updates](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_DESIGN.md:32>) · [Base activation lookup](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_DESIGN.md:58>) · [Base non-map write rule](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_DESIGN.md:114>) · [Revised roundtrip rule](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_REVISED_DESIGN.md:39>)
+
+1. In a no-migration-head root `R`, populate a list with integer keys `0,1,2`. A live overlay `O` changes the definition’s shape to map and commits. Then `R` changes the same definition to map and commits. `O` keeps its own winning shape slot and map occurrence.
+2. A COW child of `R` moves `0` and changes its value. `R` inserts `3` at a rank above that move, advancing its counter first if needed, then selectively imports `0`. The imported placement sorts before `3`, while the new receiving incarnation sorts after `3`. Both existing activation rows for `0` miss the new incarnation. `O` reads `0` before `3` using the root slot’s authored pair.
+3. `R` commits a genuine map-to-list change. `O` still resolves its own map occurrence and uses the authored pair on the unchanged underlying slot. In a later transaction, `R` updates the value at list key `0`. The inherited non-map rule permits that set to retain the incarnation while omitting the pair. `O` then either places `0` after `3` using the raw incarnation or faults if it disallows fallback for the original map-authored incarnation.
+
+The pinned Engine resolves the definition’s shape through ordinary slot lookup, reads the child’s layer before its parent, and accepts selected copies at the same raw address. A new live capture follows the parent’s new publication. The failure requires three separate publications after the initial setup and no concurrent writer, obsolete catalog or converter. [Engine definition lookup](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/schema.h:207) · [Slot precedence](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/model_view.h:350) · [Branch capture](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:227) · [Selected merge](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/merge.h:295) · [Ordinary set](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/transaction.h:486)
+
+Require an effective keyed update that retains the raw incarnation to retain its existing authored pair even when the writer sees a list. The pair can remain dormant for list traversal. Keep activation precedence, numeric initialization for a committed list-to-map conversion, and fresh incarnation rules for committed deletion and reinsertion. Add the sequence above on both providers. Assert that `R` remains positional, `O` sees the new value with the same effective pair and order, and earlier fixed and COW captures keep the old value and order. Verify the result after warm reopen and forced replay. Include a recipe-bearing slot and verify that the surviving update preserves its authored recipe where that slot supplies placement.
+
+## 2. Invariant analysis
+
+- **Composed order and selection.** When the first approved step reverses `a,b,c`, the first unsatisfied recipe starts a suffix that includes the later step’s `d`, despite `d`’s matching recipe. This produces `c,b,a,d` for the admitted members. The same suffix rule covers an interleaved unselected survivor without changing its token. A strictly increasing retained prefix and one allocation above the contributing high-water for each suffix member prevent duplicate or out-of-order positions. An equivalent repeat reuses the entire prefix and elides if the admitted effect is unchanged. The existing selected-input requirements still constrain which members join that sequence. [Revised transformed placement](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_REVISED_DESIGN.md:17>) · [Migration selection and authorization](/E:/projects/limbo/gyldan-wz/dev-docs/MIGRATION_CONTRACT.md:1045)
+- **Activation applicability and receipt agreement.** A matching activation row supplies the token and its exact optional recipe, including absence. Only the effective owner can feed repeat comparison and the receipt row. Scope and incarnation checks keep hidden entries from supplying stale provenance. The explicit encoding rejects null, wrong types, wrong sizes and duplicate fields. The finalized comparison uses the same pair for reads, serialization and the receipt, with the old-input seal still evaluated separately. [Revised activation and receipt rules](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_REVISED_DESIGN.md:31>) · [Existing seal boundary](/E:/projects/limbo/gyldan-wz/dev-docs/MIGRATION_CONTRACT.md:970) · [Existing receipt finalization seam](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:1425)
+- **Atomicity, admission and capture.** The design requires slot effects, activation rows, counters and marker writes in the same publication. Before durability, an aborted attempt leaves the previous order visible. After a durable commit, replay uses recorded effects without allocating ranks or consulting current ancestor heads. Fixed and COW views retain the original captured roots. The paired epoch rules require refusal of an incompatible journal on warm admission as well as recovery, even when a working root appears usable. Shared has journal encoding checks on both routes, and the draft requires the checks before writes. [Base publication and admission](</C:/Users/gianni/AppData/Local/Temp/gyldan-map-order-revised-review-kih9vbv3/MAP_INSERTION_ORDER_DESIGN.md:116>) · [Engine durability and publish seam](/E:/projects/limbo/gyldan-wz/gyldan-engine/include/gyldan/engine/database.h:1320) · [Shared warm admission](/E:/projects/limbo/gyldan-wz/gyldan-shared/include/gyldan/shared/native_open.h:965) · [Shared replay encoding check](/E:/projects/limbo/gyldan-wz/gyldan-shared/include/gyldan/shared/native_replay.h:107)
+
+## 3. Risks and next action
+
+Keep implementation gated. Amend the surviving keyed-update rule and add the live-overlay counterexample to the focused qualification cases before a Safety re-verdict. Implementation qualification remains pending.
