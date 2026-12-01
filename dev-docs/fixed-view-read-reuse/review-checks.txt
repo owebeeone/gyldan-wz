@@ -1,0 +1,2 @@
+Provider proof: genuine hit; counterfeit, foreign backend and wrong selector declined.
+Cross-context generator close: ordinary fallback observed with the correct value.

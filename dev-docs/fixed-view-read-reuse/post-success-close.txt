@@ -1,0 +1,4 @@
+point ordinary storage_closed
+point scope storage_closed
+eof ordinary storage_closed
+eof scope storage_closed
