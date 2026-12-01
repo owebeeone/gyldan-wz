@@ -88,7 +88,7 @@ members:
     source_id: src_gyldan_engine
     source_kind: git
     commit: a2331d524f44d75de48f0e396691bd3def8b1f01
-    branch: codex/bulk-write-optimization
+    branch: main
     detached: false
     dirty: false
     materialized: true
@@ -205,7 +205,7 @@ members:
     source_id: src_gyldan_python
     source_kind: git
     commit: 99a377e3e0cb369d2b089bf4db76be75b881b39a
-    branch: codex/bulk-write-optimization
+    branch: main
     detached: false
     dirty: false
     materialized: true
@@ -232,7 +232,7 @@ members:
     source_id: src_gyldan_shared
     source_kind: git
     commit: a8662ee1e109db0df357d46d43c0fc5292a6fb37
-    branch: codex/bulk-write-optimization
+    branch: main
     detached: false
     dirty: false
     materialized: true
@@ -241,7 +241,7 @@ members:
     source_id: src_gyldan_shared_py
     source_kind: git
     commit: 6667d6391e485ea04d67fd96f4a04543cfc28dec
-    branch: codex/bulk-write-optimization
+    branch: main
     detached: false
     dirty: false
     materialized: true
