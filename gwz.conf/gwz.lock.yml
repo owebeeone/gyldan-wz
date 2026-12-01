@@ -205,7 +205,7 @@ members:
     source_id: src_gyldan_python
     source_kind: git
     commit: 4440b18f0931f8fd9d305df41a63ea77191000d4
-    branch: codex/fixed-row-metadata-reuse
+    branch: main
     detached: false
     dirty: false
     materialized: true
@@ -241,7 +241,7 @@ members:
     source_id: src_gyldan_shared_py
     source_kind: git
     commit: a52cb0b100e0ac05ea91a7f85c4fa56c183efad7
-    branch: codex/fixed-row-metadata-reuse
+    branch: main
     detached: false
     dirty: false
     materialized: true
