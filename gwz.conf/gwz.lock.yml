@@ -65,6 +65,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_cowar:
+    path: gyldan-cowar
+    source_id: src_gyldan_cowar
+    source_kind: git
+    commit: cf9728d2b6f6c81567ca9f9c1cad83e344025974
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_docs:
     path: gyldan-docs
     source_id: src_gyldan_docs
