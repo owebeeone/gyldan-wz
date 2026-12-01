@@ -204,7 +204,7 @@ members:
     path: gyldan-python
     source_id: src_gyldan_python
     source_kind: git
-    commit: 4ebb6d43161f3cd5ebfebde7e57be925d6c0fbe4
+    commit: 99a377e3e0cb369d2b089bf4db76be75b881b39a
     branch: codex/bulk-write-optimization
     detached: false
     dirty: false
@@ -240,7 +240,7 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: 3e1e33d8da99816a6c851ca3f69e8bbe42c519e2
+    commit: 6667d6391e485ea04d67fd96f4a04543cfc28dec
     branch: codex/bulk-write-optimization
     detached: false
     dirty: false
