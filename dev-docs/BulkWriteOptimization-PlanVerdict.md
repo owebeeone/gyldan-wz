@@ -1,0 +1,5 @@
+# Bulk-write optimization plan verdict
+
+**Accepted at `28ee8f6c5fa559c04bd2081688f5d75731d290e2` for implementation on `main`, GyldanDB alpha.** Both axes gave GO on plan blob `ea6ca15ca655b6d272619d1bdfd822725e539bd0` and lock blob `ec791e3fdc71fbaf8aeb71c3e9a5286fcec2f660`. This accepts the three-change plan. The operator authorized implementation once both verdicts were GO. [Plan](BulkWriteOptimization-Plan.md) · [Consistency re-review](BulkWriteOptimization-ReviewConsistency-2.md) · [Safety re-review](BulkWriteOptimization-ReviewSafety-2.md)
+
+The first reviews identified replay failure handling, typed post-create fallback, old working-set admission, and an unrequested timing gate. Both originating reviewers checked their counterexamples again on the revised plan and closed the findings. The first-round reports and dispositions remain available. [Consistency](BulkWriteOptimization-ReviewConsistency.md) · [Safety](BulkWriteOptimization-ReviewSafety.md) · [Remediation](BulkWriteOptimization-RemPlan.md)
