@@ -69,7 +69,7 @@ members:
     path: gyldan-cowar
     source_id: src_gyldan_cowar
     source_kind: git
-    commit: dca821b4deadaa9e9e07e641ca5c0045d4dbc544
+    commit: 8eb623a0ca81ff6df239113258d2f272bd7ad7fb
     branch: main
     detached: false
     dirty: false
