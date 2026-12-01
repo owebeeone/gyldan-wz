@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "scalar passes": 1000,
+    "scalar native reading calls": 1000,
+    "objects wrapped before following references": 1,
+    "edges followed": 2,
+    "objects wrapped after following references": 3,
+    "chain size": 128
+  },
+  "probe": {
+    "scalar passes": 1000,
+    "scalar native reading calls": 0,
+    "objects wrapped before following references": 1,
+    "edges followed": 2,
+    "objects wrapped after following references": 3,
+    "chain size": 128
+  }
+}

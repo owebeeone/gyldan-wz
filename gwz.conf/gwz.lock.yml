@@ -204,8 +204,8 @@ members:
     path: gyldan-python
     source_id: src_gyldan_python
     source_kind: git
-    commit: 5ee434b30c9946c109809b13dd773449c21fb2a7
-    branch: main
+    commit: d2b28b83283bddfc536f97dbc48a5e3f0300f228
+    branch: codex/fixed-view-read-reuse
     detached: false
     dirty: false
     materialized: true
@@ -240,8 +240,8 @@ members:
     path: gyldan-shared-py
     source_id: src_gyldan_shared_py
     source_kind: git
-    commit: 43b83528c210bd3f3b5d2256d94ac034d1219e03
-    branch: main
+    commit: f2e3ef37d97d176c1f4afc6ce88191bf00ab8020
+    branch: codex/fixed-view-read-reuse
     detached: false
     dirty: false
     materialized: true

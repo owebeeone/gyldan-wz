@@ -1,0 +1,285 @@
+{
+  "extension sha256": "40ceabfed0a37d800b879a1f5650bb4df7a41e084a110339e3d6906941783e06",
+  "fixed_probe.py sha256": "1d97d7513130a08c6a4184aaf49cb76ed26ef611b934fa03d76bf7d12edc09c0",
+  "admission.py sha256": "d10a6d39cef5fa9dae276999ff686003f18051f21b2f086997e93277e47a0814",
+  "cases": {
+    "closed before entry": {
+      "unknown attribute": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "AttributeError",
+          "reason": null,
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "AttributeError",
+          "reason": null,
+          "admitted": false
+        }
+      },
+      "known field": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        }
+      },
+      "point get": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        }
+      },
+      "typed scan": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        }
+      }
+    },
+    "closed inside scope": {
+      "unknown attribute": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "AttributeError",
+          "reason": null,
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "operation",
+          "error": "AttributeError",
+          "reason": null,
+          "admitted": true
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "AttributeError",
+          "reason": null,
+          "admitted": true
+        }
+      },
+      "known field": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        }
+      },
+      "point get": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        }
+      },
+      "typed scan": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "storage_closed",
+          "admitted": true
+        }
+      }
+    },
+    "forked before entry (simulated)": {
+      "unknown attribute": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        }
+      },
+      "known field": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        }
+      },
+      "point get": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        }
+      },
+      "typed scan": {
+        "ordinary": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        },
+        "original scope": {
+          "stage": "entry",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": null
+        },
+        "corrected scope": {
+          "stage": "operation",
+          "error": "NotAllowed",
+          "reason": "forked",
+          "admitted": false
+        }
+      }
+    }
+  },
+  "close completing after the session guard (simulated)": {
+    "original scope": {
+      "error": "NotAllowed",
+      "reason": "closed_handle"
+    },
+    "corrected scope": {
+      "declined": true
+    }
+  },
+  "corrected scope regressions": {
+    "semantic traces equal semantic-results.json in both arms": true,
+    "reference traces equal reference-results.json": true,
+    "reference probe scalar native reading calls": 0,
+    "reference probe objects wrapped after following references": 3
+  },
+  "summary": {
+    "original scope: different error from ordinary": [
+      "closed before entry / unknown attribute"
+    ],
+    "original scope: raised at entry instead of by the operation": [
+      "closed before entry / known field",
+      "closed before entry / point get",
+      "closed before entry / typed scan",
+      "closed before entry / unknown attribute",
+      "forked before entry (simulated) / known field",
+      "forked before entry (simulated) / point get",
+      "forked before entry (simulated) / typed scan",
+      "forked before entry (simulated) / unknown attribute"
+    ],
+    "corrected scope: different error from ordinary": [],
+    "corrected scope: raised at entry instead of by the operation": []
+  }
+}

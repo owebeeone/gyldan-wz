@@ -1,0 +1,7 @@
+Release extension SHA-256 40ceabfed0a37d800b879a1f5650bb4df7a41e084a110339e3d6906941783e06
+point baseline 43.22 ms, probe 27.50 ms, paired reduction 36.51%, interval 36.18 to 37.23%, median throughput ratio 1.58
+baseline native model calls {'describe_instance': 1000, 'transaction_info': 3000, 'reading': 2000}
+probe native model calls {'scratch_fixed_read_token': 1, 'describe_instance': 1000}
+scan baseline 37.45 ms, probe 21.35 ms, paired reduction 43.55%, interval 42.89 to 44.35%, median throughput ratio 1.77
+baseline native model calls {'transaction_info': 3003, 'instances_of': 1, 'cursor_next': 1001, 'reading': 2000}
+probe native model calls {'scratch_fixed_read_token': 1, 'instances_of': 1, 'cursor_next': 1001}

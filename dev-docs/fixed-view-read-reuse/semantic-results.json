@@ -1,0 +1,76 @@
+{
+  "staged live": [
+    8,
+    "before"
+  ],
+  "fixed pending": [
+    8,
+    "before"
+  ],
+  "pending retained after rollback": [
+    8,
+    "before"
+  ],
+  "live interleaved commit": [
+    7,
+    "after"
+  ],
+  "stale cache entry": 9,
+  "next fixed after schema commit": [
+    9,
+    "after",
+    "default",
+    "default"
+  ],
+  "unknown identity": [
+    "NotThere",
+    "unknown_instance"
+  ],
+  "fixed writes": [
+    "NotAllowed",
+    "fixed"
+  ],
+  "references and collections": [
+    9,
+    [
+      2,
+      4
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "missing scalar": [
+    [
+      null,
+      null
+    ],
+    [
+      null,
+      null
+    ]
+  ],
+  "migration vocabulary fallback": [
+    9,
+    "after"
+  ],
+  "close within batch": [
+    "NotAllowed",
+    "storage_closed"
+  ],
+  "external publication": [
+    [
+      7,
+      "before"
+    ],
+    [
+      10,
+      "remote"
+    ],
+    [
+      10,
+      "remote"
+    ]
+  ]
+}
