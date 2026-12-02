@@ -33,7 +33,7 @@ members:
     path: gyldan-bplus-tree
     source_id: src_gyldan_bplus_tree
     source_kind: git
-    commit: da933eeab6c3ec2175bff7b30b3059547a54ad29
+    commit: a6d11c1c1b8b715796b7c194829aaa148b8ed76f
     branch: main
     detached: false
     dirty: false
