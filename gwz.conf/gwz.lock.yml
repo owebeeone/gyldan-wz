@@ -258,7 +258,7 @@ members:
     path: gyldan-store
     source_id: src_gyldan_store
     source_kind: git
-    commit: 8feaba2c21ff45c1cc0172b23dd47711f1226af0
+    commit: 302a533f0185f3da594030689bea666abf4630fd
     branch: main
     detached: false
     dirty: false
