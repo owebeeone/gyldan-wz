@@ -103,7 +103,7 @@ independent implementations depend on their spelling.
 | Root installation | Caller prepares writable access to the object owning a structure root before mutation. Install the returned root without a later allocation/failure; otherwise abandon the transaction. | Engine/structure adapters test allocation failures before root installation. |
 | Big integers | BIGINT-8 exports least-significant-first magnitude for language/key interchange; KEY-2 accepts it unchanged. BIGINT-13 separately exports/imports most-significant-first magnitude for records and stored values. Callers reorder neither boundary. | Core validates canonical record input before normalizing factories; engine passes interchange bytes directly to key encoding. Golden vectors cover both boundaries. |
 | UUID sources | Base defines identity value and injectable source contract; FILES supplies production OS randomness (BASE-24). | Base remains dependency-free; files tests deterministic source replacement and fork behavior. |
-| Read-view identity | Unit-local change numbers are insufficient for live overlays. An opaque read-version token identifies the complete captured ancestry vector. Fixed views use validated double collection of monotone publication identities; historical local changes restore recorded ancestor states. | Core/core-py own semantics; engine implements; Python cache includes full token. Retry under concurrent changes is allowed; no wait-free claim. |
+| Read-view identity | The read-version token is the canonical byte encoding of the complete captured graph. Each node names a local publication and its ordered parent subviews with their link modes. Opening a full `Version` restores that exact graph. Opening a local change restores the ancestry recorded at publication. | Core and Core Py define version identity. Engine captures and validates the graph. Python caches use the complete token. |
 | Tier ancestry | GEN-73 keeps only plain tier/generation data between tiers; stored pointers and data structures stay within one tier. Engine/assembly resolves the required lower states and owns their lifetimes. | The representation and location of that plain data remain proposed; no mandatory generations-owned TierLink resolver or global registry is assumed. |
 | Segment number scope | Proposed segment numbers are local to each independently committed tier space. An open aggregates spaces; address lookup determines owning space, and runtime pointers retain space identity. | Mapped/shared must validate deterministic concurrent-unit allocation and reject cross-space misuse. |
 | File capabilities | FILES-17 requires bounded positional writes on File; JRN-54 uses them for two alternating end-record slots. JRN-31 orders data sync before slot write and slot sync; JRN-55 refuses unsafe recovery. Mapping protection and durable flush are explicit OS services. | Files provides; journal consumes; fault tests include partial writes and sync errors. |
@@ -113,7 +113,7 @@ independent implementations depend on their spelling.
 | Reference diagnostics | Checking store retains domain provenance and fulfills STORE-41. An ID-only object-table reference cannot infer its original table when another table contains the same ID. Generic conformance checks available provenance and owner lifetime, not nonexistent origin bits. | Two-table/same-ID fixture plus strong supplied-test-store diagnostics. |
 | Native memory entropy | Memory's public factory accepts an injected UUID source and never imports files. Python may supply a binding-owned source backed by standard-library UUID generation, with explicit GIL/lifetime handling. | Memory target remains file-free; no deterministic counting source as production default. |
 | Factory and root lookup | CORE-24 and ENG-81 require the first root request to create/name the model root; later requests validate that name. Precreated physical database identity/files do not impose a model root called main. | Core/engine/memory/shared/reference align first request, bootstrap, unknown-name and read-only refusal tests. |
-| History coordinates | CORE-137/138 define Version and LayerChange. Scalar changes are local to one handle; history cannot feed an ancestor scalar into child-local at. | Core owns unresolved cross-layer history ordering and arbitrary-version validation; providers preserve identities without inventing global chronology. |
+| History coordinates | A `LayerChange` names a source handle and local change. Effective history admits each source change once within the capture bounds. Recorded observations order events, and link precedence resolves unordered events. Snapshots belong to the receiver. | Core defines the coordinates and selection contract. Providers preserve the captured occurrence for an ID path and report ambiguity when an ID names distinct subviews. |
 | Python identities and text | Use specified builtin UUID text and exact model value/key identities. Path UTF-8 validation is PY-59; native text preserves arbitrary bytes under ENG-114. | Non-UTF-8 native text conversion and code-point ordering need an explicit boundary policy; no new reserved aliases or blanket native-text rejection are assumed. |
 | Keyed-property reads | Existing keys and per-entry operations must use one required view. Any bulk entries spelling remains a proposal coordinated with core-py additions. | Python tests same-state collection behavior and actual call counts; do not promote an optional batching API merely because a design names it. |
 | Scalar property read boundary | Core reading already returns a value with available required/default metadata in one view. It does not currently return a full reference-target schema or captured Version. | Python must prove PY-23/24 and cache coherence for cold reference resolution and version-check misses; a compound envelope is an optional resolution, not an accepted requirement. |
@@ -123,7 +123,7 @@ independent implementations depend on their spelling.
 | Reconstructed closed-file identity | Exact repair of a closed segment preserves its FileId, logical coordinates and content checksum; its new OS physical file identity is distinct. Mutable/control replacements use the explicitly specified fresh-identity path. | Catalog/mapped/shared replacement tests, including readers holding old mappings. |
 | Copied database identity | Ordinary folder copies preserve database, unit and file UUIDs. These describe logical relationships; they do not identify one runtime database instance across folders. Opening requires no identity-adoption pass. Runtime identity may be ephemeral; its representation and lifetime remain open. | CAT-34/62 and CORE-28; catalogue/shared keep folder scopes separate, and C++/Python membership checks cannot rely on persisted UUID equality alone. |
 | Maintenance exclusion | Acquire sorted unit writer locks, then sorted nonwaiting seal-job/maintenance leases; release all on contention before mutation. Sealers never request writer locks; ordinary commits do not request seal-job leases. | Paused-sealer tests against rebuild/copy/activation; one lock order in mapped/shared/catalog. |
-| Header ancestry | Common headers carry logical database UUID, owning handle UUID and a list of direct parent handle UUIDs fixed before naming. The root list is empty; first-build child lists have one entry. The handle graph is acyclic. | Catalog validates repeated header ancestry; core/engine/shared validate model agreement. Multiple-parent handle inheritance is deferred; common headers have no generic file-dependency graph. |
+| Header ancestry | Each common header records the logical database UUID, owning handle UUID and ordered direct-parent UUIDs. A root has no parents. A child has one or more distinct same-database parents. The first owns the child. Links are immutable and the handle graph is acyclic. | Catalog validates membership, acyclicity and exact parent order across headers. Core defines link modes and creation captures. Shared checks headers against the committed owner record. |
 
 ## Database instances and directory selection
 
@@ -418,15 +418,27 @@ that handle's list of direct parent handle UUIDs. The database UUID does not
 identify the containing directory or a runtime open. The root handle may use
 the database UUID as its own; this is valid across the two identity roles.
 
-The root's parent list is empty. A first-build child has exactly one parent
-in the same logical database. The representation is a list now, but inheriting
-multiple handles is deferred; first-build readers refuse such input as
-unsupported. Parent precedence, multi-parent views and merge targets are not
-implicitly implemented. Direct ancestry is fixed at creation and must be
-acyclic: self-parenting and indirect cycles are illegal. All files of one
-handle must agree, and shared checks model creation records against the
-catalogue before exposing the handle. A Version separately records the
-changes read from the full ancestry; concept inheritance is another graph.
+The root has no parents. A child has one or more distinct same-database parents
+in semantic link order. The first parent owns the child, records its unnumbered
+birth and lists it in creation order. Its committed `Child` record gives the
+UUID, mode and exact creation capture for each link. Secondary links create no
+listing entry. Every file of the child repeats the same ordered parent UUIDs.
+Catalog compares the order as stored. Shared checks agreement with the committed
+owner record before exposing the child and restores dependencies from every
+referenced parent capture. Creation and replay reject missing or foreign
+parents, self-parenting and indirect cycles.
+
+An overlay link follows its parent's live view at capture time. A copy-on-write
+link retains its full birth capture. `Version` preserves separate occurrences
+of one handle at different revisions or with different captured ancestry.
+A multi-parent merge names its direct destination and records both endpoint
+captures. [Core requirements](../gyldan-core/dev-docs/REQUIREMENTS.md) and
+[Shared requirements](../gyldan-shared/dev-docs/REQUIREMENTS.md).
+
+At birth and structural publication, admission requires compatible bindings
+along every affected live path through final recheck and publication. The race
+between first attachment of a definition and a concurrent edit to its detached
+representation remains open. [Deferred attachment race](DETACHED_DEFINITION_ATTACHMENT_RACE.md).
 
 These header relationships name handles, not files or arbitrary object
 references. They replace the generic common-header file-dependency graph and
@@ -436,10 +448,11 @@ previous-file link is a separate kind-owned chain. No checksum is attached
 to a parent-handle UUID, and later handle changes cannot require rewriting
 immutable common headers. Object pointers retain their existing store rules.
 
-Acceptance covers empty root/singleton child lists, root UUID equal to database
-UUID, multiple files agreeing on ancestry, copied directories, missing/foreign
-parents, self/indirect cycles and rejection of unsupported multi-parent input.
-No new pointer ordering, file graph or mutable common-header receipt is needed.
+Acceptance covers empty root, singleton and mixed-mode multi-parent lists,
+root UUID equal to database UUID, copied directories and consistent headers
+across files. Cases include reordered or duplicate parents, missing or foreign
+parents, cycles, owner-only listing and recovery of distinct captures of a
+shared ancestor.
 
 ## Rebuild availability and writable-session exclusion
 

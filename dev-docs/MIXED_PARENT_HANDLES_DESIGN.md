@@ -999,7 +999,14 @@ listing, those creations have separate registries and creation orders.
 
 ## Open decisions
 
-- Settle the public shape for branch-qualified selection and exact versions,
-  including equality and round-trip semantics for captured graphs.
+The operator settled four decisions on 5 December 2026 before the records-4 schema freeze.
+
+- Encode captures as a TAUT graph in canonical depth-first, link-order postorder. Store equivalent subviews once. Each link stores its mode and an earlier node index. The final node is the root.
+- Wrap the generated graph in an immutable, validating public `Version` in C++ and Python. Equality, hashing and round trips use canonical CBOR. Its text form uses unpadded base64url. Precedence layers derive from the graph.
+- Select an ancestor or history layer by ID when it identifies one equivalent subview, or by a path of direct parent IDs. `branches()` reports paths, changes and modes. An ambiguous ID raises `ambiguous_branch` with candidate paths and changes. An absent ID or path raises `unknown_branch`.
+- Store a graph for each child link, transaction base, merge endpoint, map activation base, migration schema and binding view, and receipt evidence view. Publication and write coordinates remain single layers. Encode migration view slots as base64url canonical graph bytes. The [field inventory](MIXED_PARENT_HANDLES_IMPLEMENTATION.md#per-field-decisions-for-stored-captures) specifies the format and digest domains.
+
+The structural audit command spelling remains open.
+
 - Decide separately whether an existing handle can gain, lose or reorder a
   link. Any such design must retain the topology used by earlier captures.
