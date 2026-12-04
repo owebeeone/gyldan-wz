@@ -1,0 +1,22 @@
+# Mixed parent handles implementation architecture: remediation plan for round 1
+
+Lane owner, 4 December 2026. This plan makes one revision of
+[MIXED_PARENT_HANDLES_IMPLEMENTATION.md](MIXED_PARENT_HANDLES_IMPLEMENTATION.md).
+The same two reviewers re-verdict it. The dispositions are in
+[MIXED_PARENT_HANDLES_IMPLEMENTATION-Triage.md](MIXED_PARENT_HANDLES_IMPLEMENTATION-Triage.md).
+The operator settled them.
+
+| ID | Revision | Closure test (re-trace on the revised tuple) |
+| --- | --- | --- |
+| C-P2-2 / S-P2-1 | §3 specifies a new derived slot-cell field `last_write`. It holds the change of the latest local write for values and tombstones, and the derived format is bumped. `run_start` stays binding provenance only. The corpus requirement adds both counterexamples. | Same-value rewrite: `R@2 x=1`, `C@3 x=2` after capturing `R@2`, `R@5 x=1`. With `D` linked overlay `R` then COW `C@3`, `D` reads `x=1`. The tombstone case `C@3` against `R@5` has a defined change. Both appear in the corpus requirement. |
+| C-P2-1 / S-P2-3 | The landing sequence is restructured. Every capability row belongs to a slice. The atomic set covers multi-link creation, the committed-definition scan over secondary and transitive links, its use by every publication kind, the publication fence, and migration on read across mixed provenance. Slices inside the set are review gates on an integration branch. No release is cut inside it. | Before any secondary-link birth reaches `main`, the gate includes the secondary-receiver structural fixture and the strict-approval `A`/`P`/`C` example through Shared with two sessions. |
+| S-P2-2 | §7 and the atomic set name the Core `record_encoding_version` bump to 4 and the Shared `is_previous_journal_encoding` change for records 3. They also name the tool's `SourceEncoding::v3` reader and conversion, and the conversion-matrix rows. gyldan-shared is in the upgrade row and slice. | A records-3 fixture is refused with `journal_upgrade_required` and left unchanged. The tool converts it. Records 4 opens. Legacy results are identical. A Core-only bump fails a test. |
+| C-P2-3 | The policy-default row and slice list core-py `MigrationProposal`, test-py if it relies on that default, gyldan-python, the Core requirement and the docs. | Omitted-policy `A`/`P`/`C` gives the same blocking `C` record through core-py and gyldan-python. |
+| C-P3-1 | Requirement and contract rows: DEPENDENCY_CONTRACTS S-05 and rows 106 and 126, SHR-64 and SHR-101, PYC-34 and PYC-40 with `CATALOG_AND_HISTORY_API.md`, the Engine and Catalog first-build constraints, the conversion matrix and reported policy, and slice-0 docs. | Every requirement ID and contract section the design names maps to a row and a slice. |
+| C-P3-2 | The Catalog and Shared rows name `unsupported_parent_count`, `noncanonical_parent_order` and the `normalized` comparisons. They also name the Shared single-parent checks, and require order-preserving equality. | Parent lists in a different order are reported as conflicted. |
+| C-P3-3a / S-P3-2 | The frontier is keyed by UUID or the publishing unit's intern IDs, and `UnitMetadataVersion` is bumped. | Segment-only reopen in a second process matches a journal-only rebuild. |
+| C-P3-3b / S-P3-1 | Birth admission follows the operator decision. Ancestor leases are taken only for a multi-link child, and a single-parent birth is unchanged. Admission refuses with `WriterBusy` and names the busy unit, with retry guidance. The admission owner lease is handed to the creation writer. Phase 3 measures the refusal rate. | A two-process busy-ancestor case gives the documented outcome. A single-parent birth under a busy root still succeeds. |
+| S-P3-3 | The lazy fallback requires persisted merge-source captures and the source-inclusive dependency set. | Merge-source ordering with the fallback forced on, after a cold reopen. |
+| S-P3-4 | Marker invariants: only the upgrade tool sets it. Runtime writers write false, and no API exposes it. Absent means false. Every merge from records 1–3 is marked. | Runtime merge false; converted merges true; corpus case. |
+| C-P3-4 | The extraction trigger is a production consumer that must not depend on Engine. | No consumer that already depends on Engine is named. |
+| C-P3-5 | The status is updated. §1's encoding and equality become a proposal under the design's open decision. | No sentence settles an open design decision. |
