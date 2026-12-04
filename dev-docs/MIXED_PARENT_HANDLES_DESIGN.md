@@ -1,8 +1,10 @@
 # Native handles with mixed parent links
 
-**Status — Draft for design review.** Prospective target `main`, GyldanDB
-alpha. Release slot unassigned. This draft records proposed semantics and
-qualification for a future implementation decision.
+**Status — Draft for design review, round 5.** Prospective target `main`,
+GyldanDB alpha. Release slot unassigned. This draft records proposed
+semantics and qualification for a future implementation decision. The
+round-4 dispositions are in [the triage](MIXED_PARENT_HANDLES-Triage-4.md)
+and [remediation plan](MIXED_PARENT_HANDLES-RemPlan-4.md).
 
 ## Scope and contract
 
@@ -95,8 +97,14 @@ chain-shaped version, base and journal fields in CORE-131–137 and CORE-64.
 The inherited-write rule changes first-match resolution in CORE-134, PYC-40
 and the Python catalogue API, while keeping depth-first traversal and the
 explicit merge destination. The unique-ancestor restriction and child-wide
-mode also change. Align the Engine and Catalog first-build constraints and
-the public handles documentation with those changes. [Core requirements](../gyldan-core/dev-docs/REQUIREMENTS.md),
+mode also change. PYC-34's `Version` changes from unique `(handle, change)`
+pairs to the captured graph, including its equality and hashing. SHR-101's
+one-parent immutable ancestry becomes the ordered link list with modes.
+SHR-64 keeps child creation in the owner's journal, and its enumeration
+lists owned children only. Align the Engine and Catalog first-build
+constraints and the public handles documentation with those changes.
+[Core requirements](../gyldan-core/dev-docs/REQUIREMENTS.md),
+[Shared requirements](../gyldan-shared/dev-docs/REQUIREMENTS.md),
 [Python requirements](../gyldan-core-py/dev-docs/REQUIREMENTS.md),
 [Public handles guide](../gyldan-docs/docs/concepts/handles.md).
 
@@ -168,7 +176,9 @@ supplies ordering evidence while eligibility still comes from the receiving
 capture. Compare raw change numbers only within their source handle. The
 absence of a write from a frozen capture supplies no causal evidence. A
 captured coordinate can witness an earlier write even when another branch
-masked its value. [Engine merge capture](../gyldan-engine/include/gyldan/engine/database.h#L3982),
+masked its value. A merge converted from a journal format that predates this
+design carries no source ordering evidence. Only its destination base takes
+part, as described under [legacy merge evidence](#legacy-merge-evidence). [Engine merge capture](../gyldan-engine/include/gyldan/engine/database.h#L3982),
 [Recorded merge captures](../gyldan-engine/include/gyldan/engine/database.h#L4162).
 
 Determine the causally maximal eligible writes for the slot as a set. If one
@@ -271,6 +281,43 @@ that causal evidence even though `x` was outside its selection. The earlier
 fixed capture still sees `x = 1`. Effective history uses the same evidence
 and treats `R@1` as an ordering step without a change to `x`. This is the
 selected-merge counterexample from Consistency P2-2 on `7943d61`.
+
+### Legacy merge evidence
+
+Journals written before this design record merges with both captures, but
+their readers resolved inherited writes by first match. Converting such a
+merge marks it as supplying no source ordering evidence. Its destination
+base still defines the destination's pre-merge ancestry, and its logged
+effects are unchanged. Only the source observation is withheld from the
+causal rule. A merge published in the current format carries both
+observations.
+
+This preserves every converted historical result. In a legal single-parent
+chain, an ancestor transaction's `Begin` captures only that ancestor's own
+ancestry, never a descendant. Only a merge source can place a descendant's
+write before an ancestor's later write. Without it, no eligible ancestor
+write causally follows a descendant's write. At every occurrence in a
+converted receiver view, the nearest layer's eligible write is therefore
+causally maximal. It wins any unordered tie by depth-first precedence,
+which is the first-match result. Fixed lookups, keyed enumeration, queries
+and effective history over converted publications resolve to the same
+values before and after conversion.
+
+For example, an old-format chain `R → B → D` has each child overlaying its
+parent. `B@b1` writes `x = 1` and `z = 1`, a selected merge copies only
+`z` into `R@r2`, `R@r3` writes `x = 3`, and `D@d1` writes an unrelated
+`title` with a base capturing `B@b1` and `R@r3`. Before conversion,
+`D.at(d1)` reads `x = 1`. After conversion, `B@b1` and `R@r3` are unordered
+because the converted merge supplies no source evidence, so `B` wins by
+precedence and `D.at(d1)` still reads `x = 1`. Contrast the current-format
+[selected-merge example](#worked-example-of-merge-source-evidence), where
+the new merge's source observation makes `x = 3` win.
+
+The marker belongs to the converted record. It selects no read mode and no
+per-database rule. Merges published after conversion, including merges
+whose source contains converted writes, carry full evidence under the
+ordinary rule. Earlier fixed views keep their recorded captures, so a
+later merge cannot change them.
 
 ### Worked example of migration on read
 
@@ -452,8 +499,22 @@ validator behavior remain part of their existing validation rules.
 [Migration contract](MIGRATION_CONTRACT.md#L968).
 
 Make this a publication invariant for ordinary direct schema commits,
-explicit migrations and schema-changing merges, including definitions
-without a migration head. Apply it under both `require_repair` and the
+explicit migrations, schema-changing merges and child creation, including
+definitions without a migration head.
+
+**Child creation.** A birth can introduce live fallback without any schema
+change. For example, sibling overlays of `R` define text and numeric
+`Instrument.sample`, and a new child links to both live. Before the owner
+publishes the creation record, compare the prospective child's effective
+bindings with every binding reachable through its proposed live links,
+using the same rule and the coordinated creation capture. A COW link
+contributes its frozen bindings to the child's effective schema but no
+future fallback. The check covers the new receiver only. Existing receivers
+are unaffected by a birth, so this needs no catalog-wide scan. Keep
+creation coordination in force from the check through the owner's
+decision. Refuse a conflict or incomplete evidence before the owner's
+committed record. The child stays invisible, the owner registry gains no
+entry, and no creation-order position is consumed. Apply it under both `require_repair` and the
 deprecated explicit `retain_existing` option. The latter applies to
 retaining invalid stored values under its legacy rules and supplies no
 exception for incompatible live bindings. Recheck the current publications
@@ -575,7 +636,8 @@ receiver. Later ancestor commits cannot move an established frozen cut.
 Within an interval between recorded anchors, merge the eligible source change
 lists into a deterministic temporal sequence. Follow each handle's local change
 order and the cross-handle before-relationships evidenced by persisted
-captures, including both observations of a merge and their transitive effects.
+captures, including both observations of a current-format merge and their
+transitive effects. A converted merge contributes only its destination base.
 A merge source can order eligible events without adding events from outside
 the receiver's capture. When independent source changes are ready, choose
 the one with the earliest depth-first path
@@ -623,7 +685,8 @@ explicit IDs. The destination base supplies the destination's pre-merge
 ancestry. Retain the source as ordering evidence, with no new live parent or
 additional eligible data on the destination. Apply only the selection's
 logged effects, including its required dependency closure. Live reads,
-effective history and replay use both captures for the same causal rule.
+effective history and replay use both captures for the same causal rule,
+except that a converted merge supplies no source evidence.
 Broader merge repair remains separate. Account for live branches in merge and
 migration writer selection, including where the same unit occurs through a
 frozen path and a live path. Acquire a unit's authority once, in a deterministic
@@ -657,7 +720,10 @@ listing, those creations have separate registries and creation orders.
   [Child record validation](../gyldan-core/include/gyldan/core/record_codec.h#L525).
 - Validate every direct parent's eligibility and pin a coherent creation
   capture under provider coordination, acquiring any required locks in
-  deterministic order. The owner uses its lifecycle authority to allocate the
+  deterministic order. Apply the [structural live binding check](#structural-live-binding-compatibility)
+  to the prospective child under that coordination. On conflict or
+  incomplete evidence, refuse before any owner record or ordinal.
+  The owner uses its lifecycle authority to allocate the
   creation-order position and publish. Its committed journal record proves
   adoption and records all direct links and creation captures. A prepared child
   remains invisible until that record commits. Recover an uncertain outcome
@@ -686,7 +752,8 @@ listing, those creations have separate registries and creation orders.
   revisions, and merge destination membership. Admit independent occurrences of
   the same handle at different revisions. Refuse missing or malformed dependencies
   before exposing dependent state. For merge replay, resolve both captures
-  from their separate fields and preserve both causal observations. Apply the
+  from their separate fields and preserve both causal observations, or the
+  destination base alone for a converted merge. Apply the
   logged effects over the destination base. Recover captured content from
   recorded publications even if today's overlay heads are newer. Preserve
   referenced revisions wherever retention or pruning can otherwise discard them.
@@ -717,7 +784,9 @@ listing, those creations have separate registries and creation orders.
   lines, with the release's conversion step and user documentation. Convert a
   legal old single-parent chain to ordered single-link ancestry with the old
   mode and recorded coordinates. Preserve historical bases and merge results
-  from source evidence. Normal open of a recognized older format reports
+  from source evidence. Mark each converted merge as supplying no source
+  ordering evidence, as described under [legacy merge evidence](#legacy-merge-evidence),
+  so converted views keep their first-match results. Normal open of a recognized older format reports
   upgrade required and points to the separate tool. The tool reads the source
   journals and writes a new current-format catalog. Ordinary recovery builds
   new segments from its journals. [Release compatibility policy](../AGENTS.md),
@@ -729,9 +798,9 @@ listing, those creations have separate registries and creation orders.
 | Phase | Implementation and qualification |
 | --- | --- |
 | 1. Capture contract | Settle the exact version, projection and creation contracts, including owner-only child navigation. Extend the Python reference and native Memory capture model together. Exercise roots, one-link handles, all-overlay and all-COW children, mixed link orders, invalid or repeated direct parents, nested mixed parents, and diamonds with equal and distinct shared revisions. Include the same local publication with different captured ancestry. Check precedence, tombstone masking, and the bounded traversal cases below. |
-| 2. Native read and write paths | Exercise native Core and Shared through the Python provider interfaces. Compare point reads, keyed and collection enumeration, queries and materialized results against the selected view. Commit overlay parents while a child attempt is open and check both ending paths and the next capture. Verify frozen parents and their ancestry never drift. Check pending and committed snapshots, historical integer and exact-version open, projection ambiguity, and the effective and selected-layer history cases below. Test full and selected merges to each direct destination, with invalid or omitted destinations, masking, dependencies, and atomic failure. |
+| 2. Native read and write paths | Exercise native Core and Shared through the Python provider interfaces. Compare point reads, keyed and collection enumeration, queries and materialized results against the selected view. Commit overlay parents while a child attempt is open and check both ending paths and the next capture. Verify frozen parents and their ancestry never drift. Check pending and committed snapshots, historical integer and exact-version open, projection ambiguity, and the effective and selected-layer history cases below. Drive effective history directly through the native Core history API, whose receiver-bound entries include ancestor-sourced changes. The Python provider route covers the same cases only where it exposes them. Test full and selected merges to each direct destination, with invalid or omitted destinations, masking, dependencies, and atomic failure. |
 | 3. Durable topology and replay | Qualify writer coordination and child visibility with two sessions. Inject failures before and after the authoritative creation and merge publications, including unresolved outcomes and partial derived metadata. Replay the owner and verify listing and creation order while the child's Shared segments remain uninitialized. Verify that the child is absent from secondary listings. Then open the child and verify initialization and replay from both pinned parent views, preserving link order and modes, historical captures and diverged shared roots after further commits. Exercise malformed topology, missing dependencies and frozen-capture drift. Test cold and cached read paths against the recovered views. |
-| 4. Format and provider qualification | If the journal format changes, convert fixtures from every shipped format. Cover overlay and COW birth, old transaction history and merges, interrupted conversion, recognized-old refusal and ordinary recovery of the converted catalog. Land API, caller, derived-format, conformance and documentation changes together under the alpha policy. Run native Memory, Shared and provider conformance, plus Shared Python qualification on the supported platforms. |
+| 4. Format and provider qualification | If the journal format changes, convert fixtures from every shipped format. Cover overlay and COW birth, old transaction history and merges with unchanged converted read results, interrupted conversion, recognized-old refusal and ordinary recovery of the converted catalog. Land API, caller, derived-format, conformance and documentation changes together under the alpha policy. Run native Memory, Shared and provider conformance, plus Shared Python qualification on the supported platforms. |
 
 ### Bounded traversal qualification
 
@@ -843,6 +912,17 @@ listing, those creations have separate registries and creation orders.
   restores the logged committed state and retained captures without another
   live-descendant scan or converter call, and still refuses a missing
   required captured revision.
+- Commit both parent schemas before creating a child, with no concurrent
+  schema writer. `R` holds `Instrument` and record `i` with no `sample`
+  binding. Sibling overlays `P` and `A` define optional text and numeric
+  `sample`. Attempt to create `C` with a live link to owner `P` first and a
+  live secondary link to `A`. Verify refusal before the owner's creation
+  record, with no committed birth, owner listing entry or creation-order
+  position, and a diagnostic naming both definitions and the live path.
+  Repeat with same-type definitions created independently, which are
+  refused, and with one shared definition on both parents as a positive
+  control. Repeat with the `A` link frozen and verify admission. Replay a
+  committed birth and verify it repeats no structural scan.
 - Explicitly request the audit with a complete reconstructed catalog and a
   historical live binding conflict. Verify that it reports the conflict and
   inspected captures without changing the replayed state. Repeat with a
@@ -857,6 +937,13 @@ listing, those creations have separate registries and creation orders.
   through the recorded source observation and root-local order. Repeat
   lookup and history after reopening and journal-only replay, including
   reading the exact earlier capture.
+- Write the [legacy example](#legacy-merge-evidence) with the shipped
+  single-parent writer. Record fixed `D.at(d1)` lookup, keyed enumeration,
+  a query on `x` and effective `property_history(x)` before conversion.
+  Convert, recover from journals alone, and verify identical results,
+  including no newly unmasked root update in history. After conversion,
+  publish a new current-format merge from `B` and verify that it orders
+  under the ordinary rule while the earlier `D.at(d1)` view is unchanged.
 
 ### Schema-change recovery qualification
 
