@@ -25,12 +25,14 @@ encoding, the branch selector syntax with its ambiguity fault, and the audit
 command or API. For each one, this document names the owning repository and
 proposes a starting point.
 
-The operator has since chosen two of those starting points, the encoding and
-the public `Version` shape (§1). Record them in the design's open-decisions
-list before slice 2 freezes the record encoding. Still open:
-- the `Version` method names;
-- the selector syntax and its fault;
-- the audit command or API.
+The operator has since chosen three of those starting points (§1):
+- the encoding;
+- the public `Version` shape;
+- the branch selector syntax and its faults.
+
+Record them in the design's open-decisions list before slice 2 freezes the
+record encoding. Still open: the `Version` method names and the audit
+command or API.
 
 ## Verdict: no new member repository
 
@@ -76,7 +78,7 @@ depend on Engine and can include the header group directly.
 | Record schema: per-link mode and creation capture in `Child`; graph-shaped `Begin` and both `Merge` captures; legacy no-source-evidence marker on `Merge` | gyldan-core (`schema/records.taut.py`, `record_codec.h`) | Journal format change: `record_encoding_version` 3 → 4 |
 | Core requirements: CORE-21 (owned-only listing, structural creation refusal), CORE-64, CORE-131–137, CORE-144, migration policy default, ordinary-edit structural refusal | gyldan-core `dev-docs/REQUIREMENTS.md`, `HISTORY_API.md` | Rewrite |
 | Semantic fixture corpus (winner rule, temporal order, worked examples, tombstone and equal-value-rewrite cases) | gyldan-core `fixtures/` | New, language-neutral |
-| Python API: ordered links with per-link mode, graph `Version` wrapping the TAUT-generated `CaptureGraph` (generated runtime checked in), branch selection, explicit merge destination | gyldan-core-py | API and conformance suites; generated record and regeneration tool |
+| Python API: ordered links with per-link mode, graph `Version` wrapping the TAUT-generated `CaptureGraph` (generated runtime checked in), branch selection by ID or ID path with `branches()`, `ambiguous_branch` and `unknown_branch` errors, explicit merge destination | gyldan-core-py | API and conformance suites; generated record and regeneration tool |
 | Core-py requirements: PYC-34 (graph `Version` equality and hashing), PYC-40 (inherited-write rule), `CATALOG_AND_HISTORY_API.md` | gyldan-core-py `dev-docs/` | Rewrite |
 | `require_repair` default on `MigrationProposal`, deprecated `retain_existing` | gyldan-core-py (`gyldan_core/migrations.py`), gyldan-python (`migrations.py`), gyldan-test-py if it relies on the core-py default | Policy default, kept in step across both layers |
 | Reference implementation | gyldan-test-py (`state.py`, `history.py`, `merge.py`, `_migration_*`) | Rewrite capture; drop the `inconsistent_parent_versions` refusal |
@@ -198,6 +200,33 @@ TAUT definition supplies the public `Version` in both languages.
   malformed inputs.
 
 The method names are an API detail settled in slice 2.
+
+**Branch selection (operator decision, 5 December 2026).** Projection
+(`ancestor`) and selected-layer history name one occurrence in the
+receiver's captured graph. Today Engine's `ancestor()` takes the first layer
+with the UUID, which is only unambiguous in a chain.
+
+- **ID-only selection.** `ancestor(id)` is kept. It succeeds when every
+  occurrence of `id` is the same captured view: the same publication with
+  the same subtree, such as a shared `B@8` reached through a diamond.
+  Otherwise it refuses with an ambiguity fault, as the design requires.
+- **Path selection.** `ancestor(path=[...])` takes a list of handle IDs,
+  walking from the receiver through one direct link per step. For `D`, with
+  an overlay link to `R@5` and a COW link to `C@3 → B@1 → A@1 → R@2`,
+  `path=[C, B, A, R]` selects `R@2`, and `path=[R]` selects `R@5`. Every
+  node's direct parents are distinct, so an ID path always names exactly
+  one occurrence. Selected-layer history accepts the same two forms.
+- **Listing.** `branches()` returns every occurrence in the capture with its
+  ID path, local change and link mode. A caller can then see the choices
+  after an ambiguity fault.
+- **Faults.** These are new `KeyFault` values in Core, with matching
+  core-py errors:
+  - **`ambiguous_branch`.** The ID matches occurrences that are not the
+    same captured view. The fault carries the candidate paths with their
+    changes.
+  - **`unknown_branch`.** The ID or path is not in the capture. This
+    replaces today's reuse of `unknown_change` for a missing ancestor, so
+    "not in this view" is distinct from "no such change number".
 
 The record schema follows the same shape:
 
