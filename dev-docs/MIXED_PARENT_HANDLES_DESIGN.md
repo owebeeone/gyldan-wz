@@ -530,6 +530,12 @@ entry, and no creation-order position is consumed. Creation raises
 prospective child as the affected receiver, or reports the missing
 evidence. Child creation takes no migration validator policy.
 
+A child with multiple direct parents must also have an acyclic effective
+concept inheritance graph in its coordinated creation capture. Check this
+before the owner records the child, including when all links are COW.
+Separately valid parent schemas can contribute opposite inheritance edges
+when combined. Single-parent birth keeps its existing validation path.
+
 For schema commits, explicit migrations and schema-changing merges, apply
 the invariant under both `require_repair` and the
 deprecated explicit `retain_existing` option. The latter applies to
@@ -926,6 +932,10 @@ listing, those creations have separate registries and creation orders.
   receiver with both a frozen path and an alternative live path. Check
   that equivalent captures share work while different bindings and cutoffs
   stay distinct.
+- Give two valid sibling parents opposite concept inheritance edges.
+  Attempt an all-COW child and verify refusal before the owner gains a
+  journal record, registry entry or creation-order position. Use acyclic
+  multiple-parent and ordinary single-parent births as positive controls.
 - Exercise the structural refusal for ordinary direct edit, explicit
   migration under both policies, and schema-changing merge. Verify there
   is no partial publication and previous captures still read their old
