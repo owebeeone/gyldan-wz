@@ -6,8 +6,9 @@ and [MIXED_PARENT_HANDLES-ReviewSafety-5.md](MIXED_PARENT_HANDLES-ReviewSafety-5
 reported GO; this accepts the design as the basis for implementation
 planning only.** Prospective target `main`, GyldanDB alpha. Release slot
 unassigned. Round 5 filed five nonblocking P3 text findings, four distinct
-(both axes raised the child-creation paragraph split). They remain open for
-the first implementation-planning revision. The round-4 dispositions are in
+(both axes raised the child-creation paragraph split). All four are applied
+as text-only corrections after acceptance, at the operator's direction,
+without a further review round. The round-4 dispositions are in
 [the triage](MIXED_PARENT_HANDLES-Triage-4.md) and
 [remediation plan](MIXED_PARENT_HANDLES-RemPlan-4.md).
 
@@ -106,7 +107,9 @@ mode also change. PYC-34's `Version` changes from unique `(handle, change)`
 pairs to the captured graph, including its equality and hashing. SHR-101's
 one-parent immutable ancestry becomes the ordered link list with modes.
 SHR-64 keeps child creation in the owner's journal, and its enumeration
-lists owned children only. Align the Engine and Catalog first-build
+lists owned children only. CORE-21 gains a structural refusal of child
+creation, raised as `migration_conflict` before any owner record, alongside
+its existing transaction-state refusal. Align the Engine and Catalog first-build
 constraints and the public handles documentation with those changes.
 [Core requirements](../gyldan-core/dev-docs/REQUIREMENTS.md),
 [Shared requirements](../gyldan-shared/dev-docs/REQUIREMENTS.md),
@@ -511,15 +514,24 @@ definitions without a migration head.
 change. For example, sibling overlays of `R` define text and numeric
 `Instrument.sample`, and a new child links to both live. Before the owner
 publishes the creation record, compare the prospective child's effective
-bindings with every binding reachable through its proposed live links,
-using the same rule and the coordinated creation capture. A COW link
-contributes its frozen bindings to the child's effective schema but no
-future fallback. The check covers the new receiver only. Existing receivers
+bindings with the effective bindings of every handle reachable from the
+child by overlay-only paths, using the same rule and the coordinated
+creation capture. A reachable handle's effective bindings include those it
+inherits through its own COW links, because it can write under them. A COW
+link stops only the propagation of its own parent's future writes. A COW
+link of the child contributes its frozen bindings to the child's effective
+schema but no future fallback. The check covers the new receiver only. Existing receivers
 are unaffected by a birth, so this needs no catalog-wide scan. Keep
 creation coordination in force from the check through the owner's
 decision. Refuse a conflict or incomplete evidence before the owner's
 committed record. The child stays invisible, the owner registry gains no
-entry, and no creation-order position is consumed. Apply it under both `require_repair` and the
+entry, and no creation-order position is consumed. Creation raises
+`migration_conflict` with the diagnostic fields below, naming the
+prospective child as the affected receiver, or reports the missing
+evidence. Child creation takes no migration validator policy.
+
+For schema commits, explicit migrations and schema-changing merges, apply
+the invariant under both `require_repair` and the
 deprecated explicit `retain_existing` option. The latter applies to
 retaining invalid stored values under its legacy rules and supplies no
 exception for incompatible live bindings. Recheck the current publications
@@ -757,8 +769,10 @@ listing, those creations have separate registries and creation orders.
   revisions, and merge destination membership. Admit independent occurrences of
   the same handle at different revisions. Refuse missing or malformed dependencies
   before exposing dependent state. For merge replay, resolve both captures
-  from their separate fields and preserve both causal observations, or the
-  destination base alone for a converted merge. Apply the
+  from their separate fields and preserve both causal observations. A
+  converted merge still retains and resolves its recorded source capture as
+  a replay dependency, including for its migration receipts. Only its use
+  as causal evidence is withheld. Apply the
   logged effects over the destination base. Recover captured content from
   recorded publications even if today's overlay heads are newer. Preserve
   referenced revisions wherever retention or pruning can otherwise discard them.
@@ -791,7 +805,13 @@ listing, those creations have separate registries and creation orders.
   mode and recorded coordinates. Preserve historical bases and merge results
   from source evidence. Mark each converted merge as supplying no source
   ordering evidence, as described under [legacy merge evidence](#legacy-merge-evidence),
-  so converted views keep their first-match results. Normal open of a recognized older format reports
+  so converted views keep their first-match results. The converter lists
+  this rule in its reported reconstruction policy, and the conversion matrix
+  records it as an interpretation rule. The user upgrade documentation
+  explains its effect on views formed after conversion. For example, a new
+  mixed child over a converted chain does not order a converted merge's
+  source before the destination's later writes, while a merge published
+  after conversion does. Normal open of a recognized older format reports
   upgrade required and points to the separate tool. The tool reads the source
   journals and writes a new current-format catalog. Ordinary recovery builds
   new segments from its journals. [Release compatibility policy](../AGENTS.md),
@@ -926,8 +946,12 @@ listing, those creations have separate registries and creation orders.
   position, and a diagnostic naming both definitions and the live path.
   Repeat with same-type definitions created independently, which are
   refused, and with one shared definition on both parents as a positive
-  control. Repeat with the `A` link frozen and verify admission. Replay a
-  committed birth and verify it repeats no structural scan.
+  control. Repeat with the `A` link frozen and verify admission. Let `Q`
+  overlay `R` with numeric `sample` and `A` take a COW link to `Q` with no
+  local definition. Verify that creating `C` with live links to text `P`
+  and to `A` is refused, and that the same creation with `C`'s link to `A`
+  frozen is admitted. Replay a committed birth and verify it repeats no
+  structural scan.
 - Explicitly request the audit with a complete reconstructed catalog and a
   historical live binding conflict. Verify that it reports the conflict and
   inspected captures without changing the replayed state. Repeat with a
@@ -945,10 +969,12 @@ listing, those creations have separate registries and creation orders.
 - Write the [legacy example](#legacy-merge-evidence) with the shipped
   single-parent writer. Record fixed `D.at(d1)` lookup, keyed enumeration,
   a query on `x` and effective `property_history(x)` before conversion.
-  Convert, recover from journals alone, and verify identical results,
+  Convert, verify the conversion report names the converted-merge rule,
+  recover from journals alone, and verify identical results,
   including no newly unmasked root update in history. After conversion,
   publish a new current-format merge from `B` and verify that it orders
   under the ordinary rule while the earlier `D.at(d1)` view is unchanged.
+  Remove the converted merge's source revision and verify replay refuses.
 
 ### Schema-change recovery qualification
 
