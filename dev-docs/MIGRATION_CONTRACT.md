@@ -53,7 +53,7 @@ this contract review, rather than new user-policy questions:
 | True read-only current access | Refuse conversion requiring writes with `migration_requires_write`; never escalate permissions. Existing up-to-date reads work. Detached assessment is the explicit nonmutating way to evaluate a proposed conversion. |
 | Historical access | Never starts/enlists a writer. Pre-transition views use their original definitions. A later fixed view may evaluate the transition chain visible in that view in a transient context, memoized for that captured view; it never consults today's chain or changes history. |
 | Permanently closed or retained failure views | Evaluate through a transient context when their readable capture requires a conversion. Resolve only the schema, values and dependencies in that capture. |
-| Validator tightening | Under `retain_existing`, report untouched invalid values as repair needs and preserve reads and unrelated edits. Every new assignment, including assignment of the same invalid value, must pass. `require_repair` is an explicit proposal option. |
+| Validator tightening | Python proposals default to `require_repair`, which blocks approval while affected stored values fail validation. With deprecated `retain_existing` explicitly selected, report untouched invalid values as repair needs and preserve reads and unrelated edits. Every new assignment, including assignment of the same invalid value, must pass under either policy. |
 | Previously held live objects | Resolve the effective schema before field access. Refresh the same live object with the target fields and values after conversion succeeds. Qualify generated-class and backing-state refresh together. Fixed views and converter source objects keep their captured values. |
 | Script loading | Store explicit UTF-8 source and class name. Instantiate the class without arguments for each invocation and call `migrator(old, new)`, which returns `None`. |
 | Callback errors | Discard the failed record's complete candidate batch (the whole selected batch for explicit `run_migrations`); preserve earlier successful migrated reads and unrelated pending work. An existing transaction stays active. If outer integration just created an otherwise empty implicit transaction, it rolls that empty transaction back. |
@@ -698,8 +698,10 @@ using the existing concept UUID and Core Py descriptor shapes. A Python
 converter supplies both source text and class name. The facade uses the supplied
 `name`, defaulting to `migration`, and validates it as an identifier. Migration
 UUIDs identify transitions, so repeated display names are allowed. The default
-validator policy is `retain_existing`. A compatible schema-only change can use the
-existing definition API under the rule in §7.2. The prepared change identifies
+validator policy is `require_repair` for mapping and typed Python proposals.
+The deprecated `retain_existing` policy requires an explicit selection.
+A compatible schema-only change can use the existing definition API under
+the rule in §7.2. The prepared change identifies
 the publishing endpoint used for the scan. The facade returns the provider
 assessment in `token` only when `eligible` is true. Without a report sink,
 collect the summary without retaining rows.
