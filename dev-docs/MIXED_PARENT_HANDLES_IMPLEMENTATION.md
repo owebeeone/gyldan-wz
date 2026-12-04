@@ -20,15 +20,17 @@ same handle, local publication, ordered captured ancestry and visibility
 semantics. An explicit full-version open restores the named graph exactly
 (design: *Captures and read order*, and *Snapshots, history and projection*).
 
-What stays open is the public shape:
-- how core-py and C++ expose the graph as `Version`, and how it serializes
-  and reads back as text, Python values and the read-version token;
-- the branch selector syntax and its ambiguity fault;
-- the capture wire encoding;
-- the audit command or API.
+The design leaves open the public shape of `Version`, the capture wire
+encoding, the branch selector syntax with its ambiguity fault, and the audit
+command or API. For each one, this document names the owning repository and
+proposes a starting point.
 
-For each one, this document names the owning repository and proposes a
-starting point. It settles none of them.
+The operator has since chosen two of those starting points, the encoding and
+the public `Version` shape (§1). Record them in the design's open-decisions
+list before slice 2 freezes the record encoding. Still open:
+- the `Version` method names;
+- the selector syntax and its fault;
+- the audit command or API.
 
 ## Verdict: no new member repository
 
@@ -74,7 +76,7 @@ depend on Engine and can include the header group directly.
 | Record schema: per-link mode and creation capture in `Child`; graph-shaped `Begin` and both `Merge` captures; legacy no-source-evidence marker on `Merge` | gyldan-core (`schema/records.taut.py`, `record_codec.h`) | Journal format change: `record_encoding_version` 3 → 4 |
 | Core requirements: CORE-21 (owned-only listing, structural creation refusal), CORE-64, CORE-131–137, CORE-144, migration policy default, ordinary-edit structural refusal | gyldan-core `dev-docs/REQUIREMENTS.md`, `HISTORY_API.md` | Rewrite |
 | Semantic fixture corpus (winner rule, temporal order, worked examples, tombstone and equal-value-rewrite cases) | gyldan-core `fixtures/` | New, language-neutral |
-| Python API: ordered links with per-link mode, graph `Version`, branch selection, explicit merge destination | gyldan-core-py | API and conformance suites |
+| Python API: ordered links with per-link mode, graph `Version` wrapping the TAUT-generated `CaptureGraph` (generated runtime checked in), branch selection, explicit merge destination | gyldan-core-py | API and conformance suites; generated record and regeneration tool |
 | Core-py requirements: PYC-34 (graph `Version` equality and hashing), PYC-40 (inherited-write rule), `CATALOG_AND_HISTORY_API.md` | gyldan-core-py `dev-docs/` | Rewrite |
 | `require_repair` default on `MigrationProposal`, deprecated `retain_existing` | gyldan-core-py (`gyldan_core/migrations.py`), gyldan-python (`migrations.py`), gyldan-test-py if it relies on the core-py default | Policy default, kept in step across both layers |
 | Reference implementation | gyldan-test-py (`state.py`, `history.py`, `merge.py`, `_migration_*`) | Rewrite capture; drop the `inconsistent_parent_versions` refusal |
@@ -171,10 +173,31 @@ CaptureGraph=Msg(nodes=F(1,List(Ref('CaptureNode'))))       # last node = root
 - **No recursive types.** The layout does not depend on the vendored
   recursive-type patch (`taut-cbor-recursive-type.patch`).
 
-This settles only the journal layout. The public shape of `Version`, meaning
-its text form, Python values and the read-version token, is a separate
-open decision in the design. It can reuse this canonical CBOR as its byte
-form.
+**Public `Version` shape (operator decision, 5 December 2026).** The same
+TAUT definition supplies the public `Version` in both languages.
+- **Generated records.** `tautc gen` generates `CaptureGraph` for C++
+  (`--lang cpp`, as Core does today) and for Python (`--lang python`, with
+  stdlib records).
+- **Python packaging.** core-py checks in the generated Python with
+  `--runtime source`, so it stays free of runtime dependencies. A
+  regeneration tool like Core's `tools/regenerate_records.py` keeps the
+  checked-in copy in step with the schema.
+- **Wrapper.** A thin `Version` class wraps the generated record on each
+  side: `core::Version` in C++ and `gyldan_core.Version` in Python. It
+  provides:
+  - a validating constructor that applies the decoder invariants above;
+  - equality and hashing over the canonical bytes, which match the design's
+    structural equivalence;
+  - `layers()`, the first-encounter precedence list;
+  - graph walking for ancestry and projection;
+  - canonical bytes as the round-trip form and the read-version token.
+- **Text form.** Any text form encodes those bytes, for example as
+  base64url, and decodes them through the same validation.
+- **Parity.** The Core fixture corpus gains golden `CaptureGraph` vectors.
+  Both languages must encode them to identical bytes and refuse the same
+  malformed inputs.
+
+The method names are an API detail settled in slice 2.
 
 The record schema follows the same shape:
 
