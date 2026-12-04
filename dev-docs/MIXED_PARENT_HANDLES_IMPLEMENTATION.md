@@ -133,11 +133,52 @@ and change its shape; do not add a parallel type.
   `LayerChange`, and can repeat a handle at different changes. Callers that
   need ancestry walk the graph.
 
+**Proposed journal encoding: TAUT, as today.** Core's records are already
+defined in TAUT's schema language
+([records.taut.py](../gyldan-core/schema/records.taut.py)). TAUT generates the
+C++ codec, and the wire format is CBOR. Keep both. The decision is only the
+layout of the graph inside the TAUT schema. Use a flat node list with index
+references, not a recursive message:
+
+```python
+CaptureLink=Msg(mode=F(1,INT), target=F(2,INT))           # target: node index
+CaptureNode=Msg(handle=F(1,BYTES), change=F(2,BIGINT),
+                links=F(3,List(Ref('CaptureLink'))))        # list order = link order
+CaptureGraph=Msg(nodes=F(1,List(Ref('CaptureNode'))))       # node 0 = root
+```
+
+- **Canonical form.** Nodes are written in first-encounter depth-first link
+  order, and each equivalent subview is written once. Each graph then has
+  exactly one byte form, so byte equality agrees with the design's
+  structural equality.
+- **Sharing.** A subview reached by several paths, such as one captured
+  `B@8`, appears once. A recursive layout would repeat the whole subtree on
+  every path.
+- **Captured boundary.** A link's captured boundary is its target node's
+  local change, so the link carries no separate bound field. Two
+  occurrences with different bounds are already distinct nodes.
+- **Decoder invariants.** Refuse the record when:
+  - the node list is empty;
+  - a `target` is out of range, or does not point to a later node (the
+    forward-only rule also rules out cycles);
+  - a node lists the same parent handle twice;
+  - a node is unreachable from the root;
+  - two nodes are equivalent, which would make the form non-canonical;
+  - the nodes are not in first-encounter order.
+- **No recursive types.** The layout does not depend on the vendored
+  recursive-type patch (`taut-cbor-recursive-type.patch`).
+
+This settles only the journal layout. The public shape of `Version`, meaning
+its text form, Python values and the read-version token, is a separate
+open decision in the design. It can reuse this canonical CBOR as its byte
+form.
+
 The record schema follows the same shape:
 
-- `Child` gets `links=List(Link{parent, mode, capture})`. The scalar `mode`
-  and the flat `version` go away.
-- `Begin.version` and both `Merge` captures become graph encodings.
+- `Child` gets `links=List(Link{parent, mode, capture})`, where each
+  `capture` is a `CaptureGraph`. The scalar `mode` and the flat `version`
+  go away.
+- `Begin.version` and both `Merge` captures become `CaptureGraph`.
 - `Merge` gains the legacy no-source-evidence marker (§7).
 - Embedded flat captures need the same treatment where the design's audit
   list calls for it: `MapActivation.before`, `BindingSource.supplied_by`,
