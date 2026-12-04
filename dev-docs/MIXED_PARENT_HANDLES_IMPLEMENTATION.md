@@ -14,10 +14,21 @@ round-1 dispositions are in [the triage](MIXED_PARENT_HANDLES_IMPLEMENTATION-Tri
 and remediation plans for [round 1](MIXED_PARENT_HANDLES_IMPLEMENTATION-RemPlan.md)
 and [round 2](MIXED_PARENT_HANDLES_IMPLEMENTATION-RemPlan-2.md).
 
-The design leaves some questions open: branch selector spelling, exact-version
-equality and round trip, capture wire encoding and audit shape. For each one,
-this document names the owning repository and proposes a starting point. It
-settles none of them.
+The design already settles what a version means. A capture is a rooted,
+ordered graph of captured subviews. Two subviews are equivalent only with the
+same handle, local publication, ordered captured ancestry and visibility
+semantics. An explicit full-version open restores the named graph exactly
+(design: *Captures and read order*, and *Snapshots, history and projection*).
+
+What stays open is the public shape:
+- how core-py and C++ expose the graph as `Version`, and how it serializes
+  and reads back as text, Python values and the read-version token;
+- the branch selector syntax and its ambiguity fault;
+- the capture wire encoding;
+- the audit command or API.
+
+For each one, this document names the owning repository and proposes a
+starting point. It settles none of them.
 
 ## Verdict: no new member repository
 
@@ -108,12 +119,16 @@ and change its shape; do not add a parallel type.
   of one publication with different ancestry are distinct nodes.
 - **Validation.** Construction validates acyclicity, distinct direct parents
   per node, and that a COW edge's subtree is complete.
-- **Encoding proposal (open in the design).** Nodes in first-encounter
-  depth-first order, edges as node indices, with structural equality over
-  that encoding. One encoding could then serve the journal record, the
-  Python round trip and the read-version token. The design lists
-  exact-version equality and round trip as open. Settle them in the design
-  before slice 2 freezes the record encoding.
+- **Equality.** `Version` equality and hashing are the design's structural
+  subview equivalence. That is settled, not open.
+- **Encoding proposal (the public shape is open in the design).** Nodes in
+  first-encounter depth-first order, with edges as node indices. One
+  canonical encoding could then serve the journal record, the Python round
+  trip and the read-version token.
+- **Round trip.** Any serialized form must decode to the same graph, or be
+  refused.
+- **Timing.** Settle the public shape and the encoding in the design before
+  slice 2 freezes the record encoding.
 - **`layers()`.** It becomes the derived first-encounter precedence list of
   `LayerChange`, and can repeat a handle at different changes. Callers that
   need ancestry walk the graph.
