@@ -59,7 +59,7 @@ offline analysis tool.
 | Multi-link creation, historical open, projection, merge destination | gyldan-engine (`database.h`, `merge.h`, `transaction.h`) | Generalize from chain |
 | Replay topology validation | gyldan-engine (`replay.h`) | Generalize |
 | Committed-definition scan, structural binding check, strict assessment | gyldan-engine (`migration*.h`) | Extend the existing `copy_compatible` and structural fallback check |
-| Structural check of a prospective child at owner creation admission | gyldan-engine (owner-creation path in `database.h`), coordination from gyldan-shared | New check on the existing lifecycle boundary |
+| Structural check of a prospective child at owner creation admission | gyldan-engine (owner-creation path in `database.h`), coordination from gyldan-shared | Reuse the existing structural comparison at a new call site |
 | Migration on read across mixed provenance | gyldan-engine (`migration_read.h`, `migration_resolution.h`) | Provenance from source occurrence |
 | Header parent order is semantic, not UUID-sorted | gyldan-catalog (`header.h`, `inventory.h`) | Replace the `invalid_parent_order` check with a distinct-membership check |
 | Birth admission and publication fence across processes | gyldan-shared (`authority.h`, `publication_work.h`) | Compose existing unit leases |
@@ -185,6 +185,25 @@ applied as a publication invariant on child creation and on ordinary direct sche
 that today goes through the gate at `database.h` around line 2545 and skips
 the check. That closes the observed single-parent gap independently of
 mixed parents. It can land first.
+
+The child-creation check is not a new comparison. Today's
+`check_structural_fallback`
+([migration.h:505](../gyldan-engine/include/gyldan/engine/migration.h#L505))
+already compares a live child's bindings against each ancestor's whole
+effective schema (`target->graph`). That schema includes definitions the
+ancestor inherited through its own COW links. The walk stops after the
+first COW ancestor, which is the rule the design's birth check needs. What
+changes:
+
+- **New call site.** Run the comparison at owner creation admission, under
+  creation coordination, as well as at schema publication.
+- **Every live link.** Walk each of the prospective child's live links, not
+  one `layers()` chain.
+- **Every binding.** At birth, compare all of the child's effective
+  bindings, not only a migration's `changed_names`.
+
+Factor the per-ancestor comparison out of `check_structural_fallback` so
+publication and birth share one implementation.
 
 ### 6. Shared: coordination and recovery
 
