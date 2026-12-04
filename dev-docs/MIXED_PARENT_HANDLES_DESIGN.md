@@ -1,10 +1,14 @@
 # Native handles with mixed parent links
 
-**Status — Draft for design review, round 5.** Prospective target `main`,
-GyldanDB alpha. Release slot unassigned. This draft records proposed
-semantics and qualification for a future implementation decision. The
-round-4 dispositions are in [the triage](MIXED_PARENT_HANDLES-Triage-4.md)
-and [remediation plan](MIXED_PARENT_HANDLES-RemPlan-4.md).
+**Status — accepted at gyldan-wz `89c18b2` (design blob `808a946`)
+after [MIXED_PARENT_HANDLES-ReviewConsistency-5.md](MIXED_PARENT_HANDLES-ReviewConsistency-5.md)
+and [MIXED_PARENT_HANDLES-ReviewSafety-5.md](MIXED_PARENT_HANDLES-ReviewSafety-5.md)
+reported GO; this accepts the design as the basis for implementation
+planning only.** Prospective target `main`, GyldanDB alpha. Release slot
+unassigned. Five nonblocking P3 text findings from round 5 remain open for
+the first implementation-planning revision. The round-4 dispositions are in
+[the triage](MIXED_PARENT_HANDLES-Triage-4.md) and
+[remediation plan](MIXED_PARENT_HANDLES-RemPlan-4.md).
 
 ## Scope and contract
 
