@@ -42,7 +42,7 @@ members:
     path: gyldan-catalog
     source_id: src_gyldan_catalog
     source_kind: git
-    commit: 006c256a12771c791600989a469281354ffaaaf0
+    commit: ab67190a647ac982dc4aa973a2f81451e2c06372
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
@@ -87,7 +87,7 @@ members:
     path: gyldan-engine
     source_id: src_gyldan_engine
     source_kind: git
-    commit: 53901d62a03238bb02251edd756f87abb7d5b1b9
+    commit: f2f60e7b2d541867492fb74302d739a1e4619de9
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
@@ -186,7 +186,7 @@ members:
     path: gyldan-memory
     source_id: src_gyldan_memory
     source_kind: git
-    commit: 13085fcf308dfc1a213bddfdc36d5f7582015865
+    commit: 6c82b116c880b643f92472436249176a9ad2c72c
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
