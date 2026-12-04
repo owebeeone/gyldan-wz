@@ -21,8 +21,10 @@ format through that chain to the current reader.
 
 | Source | Target or outcome | Evidence |
 | --- | --- | --- |
-| Framing 1, records 1 | Framing 1, records 2. Preserve encoded history and seed map positions deterministically. | The local component tags from `gyldan-alpha-0.0.0` through `gyldan-alpha-0.0.2` share one record schema and framing version. A fixture from the previous writer verifies conversion and cold replay. |
-| Framing 1, records 2 | Open directly. A directory-wide upgrade carries these journals over in their current format. | Mixed-format and ordinary recovery tests. |
+| Framing 1, records 1 | Convert to records 4. Seed missing key positions deterministically, translate each captured chain, and mark converted merges. | Alpha 0.0.0–0.0.2 shared one schema. The records-1 fixtures include branch history, lifecycle and cold recovery. |
+| Framing 1, records 2 | Convert to records 4 with recorded map placements and the same chain and merge rules. | The records-2 fixture includes a subsequent map reinsertion and earlier fixed views. |
+| Framing 1, records 3 | Convert to records 4. Preserve byte strings, link modes, both merge captures, map activation bases, and stored migration attestations. | The records-3 fixture includes a selected merge, a masked root write, a migration receipt and a pre-existing structural conflict. |
+| Framing 1, records 4 | Copy the selected committed journal set into the destination in its current format. | Current and mixed-database upgrade tests. |
 | Unknown encoding or damaged input | Clear diagnostic. Leave the source and any existing destination intact. | Separate refusal tests. |
 
 ## Tool acceptance criteria
@@ -75,6 +77,23 @@ publication. Use real source fixtures to establish whether that extra
 representation is needed.
 
 Use the source version's rules to interpret historical migration receipts and other evidence whose digests depend on encoded inputs. Establish which identifiers and receipts remain valid and which need a version-tagged translation. The old journal bytes remain available as the source evidence for the upgrade.
+
+## Mixed parent handles
+
+The converter indexes committed child definitions across the database. Each
+legacy version becomes a linear capture graph with the original publication
+coordinates and edge modes. Each converted merge retains its recorded source
+and destination captures. Its marker withholds the source observation from
+causal ordering. Replay still requires the source revisions. This preserves
+the original nearest-layer winner and effective history, including in later
+views that incorporate those captures. Merges written after conversion use
+both observations.
+
+The upgrader rewrites schema anchors, binding and receipt source versions,
+and versions inside receipt evidence to canonical graph tokens. Schema,
+binding and receipt format identifiers move to v2. The stored topology, scan
+and assessment digests remain the original attestations. Ordinary recovery
+rebuilds all derived state from the destination journals.
 
 ## Qualification
 
