@@ -6,7 +6,7 @@ members:
     path: gyldan
     source_id: src_gyldan
     source_kind: git
-    commit: 9e7df7599dc57a5c23d31155f9f701811271bff2
+    commit: 5a2179e61c82041eabe9b2a8db3f230d8872e36b
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
@@ -231,7 +231,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: a2806eb16aad8d8c2ad4f71f7b3544d9c18e20d8
+    commit: ad2f2d053b7d7bb9fec9a36ec171c4e9205534fc
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
