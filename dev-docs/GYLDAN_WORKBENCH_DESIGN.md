@@ -18,6 +18,27 @@ loan status and return time, check the actual changes and validation results,
 commit the reviewed repair, and verify that the loan leaves the overdue results.
 The pinned inspection remains available as evidence of the original state.
 
+## Repository and release
+
+The Workbench and its related admin tools live in a separate repository,
+`gyldan-admin`, and are released on their own schedule, independent of Gyldan
+releases. The purpose is to keep GUI, web, and server dependencies (PySide6,
+React tooling, the admin service stack) out of Gyldan and its packages.
+
+- `gyldan-admin` depends on released Shared Python and Core Py packages through
+  their public APIs only. Gyldan packages take no dependency on
+  `gyldan-admin`.
+- Anything the tools need that the public APIs lack, such as a staged write-set
+  API, is proposed and released in Gyldan first. The admin tools do not reach
+  into private modules.
+- `gyldan-admin` declares the range of Gyldan releases it supports and
+  reports an unsupported provider or journal format clearly instead of
+  guessing. Its release notes state that range.
+- Source links in this document that point into other repositories describe
+  the APIs the tools build on, not a shared source tree.
+- This document stays in `gyldan-wz` as the design record until the
+  `gyldan-admin` repository carries its own design docs.
+
 ## Interface and deployment options
 
 Both options use Shared Python and Core Py for administration. Keep the catalog
