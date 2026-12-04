@@ -160,10 +160,16 @@ Use local change order for writes within one source handle. Across handles, a
 write follows another when its transaction's recorded starting capture includes
 an occurrence of the other's source at or beyond the other's change, or when
 the transitive closure of those observations and local change order proves the
-relationship. Use the recorded destination base for a merge publication.
-Compare raw change numbers only within their source handle. The absence of a
-write from a frozen capture supplies no causal evidence. A captured coordinate
-can witness an earlier write even when another branch masked its value.
+relationship. Before publishing a merge, observe its exact source capture and
+its destination base. Both recorded observations establish
+causal predecessors of the merge publication. Its destination base alone
+defines the destination's pre-merge visible ancestry. The source capture
+supplies ordering evidence while eligibility still comes from the receiving
+capture. Compare raw change numbers only within their source handle. The
+absence of a write from a frozen capture supplies no causal evidence. A
+captured coordinate can witness an earlier write even when another branch
+masked its value. [Engine merge capture](../gyldan-engine/include/gyldan/engine/database.h#L3982),
+[Recorded merge captures](../gyldan-engine/include/gyldan/engine/database.h#L4162).
 
 Determine the causally maximal eligible writes for the slot as a set. If one
 remains, use it. If several remain unordered, take the first in depth-first
@@ -248,6 +254,24 @@ both paths to `B`. Its cutoff excludes `R@20`. The `A` branch admits
 `B@8`, even though depth-first precedence reaches `B` first. Projecting
 `B@8` from either path still gives `rate = 10` and `label = 'B'`.
 
+### Worked example of merge source evidence
+
+Use relative labels for the relevant publications after setup. The root's
+initial state `R@0` has the record and its properties `x` and `z`. `B`
+freezes `R@0`, then writes `x = 1` and `z = 1` at `B@1`. `D` pins
+`B@1` through its first link and follows `R` through its second. The
+earlier fixed capture of `D` at this point sees `x = 1`.
+
+A selected merge observes `B@1` and destination base `R@0` and copies only
+`z` to `R@1`. Later, `R@2` writes `x = 3`. A fresh capture of `D`
+admits both `B@1` and `R@2`. The recorded source observation places
+`B@1` before `R@1`, and root-local order places `R@1` before `R@2`.
+Thus `x = 3` wins despite `B`'s first-link precedence. The merge carries
+that causal evidence even though `x` was outside its selection. The earlier
+fixed capture still sees `x = 1`. Effective history uses the same evidence
+and treats `R@1` as an ordering step without a change to `x`. This is the
+selected-merge counterexample from Consistency P2-2 on `7943d61`.
+
 ### Worked example of migration on read
 
 `A` publishes version 1 of the `Reading` concept. `B` freezes `A` at that
@@ -302,6 +326,135 @@ falls outside the alpha record-local guarantee. Require explicit supported
 repair, such as resolving the input in application code and committing the
 chosen values onto the subject record before assessment. [Alpha converter scope](../gyldan-docs/docs/reference/migrations.md#L259).
 
+### Strict migration approval across live views
+
+Default new migration proposals to `validator_policy="require_repair"`.
+Today's default is `retain_existing`. Under this proposal,
+`retain_existing` remains available during deprecation as an explicit
+deprecated opt-in. Its existing rules for retaining invalid stored values
+continue to apply when selected. New assignments must pass validation and
+required conversions must succeed under either policy. The migration policy
+change has no assigned release slot or removal date for the opt-in.
+[Current public policy](../gyldan-docs/docs/reference/migrations.md#L110),
+[current Python default](../gyldan-python/src/gyldan/migrations.py#L1062).
+
+**Discovery.** Scan the authoritative catalog of committed handle definitions
+in the database, checking each definition against its owner publication. Use
+the definitions' actual ordered links, modes, and captures to derive the
+potentially affected live views, including secondary and transitive links.
+A birth becomes eligible as a participant only when its owner publication
+commits. Owners behind frozen links can still publish children with secondary
+overlay links, so their committed definitions are evidence for the catalog
+scan. If owner evidence is unavailable, report incomplete coverage rather
+than assuming a candidate birth was uncommitted. Derive the affected set from
+this scan, without a maintained dependency index. Follow propagation from the
+publisher through live overlay links. A COW link stops propagation along that
+path. Include a receiver if another live path changes its effective schema.
+Apply the ordered capture and schema rules to determine what changes in each
+receiver. Public child listings continue to use the owner registry.
+
+**Read-only assessment.** Pin a committed capture of each distinct affected
+live view and derive its prospective schema. Read each potentially affected
+record in each such view under its exact recorded source schema. Validate
+compatible records as they stand. When conversion is required, resolve an
+applicable approved exact path and run the converter as a detached trial.
+Validate its output under the prospective receiver schema. The trial reads
+committed inputs and changes only its detached candidate. Assessment opens no
+write transactions and publishes no edits, receipts, or participant state.
+Bind the assessment to the coherent discovery result, proposal, policy and
+exact pins. An eligible strict report requires complete coverage and zero
+blocking failures, including invalid stored values under the prospective
+schema. Under either policy, report and refuse approval for inaccessible
+required evidence, incomplete coverage, a missing required path, a failed
+conversion or an invalid new value. This decision expands assessment across
+live views. Converters still use only the subject record and its schema. A proof for
+arbitrary external records would require its own dependency and input contract.
+[Core assessment and detached trial](../gyldan-core/dev-docs/REQUIREMENTS.md#L601),
+[Alpha converter scope](../gyldan-docs/docs/reference/migrations.md#L259).
+
+**Publication.** In the publisher's writable attempt, repeat the committed
+definition scan and revalidate the exact affected set, ordered links and
+modes, record and schema pins, and the completed assessment. Refuse a stale
+approval or a scan whose coverage can no longer be established. Reuse the
+existing deterministic writer reservation and pin recheck for the units
+those protocols protect. The fenced set must cover the publisher, affected
+receivers, and any live dependencies whose commits can change the affected
+set, schema selection or record evidence, including currently shadowed
+branches if they can become relevant. A changed affected set or required pin
+invalidates the submitted approval and requires a new assessment.
+
+Keep publication coordination in force from the final recheck through the
+single publisher commit. Child creation must share that coordination before
+publishing its owner record if the new handle can join the affected live set.
+For example, birth admission can reuse per-unit authority by reserving the
+owner and the ancestors reached by overlay-only paths through every live
+direct link until the owner publishes. This includes secondary links, so a
+birth owned elsewhere still contends with the protected live ancestor. Shared
+coordination must work across processes. A birth committed before the final
+recheck is included in the scan. A competing birth or change that cannot be
+included waits or fails admission until the publication boundary is resolved.
+Revalidate admission against the current committed view when it can proceed.
+The migration's schema change and approval metadata publish in the publisher's
+own commit. Successful conversions triggered by later live reads can still
+stage separately in their receiving transactions.
+[Current writer reservation and recheck](../gyldan-engine/include/gyldan/engine/database.h#L3157),
+[Shared per-unit writer authority](../gyldan-shared/include/gyldan/shared/authority.h#L275).
+
+**Example.** `A` and `P` are siblings, and `C` has `P` as its owner and
+a secondary overlay link to `A`. `C` follows `A`'s v1 `Reading`
+definition, which accepts any integer `quality`. `A`'s record has
+`duration_seconds = 2, quality = 1`. `C`'s record has
+`duration_seconds = 3, quality = -1`. The v2 proposal converts seconds to
+milliseconds and adds `quality >= 0`. The converter maps both durations and
+leaves `quality` as stored. The definition scan finds `C` through its
+live link to `A` even though `P` owns it. `C`'s prospective record
+fails strict validation, so the report identifies `C` and its record, and
+`A` cannot use that report to publish v2. An equivalent receiver with only
+a frozen path to `A` keeps v1.
+
+### Recoverable schema changes
+
+1. **Inspect a failed assessment.** A failed detached check leaves the old
+   committed schema readable and yields no eligible token. For each issue,
+   report the affected view and exact captured version, record and concept,
+   property or key, migration step, and blocking status, as applicable.
+   Identify the failed condition or invalid converter output and include
+   the converter exception when available. An incomplete scan reports what
+   evidence is missing. [Core report fields](../gyldan-core/include/gyldan/core/migration.h#L224),
+   [Assessment and eligibility contract](MIGRATION_CONTRACT.md#L511).
+2. **Repair, reassess, then publish.** Repair records in authorized ordinary
+   transactions on the affected handles, or revise the record-local converter
+   or schema proposal. Run a fresh complete strict assessment as a read-only
+   operation. Keep repairs explicit and outside assessment callbacks. Stage
+   the eligible proposal in a dedicated publisher write transaction so a
+   validation or final publication-seal refusal discards only the proposed
+   change. The Engine checks the publication seal before applying writes and
+   rolls back pre-write commit preparation failures. Roll back an attempt
+   that is still open after a staging refusal. Stale or incomplete evidence
+   requires a fresh assessment before any new attempt. Retry only as an
+   explicit operation after that check. [Final seal check](../gyldan-engine/include/gyldan/engine/database.h#L1439),
+   [Pre-write rollback](../gyldan-engine/include/gyldan/engine/database.h#L1538).
+3. **Stage large cutovers.** When the provider can prove compatibility, publish
+   an intermediate schema that keeps existing interpretations valid, such as
+   adding a previously unused optional field. Backfill explicitly in resumable
+   batches on the appropriate handles. Each successful batch has its own
+   durable commit. Resume from the committed batches if a later batch fails.
+   Use a fresh complete strict assessment for the final cutover. Earlier
+   committed batches remain durable independently of the cutover outcome.
+   [Compatible schema additions](MIGRATION_CONTRACT.md#L1027).
+4. **Resolve uncertain publication before retrying.** Retain the publisher
+   unit UUID and original attempt UUID. Reopen the same database in a fresh
+   session and call `transaction_outcome(publisher_uuid, attempt_uuid)` for
+   that exact attempt. For `committed`, continue from the published schema.
+   For `not_committed`, perform a fresh assessment before a new attempt.
+   For `unknown` or a lookup refusal that leaves the outcome unresolved,
+   stop with the original attempt identity. Treat missing outcome evidence as
+   unresolved. A later lazy conversion rollback
+   discards only that receiver's pending conversion. The schema already
+   proven published remains committed. [Shared uncertain outcome contract](../gyldan-shared/dev-docs/REQUIREMENTS.md#L290),
+   [Shared outcome lookup](../gyldan-shared-py/src/gyldan_shared/provider.py#L158),
+   [Receiver rollback](MIGRATION_CONTRACT.md#L749).
+
 ## Snapshots, history and projection
 
 A fixed view retains its exact captured graph. A snapshot of an active
@@ -353,10 +506,12 @@ capture without introducing a reopenable version of the not-yet-created
 receiver. Later ancestor commits cannot move an established frozen cut.
 
 Within an interval between recorded anchors, merge the eligible source change
-lists into a deterministic temporal sequence. Follow each handle's local
-change order and the cross-handle before-relationships evidenced by persisted
-transaction captures, including transitive relationships. When independent
-source changes are ready, choose the one with the earliest depth-first path
+lists into a deterministic temporal sequence. Follow each handle's local change
+order and the cross-handle before-relationships evidenced by persisted
+captures, including both observations of a merge and their transitive effects.
+A merge source can order eligible events without adding events from outside
+the receiver's capture. When independent source changes are ready, choose
+the one with the earliest depth-first path
 that can advance under the current anchors and bounds. A source change
 advances only the subview frontiers that admit it. If another frontier reaches
 that change at a later anchor, reuse the consumed event at that frontier
@@ -395,11 +550,17 @@ and no-change rules. A full merge takes child-local effects. A selected merge
 resolves the named slots from the captured source view under the existing
 selection rules. Publish only to the destination. The operation leaves
 the source's topology and COW birth pins intact. A later source capture may
-see the write through live ancestry under the usual precedence rules. Record
-the exact source and destination captures and the explicit IDs. Account for
-live branches in merge and migration writer selection, including where the
-same unit occurs through a frozen path and a live path. Acquire a unit's
-authority once, in a deterministic lock order independent of read precedence.
+see the write through live ancestry under the usual precedence rules. Use
+the Merge record's existing separate source and destination fields and
+explicit IDs. The destination base supplies the destination's pre-merge
+ancestry. Retain the source as ordering evidence, with no new live parent or
+additional eligible data on the destination. Apply only the selection's
+logged effects, including its required dependency closure. Live reads,
+effective history and replay use both captures for the same causal rule.
+Broader merge repair remains separate. Account for live branches in merge and
+migration writer selection, including where the same unit occurs through a
+frozen path and a live path. Acquire a unit's authority once, in a deterministic
+lock order independent of read precedence.
 
 The first direct parent is the lifecycle and naming owner. Its journal records
 creation, and its registry alone lists the child and assigns it a position in
@@ -457,9 +618,11 @@ listing, those creations have separate registries and creation orders.
   order, parent membership, matching modes, immutable COW subtrees, admissible
   revisions, and merge destination membership. Admit independent occurrences of
   the same handle at different revisions. Refuse missing or malformed dependencies
-  before exposing dependent state. Recover the captured content from recorded
-  publications even if today's overlay heads are newer. Preserve referenced
-  revisions wherever retention or pruning can otherwise discard them.
+  before exposing dependent state. For merge replay, resolve both captures
+  from their separate fields and preserve both causal observations. Apply the
+  logged effects over the destination base. Recover captured content from
+  recorded publications even if today's overlay heads are newer. Preserve
+  referenced revisions wherever retention or pruning can otherwise discard them.
 - Evaluate the journal protocol revision after specifying the encoding and its
   decoder invariants. A changed journal format requires a tested conversion
   path from every shipped format, including alpha formats and earlier major
@@ -544,6 +707,56 @@ listing, those creations have separate registries and creation orders.
   provenance or competing conversion evidence, and exercise an incompatible
   target selection. Verify point reads and query evaluation report an explicit
   refusal and publish no converted state.
+
+### Strict migration approval qualification
+
+- After cold reopen, assess the `A`, `P`, `C` example with an omitted
+  policy and with explicit `require_repair`. Both must report the same
+  blocking `C` record and leave `A` at v1. Verify that `A`'s public
+  child list omits `C`, that the assessment opens no participant writers,
+  and that an otherwise equivalent COW-only receiver retains v1. Include
+  a transitive live path and a receiver with both frozen and live paths.
+- Repeat with explicit deprecated `retain_existing`. Verify the existing
+  retention behavior for the unchanged invalid value while a failed required
+  conversion or invalid new assignment still blocks approval. Exercise
+  missing conversion evidence and incomplete catalog coverage under both
+  policies.
+- With two sessions, admit a new receiver through a secondary overlay or
+  change an assessed receiver after assessment and before publication.
+  Verify recheck rejects the stale approval. Force the same attempts after
+  the final recheck but before commit and verify that admission coordination
+  prevents either from publishing past that boundary unassessed.
+
+### Merge-source ordering qualification
+
+- Run the [selected-merge example](#worked-example-of-merge-source-evidence).
+  Verify `x = 1` in the earlier fixed `D` capture and after `R@1`,
+  `x = 3` in the later live capture, and no write to `x` in the merge.
+  In direct native lookup and effective history, verify that `R@2` wins
+  through the recorded source observation and root-local order. Repeat
+  lookup and history after reopening and journal-only replay, including
+  reading the exact earlier capture.
+
+### Schema-change recovery qualification
+
+- Use the strict approval fixture where `C` follows `A` through a
+  secondary live link. Verify the report identifies `C`'s captured version,
+  record and blocking condition, supplies no eligible token, and leaves v1
+  readable. Repair `C` in an explicit ordinary transaction. Run a fresh
+  complete strict assessment and publish using a separate transaction on
+  `A`. Inject a validation or publication-seal failure before writes in
+  one attempt, verify the old schema and earlier repair remain committed,
+  then reassess before publishing successfully.
+- Admit or change a secondary live receiver after assessment and verify the
+  stale approval leaves the old schema in effect until a new complete
+  assessment succeeds. After a successful publication, stage and roll back
+  a lazy conversion and verify that only the receiver's pending effects
+  disappear.
+- Exercise loss of the publisher's commit result and resolve the original
+  unit and attempt in a fresh session. Verify that a proven noncommit
+  permits a new attempt only after reassessment, an unknown outcome leaves
+  the workflow stopped, and a confirmed commit resumes from the published
+  schema without publishing again.
 
 ## Open decisions
 
