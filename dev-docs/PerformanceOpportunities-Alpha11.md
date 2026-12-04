@@ -1,6 +1,6 @@
 # GyldanDB Performance Improvement Plan — Precursor Specification (Post-Alpha 11)
 
-**Status:** Precursor design specification for implementation planning (read-only audit; no code changes applied).
+**Status:** Phases A, B, C, and D-4a implemented, benchmarked, and pushed on `main`; Phase E (#6a/#6b) and follow-ups remaining. See [`PerformanceWorkStatus-003-PhaseABC.md`](PerformanceWorkStatus-003-PhaseABC.md) for measured results and newly discovered items.
 **Target branch:** `main`
 **Release line and level:** GyldanDB alpha (per workspace release compatibility policy in [`AGENTS.md`](../AGENTS.md)).
 **Date:** 2026-12-03
@@ -392,13 +392,27 @@ In [`gyldan-engine/include/gyldan/engine/transaction.h:628-661`](../gyldan-engin
 
 ## 4. Recommended Implementation & Qualification Sequence
 
-| Phase | Workstreams | Why This Order | Qualification Gate |
-| :--- | :--- | :--- | :--- |
-| **Phase A** | **#1** (journal `add_batch`) + **#5** (`Transaction::create` guard) | ~50 lines total across 2 repos; zero API/format risk; immediate measurable staging drop | `gyldan-journal` + `gyldan-engine` unit tests (Debug/Release) + paired 1k-insert Windows Release benchmark |
-| **Phase B** | **#3** (batched `Index::instance` + `intern_batch`) | Largest remaining C++ commit win (~35–50% commit CPU) | `gyldan-bplus-tree`, `gyldan-engine`, `gyldan-shared` suites (4 MiB capacity-retry + mismatch tests) + paired benchmark |
-| **Phase C** | **#2** (`Transaction` validation cache) | Cleans up remaining C++ staging CPU; compounds strongly on wide schemas | `gyldan-engine` schema/migration/rollback suites + paired benchmark |
-| **Phase D** | **#4a** or **#4b** (policy decision on `Checking::unchecked` vs. surviving `AddressIndex` + view memo) | Decide policy first so effort isn't duplicated between 4a and 4b | `gyldan-object-table`, `gyldan-generations`, `gyldan-mapped`, `gyldan-shared` fault-injection suites + `r6`-style profile |
-| **Phase E** | **#6a** (`create_many`) + **#6b** (chunked scan cursor) | Highest Python-level payoff once C++ engine floor is lowered | Full `gyldan-python` + `gyldan-shared-py` suites + paired LMDB benchmark (writes + warm scans) |
+| Phase | Workstreams | Status (`main`) | Why This Order | Qualification Gate |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase A** | **#1** (journal `add_batch`) + **#5** (`Transaction::create` guard) | **Done** (`2fc097d`, `b34c9cb`, lock `b319470`; **−6.82%** bulk paired) | ~50 lines total across 2 repos; zero API/format risk; immediate measurable staging drop | `gyldan-journal` + `gyldan-engine` unit tests (Debug/Release) + paired 1k-insert Windows Release benchmark |
+| **Phase B** | **#3** (batched `Index::instance` + `intern_batch`) | **Done** (`06cf68f`, `c53b974`, `92c7a78`, lock `99c9fe8`; **−10.45%** bulk paired, commit **−27.7%**) | Largest remaining C++ commit win (~35–50% commit CPU) | `gyldan-bplus-tree`, `gyldan-engine`, `gyldan-shared` suites (4 MiB capacity-retry + mismatch tests) + paired benchmark |
+| **Phase C** | **#2** (`Transaction` validation via `ReadIndex::DerivedSet` Option B + `try_concept_of`) | **Done** (`def109d`, lock `7d416ff`; **−18.85%** bulk paired, **−18.25%** separate paired) | Cleans up remaining C++ staging CPU and stays warm across separate commits (+74 net lines) | `gyldan-engine` + `gyldan-shared` + `gyldan-shared-py` suites + paired benchmark |
+| **Phase D** | **#4a** (`Checking::unchecked` in Release) or **#4b** (surviving `AddressIndex` + view memo) | **#4a Done** (`302a533`, lock `d1b96cf`; **−11.10%** bulk, **−10.24%** separate); **#4b Optional** | Decide policy first so effort isn't duplicated between 4a and 4b | `gyldan-object-table`, `gyldan-generations`, `gyldan-mapped`, `gyldan-shared` fault-injection suites + `r6`-style profile |
+| **Phase E** | **#6a** (`create_many`) + **#6b** (chunked scan cursor) | **Next** | Highest Python-level payoff once C++ engine floor is lowered (`297.41 → 183.33 ms`, `−38.4%`) | Full `gyldan-python` + `gyldan-shared-py` suites + paired LMDB benchmark (writes + warm scans) |
+
+---
+
+## 5. Newly Discovered Items & Tooling Issues (Added Post-Phase C)
+
+Full measurements, phase-by-phase medians, and analysis are recorded in [`PerformanceWorkStatus-003-PhaseABC.md`](PerformanceWorkStatus-003-PhaseABC.md):
+
+1. **Per-`create()` `KeyError` exception overhead *(Fixed in Phase C `def109d`)*:** `Transaction::create` previously threw and caught `core::KeyError` on every new-instance creation; replaced with `SchemaReader::try_concept_of`.
+2. **Zero-copy `DerivedSet` entries *(Definitions fixed in Phase C; `ancestry_` open)*:** `DerivedSet::definitions_` now stores `std::shared_ptr<const std::vector<PropertyDefinition>>`. Applying the same `shared_ptr` wrapper to `DerivedSet::ancestry_` (~10 lines) will avoid copying ancestor vectors on `concept_is_a` during reference-property writes.
+3. **Compiled `validator::Rule` caching *(Open)*:** Properties with JSON `validator` rules still parse `Rule::from_json` per write (`schema.h:312`); caching a pre-parsed `validator::Rule` alongside `PropertyDefinition` removes JSON/regex parsing on validated schemas.
+4. **Separate-commit `begin` overhead (`361.74 ms` across 1,000 commits) *(Open)*:** With Phase C cutting separate-commit `stage` from `742.66 → 259.08 ms`, `begin` (`361.74 ms`) now exceeds `stage`; addressed by scanning the catalog once per open / reusing writer context state ([`STORAGE_EFFICIENCY_STUDY.md`](STORAGE_EFFICIENCY_STUDY.md)).
+5. **`gyldan-shared-py` test-suite & build inner-loop bottlenecks *(Open tooling issue)*:**
+   - `installed-shared-python` spends ~2 min force-reinstalling 14 wheels via `pip` (`shared_py_test_wheels.vcxproj`) even when only `_native.pyd` changed, plus ~3 min running `pytest` single-process. Decoupling wheel provisioning and running 4 parallel `pytest` workers (matching [`AGENTS.md`](../AGENTS.md)) will cut 5 min to ~30–40 s.
+   - `gyldan-shared-py/native/module.cpp` compiles all template instantiations in a single translation unit (~15–20 s single-core); splitting TUs or adding a PCH will accelerate incremental builds.
 
 ### Measurement Protocol
 
