@@ -349,15 +349,19 @@ scan. If owner evidence is unavailable, report incomplete coverage rather
 than assuming a candidate birth was uncommitted. Derive the affected set from
 this scan, without a maintained dependency index. Follow propagation from the
 publisher through live overlay links. A COW link stops propagation along that
-path. Include a receiver if another live path changes its effective schema.
-Apply the ordered capture and schema rules to determine what changes in each
-receiver. Public child listings continue to use the owner registry.
+path. Continue through all live descendants, including receivers owned
+elsewhere, and include a receiver reachable by an alternative live path.
+Apply the ordered capture and schema rules to determine which views need
+record validation and which bindings need the independent
+[structural check](#structural-live-binding-compatibility). Public child
+listings continue to use the owner registry.
 
 **Read-only assessment.** Pin a committed capture of each distinct affected
-live view and derive its prospective schema. Read each potentially affected
-record in each such view under its exact recorded source schema. Validate
-compatible records as they stand. When conversion is required, resolve an
-applicable approved exact path and run the converter as a detached trial.
+live view and derive its prospective schema. In each view whose effective
+schema can affect its values, read each potentially affected record under its
+exact recorded source schema. Validate compatible records as they stand.
+When conversion is required, resolve an applicable approved exact path and
+run the converter as a detached trial.
 Validate its output under the prospective receiver schema. The trial reads
 committed inputs and changes only its detached candidate. Assessment opens no
 write transactions and publishes no edits, receipts, or participant state.
@@ -374,8 +378,9 @@ arbitrary external records would require its own dependency and input contract.
 
 **Publication.** In the publisher's writable attempt, repeat the committed
 definition scan and revalidate the exact affected set, ordered links and
-modes, record and schema pins, and the completed assessment. Refuse a stale
-approval or a scan whose coverage can no longer be established. Reuse the
+modes, record and schema pins, the structural bindings, and the completed
+assessment. Refuse a stale approval or a scan whose coverage can no longer
+be established. Reuse the
 existing deterministic writer reservation and pin recheck for the units
 those protocols protect. The fenced set must cover the publisher, affected
 receivers, and any live dependencies whose commits can change the affected
@@ -411,6 +416,68 @@ live link to `A` even though `P` owns it. `C`'s prospective record
 fails strict validation, so the report identifies `C` and its record, and
 `A` cannot use that report to publish v2. An equivalent receiver with only
 a frozen path to `A` keeps v1.
+
+### Structural live binding compatibility
+
+Check prospective bindings independently of strict record validation. From
+the committed-definition scan, follow every live link that could carry an
+ordinary future parent write for the changed property or slot. Compare the
+prospective ancestor and receiver bindings for each affected effective
+concept and derived concept. Check all reachable receivers along those
+routes, including through secondary links and through children,
+grandchildren and further descendants owned elsewhere. A frozen COW link
+stops a route, while an alternative live route can still reach the same
+receiver. Share equivalent captured subviews and reuse checks with the same
+schema and reachability context, retaining link provenance without expanding
+every ancestry path. The structural check uses schema metadata alone and
+shares the committed-definition scan.
+
+Refuse a proposal that introduces competing incompatible bindings for the
+same property or slot of the effective concept. A receiver's winning
+definition can stay unchanged while a new ancestor definition becomes a
+live fallback. Include that receiver even when the slot is unset, locally
+masked or tombstoned. A current value is unnecessary to prove the conflict.
+Property names identify candidates within the effective concept and slot
+scope. An identical name in an unrelated concept supplies no conflict.
+
+Use the existing conservative `copy_compatible` rule to compare competing
+bindings. Both must have the same definition UUID, name, value type,
+collection shape, element and value types, and reference target as
+applicable. Independently created definition UUIDs conflict even when both
+bindings use the same numeric representation. Equal present values also
+supply no proof of binding compatibility. Required properties, defaults and
+validator behavior remain part of their existing validation rules.
+[Binding compatibility predicate](../gyldan-engine/include/gyldan/engine/migration.h#L71),
+[Existing structural fallback check](../gyldan-engine/include/gyldan/engine/migration.h#L505),
+[Migration contract](MIGRATION_CONTRACT.md#L968).
+
+Make this a publication invariant for ordinary direct schema commits,
+explicit migrations and schema-changing merges, including definitions
+without a migration head. Apply it under both `require_repair` and the
+deprecated explicit `retain_existing` option. The latter applies to
+retaining invalid stored values under its legacy rules and supplies no
+exception for incompatible live bindings. Recheck the current publications
+and topology under the admission and publication coordination above, through
+the publisher's durable commit, so a newly admitted or changed live receiver
+cannot escape the check. Refuse before publication on a conflict or
+incomplete evidence. For `migration_conflict`, report the affected receiver
+and ancestor, the live path, the concept and property or slot, and both
+definition identities and representations. Keep the old schema, versions,
+ownership and historical captures intact. A coherent schema proposal or
+explicit repair can resolve a conflict before a fresh attempt. Merges
+receive the same refusal while the structural conflict persists.
+
+**Observed single-parent gap.** In the no-head ordinary-edit case, `A@2`
+has the concept and a record without `sample`. At `C@1`, an overlay of
+`A` whose base pins `A@2`, `C` defines optional text `sample` and
+leaves the slot unset. The current ordinary-edit path allowed `A@3` to add
+optional numeric `sample`. After a later valid write on `A`, a fresh
+`C` read returned numeric `7` through its live fallback while `C` still
+declared text. The proposed guard refuses the attempt to publish `A@3`,
+before any value write. The current guarded-migration test already refuses
+incompatible empty scalar and keyed fallback.
+[Current ordinary-edit gate](../gyldan-engine/include/gyldan/engine/database.h#L2545),
+[Guarded empty-fallback test](../gyldan-engine/tests/migration_test.cpp#L299).
 
 ### Recoverable schema changes
 
@@ -623,6 +690,27 @@ listing, those creations have separate registries and creation orders.
   logged effects over the destination base. Recover captured content from
   recorded publications even if today's overlay heads are newer. Preserve
   referenced revisions wherever retention or pruning can otherwise discard them.
+- The exhaustive live-descendant structural scan applies at publication
+  admission. Normal journal replay applies the logged committed effects and
+  verifies record integrity, required captured revisions, provenance and
+  declared dependencies, and the topology needed for replay. Replay does not
+  repeat approval against current child discovery or today's live views,
+  scan receivers outside the recorded dependencies merely because the change
+  contains schema records, or rerun converters for committed results. Replay
+  of older history has the same recorded-evidence boundary. The publication
+  rule adds no retroactive scan. [Core replay contract](../gyldan-core/dev-docs/REQUIREMENTS.md#L693),
+  [Committed migration replay](MIGRATION_CONTRACT.md#L1020).
+- Offer an explicit read-only structural compatibility audit during recovery,
+  once the selected reconstructed views are readable, or after recovery. The
+  audit uses the exhaustive committed-definition scan over its declared scope
+  and pinned captures. Report that scope and the captures checked, together
+  with any live binding conflicts or missing evidence. A scoped rebuild that
+  lacks required receiver evidence yields an incomplete audit for that scope.
+  An exhaustive historical result requires the corresponding historical
+  definitions and receiver captures. Audit findings are separate from the
+  replay result. The audit leaves committed events and their replayed state
+  intact, and a diagnostic conflict does not turn an earlier publication into
+  a refusal. The command or API shape remains open.
 - Evaluate the journal protocol revision after specifying the encoding and its
   decoder invariants. A changed journal format requires a tested conversion
   path from every shipped format, including alpha formats and earlier major
@@ -726,6 +814,39 @@ listing, those creations have separate registries and creation orders.
   Verify recheck rejects the stale approval. Force the same attempts after
   the final recheck but before commit and verify that admission coordination
   prevents either from publishing past that boundary unassessed.
+
+### Structural live binding qualification
+
+- Start from the single-parent no-head fixture with `A@2` and `C@1`.
+  Attempt the numeric `sample` definition on `A` as an ordinary direct
+  edit. Verify refusal before `A@3` or a data write, retention of both
+  committed versions, and a diagnostic naming the path and conflicting
+  bindings. Repeat with a secondary live receiver owned elsewhere and a
+  transitive live receiver. Include an affected derived concept, an empty
+  scalar slot, and a keyed field with empty, locally masked or tombstoned
+  slots. The winning receiver definitions remain unchanged in these cases.
+- For the same effective field, compare independently created numeric
+  definitions and verify refusal on distinct UUIDs. Verify a compatible
+  shared definition is a positive control, and same-named fields in
+  unrelated concepts do not conflict. Test a frozen-only path and a
+  receiver with both a frozen path and an alternative live path. Check
+  that equivalent captures share work while different bindings and cutoffs
+  stay distinct.
+- Exercise the structural refusal for ordinary direct edit, explicit
+  migration under both policies, and schema-changing merge. Verify there
+  is no partial publication and previous captures still read their old
+  schemas. Race the final recheck with secondary-link admission or a change
+  to a transitive receiver. Verify that coordination includes the new
+  evidence or refuses publication.
+- Rebuild a committed schema publication from the journal with unrelated or
+  newer receiver state outside its recorded dependencies. Verify replay
+  restores the logged committed state and retained captures without another
+  live-descendant scan or converter call, and still refuses a missing
+  required captured revision.
+- Explicitly request the audit with a complete reconstructed catalog and a
+  historical live binding conflict. Verify that it reports the conflict and
+  inspected captures without changing the replayed state. Repeat with a
+  scoped rebuild missing receiver evidence and verify an incomplete audit.
 
 ### Merge-source ordering qualification
 
