@@ -1,7 +1,11 @@
 # Mixed parent handles: implementation architecture
 
-**Status — Implementation architecture, revised after review rounds 1
-and 2, 4 December 2026.** It is the companion to [the design](MIXED_PARENT_HANDLES_DESIGN.md),
+**Status — accepted at gyldan-wz `46aac9c` (blob `f0cf07e`) after
+[ReviewConsistency-3](MIXED_PARENT_HANDLES_IMPLEMENTATION-ReviewConsistency-3.md)
+and [ReviewSafety-3](MIXED_PARENT_HANDLES_IMPLEMENTATION-ReviewSafety-3.md)
+reported GO; this accepts the repository mapping and landing sequence as the
+basis for implementation only, 4 December 2026.** One nonblocking P3 is open
+(R3-P3-1: move the converted-conflict gate case from slice 4 to slice 5). It is the companion to [the design](MIXED_PARENT_HANDLES_DESIGN.md),
 which was accepted at `89c18b2` and corrected in text at `64f6ac7`. The
 target is `main`, GyldanDB alpha, and no release slot is assigned. The
 round-1 dispositions are in [the triage](MIXED_PARENT_HANDLES_IMPLEMENTATION-Triage.md)
