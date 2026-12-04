@@ -25,10 +25,12 @@ encoding, the branch selector syntax with its ambiguity fault, and the audit
 command or API. For each one, this document names the owning repository and
 proposes a starting point.
 
-The operator has since chosen three of those starting points (§1):
+The operator has since chosen these starting points (§1):
 - the encoding;
 - the public `Version` shape;
-- the branch selector syntax and its faults.
+- the branch selector syntax and its faults;
+- the per-field decisions for stored captures, including the text encoding
+  of migration metadata.
 
 Record them in the design's open-decisions list before slice 2 freezes the
 record encoding. Still open: the `Version` method names and the audit
@@ -235,10 +237,99 @@ The record schema follows the same shape:
   go away.
 - `Begin.version` and both `Merge` captures become `CaptureGraph`.
 - `Merge` gains the legacy no-source-evidence marker (§7).
-- Embedded flat captures need the same treatment where the design's audit
-  list calls for it: `MapActivation.before`, `BindingSource.supplied_by`,
-  restore boundaries, migration receipts and capture fingerprints. Decide
-  each one individually, because some name a single layer and stay `Layer`.
+- Embedded flat captures are decided field by field below.
+
+#### Per-field decisions for stored captures
+
+A field-by-field audit of every stored capture produced these decisions.
+Each call was checked by a second reviewer. The operator approved them on
+5 December 2026.
+
+**The rule.** A field becomes a `CaptureGraph` when it records a whole
+view: everything a handle could see at a moment, with its ancestry. A field
+stays a single `Layer` (handle and change) when it names one publication or
+one write. A write keeps its identity whichever path reaches it, so it needs
+no path.
+
+**Journal record fields** (`records.taut.py`, converted by the upgrade tool):
+
+| Field | Decision | Notes |
+| --- | --- | --- |
+| `Child` creation capture | `CaptureGraph`, one per link | `Child.links[].capture`. Parents are derived from the links. |
+| `Begin.version` | `CaptureGraph` | |
+| `Merge.source_version`, `Merge.destination_version` | `CaptureGraph` | |
+| `MapActivation.before` | `CaptureGraph` | The whole view a map's key order was planned against. Readers rebuild that view from it, and a flat list cannot be rebuilt at a join. Checks that today find coordinates in `before` by handle UUID instead use the graph-local highest change per handle. They also require exactly one owner occurrence, at `owner.change - 1`. The converter writes a linear graph whose modes come from the `Child` records. |
+| `MapActivation.owner` | `Layer` | The receiver at its own commit. |
+| `BindingSource.supplied_by` | `Layer` | Names the write, as `(handle, run_start)`, that supplied a schema binding. Lookups choose the admitting occurrence. |
+| `CommitBody` fields | Unchanged | |
+
+**Migration metadata text slots.** These captures are not TAUT fields. They
+are JSON text, `[[handle, change], ...]` from `encoding::version`
+(`migration_encoding.h`), stored inside ordinary data writes in the journal.
+The record version bump does not reach them, so the converter rewrites them
+explicitly (§7).
+
+| Slot | Decision | Format change |
+| --- | --- | --- |
+| Migration schema snapshot `view` (the anchor; property `5c71f863-fabe-5b2b-95f2-4da1ac2378a5`) | `CaptureGraph` | `gyldan.migration_schema.v2` |
+| Migration binding `source_version` | `CaptureGraph` | binding format `v2` |
+| Applied receipt `source_version` (property `81a2d9c3-5879-5813-aad6-7ec6489f01dc`) | `CaptureGraph` | `gyldan.migration_applied.v2` |
+| Receipt `read_set` and `retained` rows (`MigrationReadEvidence.version`) | `CaptureGraph`; `handle` stays as a root check | Same receipt format; the `gyldan.migration.read_set` digest domain is bumped |
+| Binding `topology_digest`, `scan_digest` (the design's capture fingerprints) | Still 32 bytes; their hash input becomes graph-shaped | New `topology.v2` and `scan.v2` hash tags |
+| `assessment_digest` | Unchanged | A hash; nothing reads a view from it |
+
+- **Text encoding.** Each slot that held a flat capture holds the canonical
+  `CaptureGraph` bytes as base64url, the same form as `Version`'s text form.
+  Every capture in the system then has one encoding.
+- **Topology entries.** `TopologyEntry` allows one parent and a scalar mode
+  today. It becomes a graph. Pins stay one per distinct live handle.
+  Repeated or frozen occurrences of a handle appear only inside a pin's
+  `CaptureGraph`, never as separate pins. Discovery enforces that, and a
+  test covers a shared root at two revisions.
+- **Graph-aware matching.** `version_contains`, `pinned_version`,
+  `advances_layer` and `publication_anchor` match by occurrence, not by
+  positional suffix. Advancement moves only the publisher occurrences that
+  are reachable from the anchor root by overlay-only paths, at the
+  pre-publication revision.
+
+**Derived storage** (rebuilt by recovery; nothing is converted):
+
+| Field | Decision | Notes |
+| --- | --- | --- |
+| `UnitDescriptor.base` | `CaptureGraph` | |
+| `UnitDefinition.creation_version` | `CaptureGraph`, one per link | Mirrors `Child.links`. |
+| Slot `run_start`, `continued_binding` | `Layer` | Joined by the new `last_write` (§2). |
+| Derived `map_activation` rows (`model_layout.h`) | Follow the record | The model `format_version` is bumped, so recovery rebuilds these rows instead of reporting them as damaged. |
+| Caches keyed by the flat layer list (e.g. `OrderedMapAddress`) | Re-keyed | Keyed by the canonical graph bytes. |
+
+**Restore boundaries.** Append-only restore exists only as a design
+([APPEND_ONLY_RESTORE_DESIGN.md](APPEND_ONLY_RESTORE_DESIGN.md)); there is
+nothing to convert. Its live pre-restore capture and its restored
+`source_version` become `CaptureGraph`. The logical predecessor stays a
+single change. One choice stays open until restore is implemented: whether
+the live-ancestry lower bound is a graph or a per-handle highest-change map.
+The map is enough if the bound covers only ancestors reachable by overlay
+links. The restore design is amended when that is decided.
+
+**History APIs.** `history`, `last_change_number`, `previous` and the other
+per-layer results stay single `(handle, change)` events. Their inputs take
+the branch selector.
+
+**Callers the audit found still chain-shaped.** Each changes with its
+owner's slice:
+
+- Core `Records::child`, `begin` and `merge` (`records.h`) take one parent
+  and a flat version (slice 2).
+- The record decoder rejects a repeated handle in a version
+  (`record_codec.h`) (slice 2).
+- test-py's migration binding views overwrite by handle. That is wrong once
+  a handle appears both pinned and live, including through COW occurrences
+  (`migrations.py`). test-py's unit state keeps a single `parents`/`mode`
+  (`state.py`) (slice 2).
+- `layers_unlocked()` and `coordinates()` are removed or derived from the
+  graph. Engine's merge-source handle reads `layers().front()`, which is
+  still the root (slice 3).
+- shared-py's `journal_upgrade.py` hardcodes records 3 as current (slice 5).
 
 ### 2. Engine: causal frontiers as derived metadata
 
@@ -455,6 +546,14 @@ compatibility policy, all of the following land together in the atomic set:
   - It marks every converted `Merge`.
   - Its reported reconstruction policy states that converted merges supply
     no source ordering evidence.
+  - It rewrites the migration metadata text slots (§1, *Per-field
+    decisions*). It finds them by instance concept and property ID, not by
+    record type. Each flat chain becomes a linear graph whose link modes
+    come from the converted `Child` records. Each slot is re-encoded as
+    base64url canonical bytes, and the format tags are moved to `v2`.
+  - It copies `topology_digest`, `scan_digest` and `assessment_digest`
+    byte for byte. They cannot be recomputed, because the read sets behind
+    them were never stored, and nothing re-verifies them after conversion.
 - **Upgrade design.** The conversion matrix in
   [JOURNAL_FORMAT_UPGRADE_DESIGN.md](JOURNAL_FORMAT_UPGRADE_DESIGN.md) gains
   the records-3 → records-4 row and the converted-merge interpretation rule.
@@ -488,7 +587,7 @@ Replay never revisits a committed conflict, so one such commit would persist.
 | 2. Contract and reference *(atomic set)* | core, core-py, test-py, gyldan-python, gyldan-wz contracts, Shared/core-py requirements | Graph `Version`, records-4 schema and marker, link modes, owner-only listing, `WriterBusy` unit field, fixture corpus, reference winner rule and history, gyldan-python facade and `Version`/token consumers, contract and requirement amendments | Design phase 1; corpus passes in test-py; gyldan-python suite on test-py |
 | 3. Native semantics *(atomic set)* | engine, memory, catalog | Capture graph, frontiers, `last_write`, read path, history, merge destination, replay validation, committed-definition scan over secondary and transitive links, structural check at every publication kind and at every overlay birth (single- or multi-link), migration on read across mixed provenance, Catalog parent-order checks, Engine and Catalog requirement updates (first-build constraints) | Corpus and phase 2 cases on Memory; bounded-traversal counters; secondary-receiver structural fixture on Memory |
 | 4. Durable topology and fences *(atomic set)* | shared, shared-py, engine | Birth admission, publication fence over the scan's affected set, replay plan from all occurrences, deferred init, retention, single-parent checks removed | Design phase 3; secondary-receiver structural fixture and strict-approval `A`/`P`/`C` through Shared with two sessions; busy-ancestor refusal outcome naming the unit; single-parent overlay birth under a busy grandparent admitted |
-| 5. Format and upgrade *(atomic set)* | core, shared, shared-py, gyldan-wz upgrade design, gyldan-docs | Records 4, records-3 recognized-old refusal, `v3` reader and conversion with marker and reported policy, conversion matrix, audit command, upgrade docs, public handles and migrations guides | Records-3 fixture refused with `journal_upgrade_required` and left unchanged; converted and opened; legacy-merge results identical; Core-only bump fails a test; single overlay child of a converted pre-slice-0 structural conflict refused with `migration_conflict` and no owner record, while a COW child of it is admitted (needs this slice's converter) |
+| 5. Format and upgrade *(atomic set)* | core, shared, shared-py, gyldan-wz upgrade design, gyldan-docs | Records 4, records-3 recognized-old refusal, `v3` reader and conversion with marker and reported policy, conversion matrix, audit command, upgrade docs, public handles and migrations guides | Records-3 fixture refused with `journal_upgrade_required` and left unchanged; converted and opened; legacy-merge results identical; migration schema, binding and receipt slots converted to `v2` with digests unchanged, and the converted migrations still validate; Core-only bump fails a test; single overlay child of a converted pre-slice-0 structural conflict refused with `migration_conflict` and no owner record, while a COW child of it is admitted (needs this slice's converter) |
 | 6. Release | gyldan | Release notes | Design phase 4 plus Pi Shared Python qualification |
 
 **The atomic set (slices 2–5)** is developed on one integration branch.
@@ -516,6 +615,7 @@ topology or format and can land on `main` first. Slice 6 follows the set.
   and the shared-py bindings.
 - **Birth refusal rate.** Multi-link births under busy ancestors need a
   measured refusal rate before alpha qualification (§6).
-- **Embedded flat captures.** `MapActivation.before`, receipts and
-  fingerprints each need an explicit per-field decision in slice 2.
-  Otherwise they silently stay chain-shaped.
+- **Embedded flat captures.** Decided field by field (§1). The remaining
+  risk is the migration metadata slots: they are text inside data writes, so
+  only the converter's explicit rewrite and a records-3 fixture with
+  migrations, schema snapshots and receipts prove they are converted.
