@@ -231,7 +231,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 0c3e6da179520f40da69cb5ab7f116ef4810cefc
+    commit: a2806eb16aad8d8c2ad4f71f7b3544d9c18e20d8
     branch: codex/mixed-parent-handles
     detached: false
     dirty: false
