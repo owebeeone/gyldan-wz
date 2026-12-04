@@ -1,11 +1,12 @@
 # Mixed parent handles: implementation architecture
 
-**Status — Implementation architecture, revised after review round 1, 4
-December 2026.** It is the companion to [the design](MIXED_PARENT_HANDLES_DESIGN.md),
+**Status — Implementation architecture, revised after review rounds 1
+and 2, 4 December 2026.** It is the companion to [the design](MIXED_PARENT_HANDLES_DESIGN.md),
 which was accepted at `89c18b2` and corrected in text at `64f6ac7`. The
 target is `main`, GyldanDB alpha, and no release slot is assigned. The
 round-1 dispositions are in [the triage](MIXED_PARENT_HANDLES_IMPLEMENTATION-Triage.md)
-and [remediation plan](MIXED_PARENT_HANDLES_IMPLEMENTATION-RemPlan.md).
+and remediation plans for [round 1](MIXED_PARENT_HANDLES_IMPLEMENTATION-RemPlan.md)
+and [round 2](MIXED_PARENT_HANDLES_IMPLEMENTATION-RemPlan-2.md).
 
 The design leaves some questions open: branch selector spelling, exact-version
 equality and round trip, capture wire encoding and audit shape. For each one,
@@ -77,7 +78,7 @@ depend on Engine and can include the header group directly.
 | Recognized-old journal refusal for records 3 | gyldan-shared (`unit_files.h` `is_previous_journal_encoding`) | Add records 3 → `journal_upgrade_required` |
 | Shared requirements: SHR-64 (owner journal, owned-only enumeration), SHR-101 (ordered link list with modes) | gyldan-shared `dev-docs/REQUIREMENTS.md` | Rewrite |
 | In-process assembly | gyldan-memory | Assembly only; Engine supplies semantics |
-| Object facade parents and destination API | gyldan-python (`objects.py`) | Surface the core-py API |
+| Object facade parents and destination API; graph `Version` and read-version token consumers | gyldan-python (`objects.py`, `migrations.py`) | Surface the core-py API; adapt `get_version()` and `layers` consumers |
 | Bindings, journal upgrade step (`SourceEncoding::v3` reader, conversion, marker, reported policy), structural audit command | gyldan-shared-py (`native/`, `journal_upgrade.*`, `cli.py`) | Extend |
 | Workspace contracts: DEPENDENCY_CONTRACTS header-ancestry row (multiple parents no longer deferred), read-view identity row (token is the captured graph, not an ancestry vector), S-05; JOURNAL_FORMAT_UPGRADE_DESIGN conversion matrix | gyldan-wz `dev-docs/` | Amend |
 | Handles concept, migrations reference, upgrade notes | gyldan-docs, gyldan (release notes) | Docs |
@@ -273,9 +274,20 @@ that publication and birth share one implementation. A refused birth raises
     on itself and on every ancestor reached by overlay-only paths through
     each live direct link, secondary links included.
   - **Single-parent child.** It keeps today's leases: the owner's writer
-    plus the child unit. A single link cannot combine bindings, so the birth
-    check passes trivially. A concurrent schema publication on any ancestor
-    already fences the owner as an affected receiver.
+    plus the child unit. Extra ancestor leases are unnecessary because a
+    schema publication on any live ancestor already fences the owner as an
+    affected receiver. That publication either takes the owner lease first,
+    and the birth is refused, or commits first and is seen by the birth's
+    capture under the lease.
+  - **The check still runs for a single overlay link.** The owner's
+    overlay-only ancestry can already hold an incompatible live binding.
+    For example, it can come from history written before slice 0 or
+    converted from records 3, and the publication invariant is not
+    retroactive. So a single-parent overlay birth runs the same structural
+    comparison against its coordinated creation capture, over the owner and
+    the owner's overlay-only ancestry. It refuses with `migration_conflict`
+    on conflict or incomplete evidence. A single-parent COW birth
+    contributes no live fallback and skips the check.
   - **Admission lease.** The owner lease taken for admission is the same
     proof handed to the owner's creation writer. A second `Authority::unit`
     call on the owner from the same session would refuse itself.
@@ -284,7 +296,9 @@ that publication and birth share one implementation. A refused birth raises
     admission refuses. A refusal leaves no owner record or ordinal.
   - **Busy ancestor.** Admission refuses with `WriterBusy` when a needed
     lease is held anywhere. The diagnostic names the busy unit, and the
-    caller can retry once that unit's transaction ends.
+    caller can retry once that unit's transaction ends. Today
+    `core::WriterBusy` carries no unit, so Core gains the field. core-py and
+    the shared-py error mapping carry it through.
   - **Measurement.** Phase 3 measures the refusal rate. If it proves
     unacceptable, a shared/exclusive schema fence in Files (FILES-39) is the
     fallback. That would be a separate design change.
@@ -354,11 +368,11 @@ Replay never revisits a committed conflict, so one such commit would persist.
 | --- | --- | --- | --- |
 | 0. Ordinary-edit structural guard | engine, test-py, core-py conformance, core requirements, gyldan-docs | Structural binding check on ordinary direct schema commits, using today's registry walk (single-parent topology) | Design's no-head fixture; lands on `main` independently |
 | 1. Migration policy default | core-py, gyldan-python, test-py, core requirements, gyldan-docs | `require_repair` default in both Python layers; `retain_existing` as explicit deprecated opt-in | Omitted-policy `A`/`P`/`C` case gives the same blocking record through core-py and gyldan-python; lands on `main` independently |
-| 2. Contract and reference *(atomic set)* | core, core-py, test-py, gyldan-wz contracts, Shared/core-py requirements | Graph `Version`, records-4 schema and marker, link modes, owner-only listing, fixture corpus, reference winner rule and history, contract and requirement amendments | Design phase 1; corpus passes in test-py |
-| 3. Native semantics *(atomic set)* | engine, memory, catalog | Capture graph, frontiers, `last_write`, read path, history, merge destination, replay validation, committed-definition scan over secondary and transitive links, structural check at every publication kind and at birth, migration on read across mixed provenance, Catalog parent-order checks | Corpus and phase 2 cases on Memory; bounded-traversal counters; secondary-receiver structural fixture on Memory |
-| 4. Durable topology and fences *(atomic set)* | shared, shared-py, engine | Birth admission, publication fence over the scan's affected set, replay plan from all occurrences, deferred init, retention, single-parent checks removed | Design phase 3; secondary-receiver structural fixture and strict-approval `A`/`P`/`C` through Shared with two sessions; busy-ancestor refusal outcome |
-| 5. Format and upgrade *(atomic set)* | core, shared, shared-py, gyldan-wz upgrade design, gyldan-docs | Records 4, records-3 recognized-old refusal, `v3` reader and conversion with marker and reported policy, conversion matrix, audit command, upgrade docs | Records-3 fixture refused with `journal_upgrade_required` and left unchanged; converted and opened; legacy-merge results identical; Core-only bump fails a test |
-| 6. Release | gyldan, gyldan-docs | Release notes, handles and migrations guides | Design phase 4 plus Pi Shared Python qualification |
+| 2. Contract and reference *(atomic set)* | core, core-py, test-py, gyldan-python, gyldan-wz contracts, Shared/core-py requirements | Graph `Version`, records-4 schema and marker, link modes, owner-only listing, `WriterBusy` unit field, fixture corpus, reference winner rule and history, gyldan-python facade and `Version`/token consumers, contract and requirement amendments | Design phase 1; corpus passes in test-py; gyldan-python suite on test-py |
+| 3. Native semantics *(atomic set)* | engine, memory, catalog | Capture graph, frontiers, `last_write`, read path, history, merge destination, replay validation, committed-definition scan over secondary and transitive links, structural check at every publication kind and at every overlay birth (single- or multi-link), migration on read across mixed provenance, Catalog parent-order checks, Engine and Catalog requirement updates (first-build constraints) | Corpus and phase 2 cases on Memory; bounded-traversal counters; secondary-receiver structural fixture on Memory |
+| 4. Durable topology and fences *(atomic set)* | shared, shared-py, engine | Birth admission, publication fence over the scan's affected set, replay plan from all occurrences, deferred init, retention, single-parent checks removed | Design phase 3; secondary-receiver structural fixture and strict-approval `A`/`P`/`C` through Shared with two sessions; busy-ancestor refusal outcome naming the unit; single-parent overlay birth under a busy grandparent admitted; single overlay child of a converted pre-slice-0 conflict refused with `migration_conflict` and no owner record, while a COW child of it is admitted |
+| 5. Format and upgrade *(atomic set)* | core, shared, shared-py, gyldan-wz upgrade design, gyldan-docs | Records 4, records-3 recognized-old refusal, `v3` reader and conversion with marker and reported policy, conversion matrix, audit command, upgrade docs, public handles and migrations guides | Records-3 fixture refused with `journal_upgrade_required` and left unchanged; converted and opened; legacy-merge results identical; Core-only bump fails a test |
+| 6. Release | gyldan | Release notes | Design phase 4 plus Pi Shared Python qualification |
 
 **The atomic set (slices 2–5)** is developed on one integration branch.
 Each slice is a review gate on that branch, not a separate green landing on
