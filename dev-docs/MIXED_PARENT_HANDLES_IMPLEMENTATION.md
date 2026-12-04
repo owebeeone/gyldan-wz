@@ -121,8 +121,9 @@ and change its shape; do not add a parallel type.
   per node, and that a COW edge's subtree is complete.
 - **Equality.** `Version` equality and hashing are the design's structural
   subview equivalence. That is settled, not open.
-- **Encoding proposal (the public shape is open in the design).** Nodes in
-  first-encounter depth-first order, with edges as node indices. One
+- **Encoding proposal (the public shape is open in the design).** A flat node
+  list in canonical depth-first post-order, with links as indices of earlier
+  nodes (TAUT layout below). One
   canonical encoding could then serve the journal record, the Python round
   trip and the read-version token.
 - **Round trip.** Any serialized form must decode to the same graph, or be
@@ -144,13 +145,15 @@ references, not a recursive message:
 CaptureLink=Msg(mode=F(1,INT), target=F(2,INT))           # target: node index
 CaptureNode=Msg(handle=F(1,BYTES), change=F(2,BIGINT),
                 links=F(3,List(Ref('CaptureLink'))))        # list order = link order
-CaptureGraph=Msg(nodes=F(1,List(Ref('CaptureNode'))))       # node 0 = root
+CaptureGraph=Msg(nodes=F(1,List(Ref('CaptureNode'))))       # last node = root
 ```
 
-- **Canonical form.** Nodes are written in first-encounter depth-first link
-  order, and each equivalent subview is written once. Each graph then has
-  exactly one byte form, so byte equality agrees with the design's
-  structural equality.
+- **Canonical form.** Nodes are written in depth-first link-order
+  post-order: a node's parents in link order, then the node itself. Each
+  equivalent subview is written once, at its first completion. Each graph
+  then has exactly one byte form, so byte equality agrees with the design's
+  structural equality. Every link points to an earlier node, including a
+  shared subview that a later path reaches again. The root is last.
 - **Sharing.** A subview reached by several paths, such as one captured
   `B@8`, appears once. A recursive layout would repeat the whole subtree on
   every path.
@@ -159,12 +162,12 @@ CaptureGraph=Msg(nodes=F(1,List(Ref('CaptureNode'))))       # node 0 = root
   occurrences with different bounds are already distinct nodes.
 - **Decoder invariants.** Refuse the record when:
   - the node list is empty;
-  - a `target` is out of range, or does not point to a later node (the
-    forward-only rule also rules out cycles);
+  - a `target` is not the index of an earlier node (the backward-only
+    rule also rules out cycles);
   - a node lists the same parent handle twice;
   - a node is unreachable from the root;
   - two nodes are equivalent, which would make the form non-canonical;
-  - the nodes are not in first-encounter order.
+  - the nodes are not in canonical post-order.
 - **No recursive types.** The layout does not depend on the vendored
   recursive-type patch (`taut-cbor-recursive-type.patch`).
 
