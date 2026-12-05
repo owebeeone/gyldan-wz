@@ -426,4 +426,8 @@ members:
   active: true
   desired:
     branch: main
-  remotes: []
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gyldan-admin.git
+    fetch: true
+    push: true
