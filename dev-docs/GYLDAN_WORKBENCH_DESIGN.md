@@ -1,6 +1,8 @@
 # Gyldan Workbench
 
-**Status** · Design draft for two prototypes. Release target unassigned.
+**Status** · Design draft for two prototypes. The read-only desktop prototype
+is built in `gyldan-admin`. The transaction editor and the React option are
+not built. Release target unassigned.
 
 ## Why build it
 
@@ -55,11 +57,12 @@ can use the same Python APIs for ad hoc work and repeatable investigations.
 | Standalone Qt 6 desktop with PySide6 and Qt Widgets | Direct filesystem access to a local catalog. The operator runs the tool where the data is available. | Install PySide6 and matching native Shared wheels on operator machines. The desktop process owns its sessions. |
 | React with a server-side admin API | A browser connects from the operator's machine to a running Gyldan-backed system. A local launcher could bind the same service to loopback for single-machine use. | Deploy the frontend and admin service near the application. The deployment owns service upgrades, identity, TLS for remote access, audit storage, and connection and session limits. |
 
-The frontend choice is open. Choose the first prototype based on where
-operators need access. Qt fits direct local catalog access when per-machine
+The first prototype is the Qt desktop, built with PyRolyze and GRIP as
+recorded in [Desktop prototype decisions](#desktop-prototype-decisions). The
+React option stays open for remote access. Qt fits direct local catalog access when per-machine
 installation is practical. React fits remote access to a running system when
-there is an owner for the admin endpoint and its access controls. Validate the
-chosen path on a representative host with the same catalog, inspection, and
+there is an owner for the admin endpoint and its access controls. Validate
+each path on a representative host with the same catalog, inspection, and
 external-commit watch checks. For React, also establish where the service runs
 and how it obtains authorized sessions before implementing remote writes.
 
@@ -97,6 +100,85 @@ original version and recheck permission on each reference hop. Bound the number
 and lifetime of server-side pins and report when a pinned version is unavailable.
 [Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html) ·
 [Versioned watch consumer rules](../gyldan/docs/graph-queries-and-watches.md#apply-updates-in-an-active-ui)
+
+## Desktop prototype decisions
+
+These decisions were made while building the read-only prototype in
+`gyldan-admin`. They apply to the Qt desktop. The plugin contract is written so
+a React frontend could follow the same shape.
+
+### PyRolyze and GRIP
+
+- **Declarative views on Qt Widgets.** Tool views are PyRolyze components
+  rendered through `pyrolyze-qt6` on PySide6. The prototype runs on Python 3.14
+  and installs only released PyPI packages: `grip-pyrolyze 0.1.0rc1`,
+  `grip-core-py 0.1.0rc1`, `pyrolyze-qt6 0.1.0rc1`, `pyrolyze 0.1.0rc3` (the
+  version rc1 requires), and `gyldan 0.0.0a13`.
+- **State is grips fed by taps.** Views read named grips from a context and
+  never hold a session. A tap owns the Gyldan work behind a grip: the catalog
+  inventory, the schema of a target, a live selection, an inspection, the
+  console. Views send commands through function-valued grips and do not import
+  taps.
+- **Live queries are the default data source.** `LiveSelectionTap` runs
+  `graph.watch_selection` with its own read-only session and change handle,
+  applies each delta to its rows by UUID, and publishes an immutable row set
+  labelled with the applied version. A delta whose base is not the applied
+  version restarts from a fresh snapshot. The schema browser uses the same
+  pattern, so concepts and properties follow commits too.
+- **One worker owns Gyldan access.** Watches run on an asyncio loop thread and
+  one-shot reads on a thread pool. Only the `data` package imports Gyldan. This
+  replaces the queued-signal workers sketched above: taps publish values, and
+  every grip notification is re-posted to the Qt thread before a view sees it.
+- **Native Qt where the rc1 releases fall short.** Splitters and tab widgets
+  cannot hold declared children, so the window frame is native and each pane is
+  its own PyRolyze root. Only four widget events are exposed, so row
+  double-click, Enter in the console, and input history are wired natively.
+  Result tables are one native item model, not rows of widgets. The
+  `gyldan-admin` README lists each workaround so it can be removed as PyRolyze
+  releases close the gap.
+
+### Plugin architecture
+
+The shell follows the Gryth plugin contract used by the React apps
+(`gryth-ui/dev-docs/GrythPluginContract.md`): a plugin is data plus grips.
+
+- **A plugin is one typed grip in a registry map.** Its value lists tool
+  definitions: label, glyph, role, view component, per-tab taps, and a reuse
+  policy. The shell builds the tool rail, docking, and tab titles from that
+  data and imports no plugin. One module lists the plugins that ship.
+- **Four roles place a tool in the window.** `explorer` on the left, `stage` in
+  the centre, `detail` on the right, and `pulse` along the bottom.
+- **A tab is a context.** Opening a tool creates a grip context for the tab and
+  registers the tool's taps on it. Closing the tab unregisters them, which
+  stops their watches and releases their sessions and fixed views. This is how
+  the lifetime rules in this document are enforced.
+- **Plugins talk through shell intents.** Open tool, close tab, set tab
+  parameters, notice, status, and theme are function-valued grips. A results
+  table opens the inspector by sending a tool link with the object UUID and the
+  displayed version. It does not know the inspector exists.
+- **A reuse policy per tool.** `new` always opens a tab, `match` reuses a tab
+  with the same parameters, `single` keeps one tab, and `preview` reuses a
+  transient tab until the operator keeps it. The inspector uses `preview`, and
+  **Keep** holds an inspection as evidence.
+- **The desktop document is the only persisted state.** It records tabs with
+  their parameters, area sizes, the theme, and the catalog and target as JSON.
+  Taps, contexts, and widgets are rebuilt from it. A tab whose plugin is
+  missing restores as a placeholder.
+
+The shipped plugins are Catalog, Instances, Query, Inspector, and Console. The
+Console is a Python REPL holding a read-only handle on the target.
+
+### Differences from this design
+
+- The query editor takes a concept, a typed filter, and one optional reference
+  step. Projection and `graph.Param` inputs are not built.
+- The inspector distinguishes absent, explicit null, and targetless references,
+  but only the absent and targetless paths have been exercised against data.
+- The sample library catalog was written on ReFS with best-effort directory
+  durability. The tool reports that when it creates the sample.
+- The read-only acceptance check below has not been run as written. Automated
+  tests and a simulator process committing to the sample catalog cover rows
+  entering and updating in a watch while an inspector stays pinned.
 
 ## Read-only workspace
 
