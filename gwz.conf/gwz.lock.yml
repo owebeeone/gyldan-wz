@@ -11,6 +11,15 @@ members:
     detached: false
     dirty: false
     materialized: true
+  mem_gyldan_admin:
+    path: gyldan-admin
+    source_id: src_gyldan_admin
+    source_kind: git
+    commit: 5952bee92f5139ee5f0a75ec84eedae5b61b532f
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gyldan_base:
     path: gyldan-base
     source_id: src_gyldan_base

@@ -419,3 +419,11 @@ members:
     url: git@github.com:owebeeone/gyldan-cowar.git
     fetch: true
     push: true
+- id: mem_gyldan_admin
+  path: gyldan-admin
+  type: git
+  source_id: src_gyldan_admin
+  active: true
+  desired:
+    branch: main
+  remotes: []
