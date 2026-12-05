@@ -165,13 +165,24 @@ The shell follows the Gryth plugin contract used by the React apps
   Taps, contexts, and widgets are rebuilt from it. A tab whose plugin is
   missing restores as a placeholder.
 
-The shipped plugins are Catalog, Instances, Query, Inspector, and Console. The
-Console is a Python REPL holding a read-only handle on the target.
+- **Tabs move between areas.** A tool's role is only where its tab first opens.
+  The operator drags a tab onto another area, and the desktop document records
+  the area per tab. The tab keeps its context and taps through the move.
+
+The shipped plugins are Catalog, Handles, Instances, Query, Inspector, and
+Console. Handles shows the handle tree with each handle's parents and committed
+version, and selects the handle every tool reads. The Console is a Python REPL
+holding a read-only handle on the target.
 
 ### Differences from this design
 
 - The query editor takes a concept, a typed filter, and one optional reference
   step. Projection and `graph.Param` inputs are not built.
+- `get_handle` and `Catalog.open_changes` in `gyldan 0.0.0a13` resolve only
+  `main`, so a child UUID is found by walking the handle iterator, and a watch
+  on a child handle polls its committed version and takes a fresh snapshot when
+  it advances. A change handle on a child, and a handle's mode in the public
+  API, are requests for Gyldan.
 - The inspector distinguishes absent, explicit null, and targetless references,
   but only the absent and targetless paths have been exercised against data.
 - The sample library catalog was written on ReFS with best-effort directory
