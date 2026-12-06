@@ -203,7 +203,9 @@ holding a read-only handle on the target.
 ### Differences from this design
 
 - The query editor takes a concept, a typed filter, and one optional reference
-  step. Projection and `graph.Param` inputs are not built.
+  step. A filter clause can test a property reached through single references,
+  such as `copy.book.title = Dune`. Projection and `graph.Param` inputs are not
+  built.
 - `get_handle` and `Catalog.open_changes` in `gyldan 0.0.0a13` resolve only
   `main`, so a child UUID is found by walking the handle iterator, and a watch
   on a child handle polls its committed version and takes a fresh snapshot when
