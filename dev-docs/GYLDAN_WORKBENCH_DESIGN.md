@@ -119,16 +119,23 @@ a React frontend could follow the same shape.
   inventory, the schema of a target, a live selection, an inspection, the
   console. Views send commands through function-valued grips and do not import
   taps.
-- **Live queries are the default data source.** `LiveSelectionTap` runs
+- **Live queries are the default data source.** The rows tap awaits
   `graph.watch_selection` with its own read-only session and change handle,
   applies each delta to its rows by UUID, and publishes an immutable row set
   labelled with the applied version. A delta whose base is not the applied
   version restarts from a fresh snapshot. The schema browser uses the same
   pattern, so concepts and properties follow commits too.
-- **One worker owns Gyldan access.** Watches run on an asyncio loop thread and
-  one-shot reads on a thread pool. Only the `data` package imports Gyldan. This
-  replaces the queued-signal workers sketched above: taps publish values, and
-  every grip notification is re-posted to the Qt thread before a view sees it.
+- **Data taps are GRIP's async taps.** `AsyncStreamMultiTap` carries what keeps
+  delivering (rows, schema, the handle list) and `AsyncTap` carries one answer
+  per request (the catalog inventory, an inspection). Request keys, sharing
+  between consumers, cancellation, and dropping an overtaken result come from
+  those classes. Operator choices and commands live in small state taps that
+  change the request key of the async tap behind them.
+- **One asyncio loop, on the Qt thread.** The loop is Qt's own event loop
+  through `PySide6.QtAsyncio`, so tap coroutines run and publish on the Qt
+  thread. Blocking Gyldan calls run in `asyncio.to_thread`. Only the `data`
+  package imports Gyldan. This replaces the queued-signal workers sketched
+  above.
 - **Native Qt where the rc1 releases fall short.** Splitters and tab widgets
   cannot hold declared children, so the window frame is native and each pane is
   its own PyRolyze root. Only four widget events are exposed, so row
