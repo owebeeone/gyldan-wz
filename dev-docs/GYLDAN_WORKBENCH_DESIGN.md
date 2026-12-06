@@ -111,9 +111,9 @@ a React frontend could follow the same shape.
 
 - **Declarative views on Qt Widgets.** Tool views are PyRolyze components
   rendered through `pyrolyze-qt6` on PySide6. The prototype runs on Python 3.14
-  and installs only released PyPI packages: `grip-pyrolyze 0.1.0rc1`,
-  `grip-core-py 0.1.0rc1`, `pyrolyze-qt6 0.1.0rc1`, `pyrolyze 0.1.0rc3` (the
-  version rc1 requires), and `gyldan 0.0.0a13`.
+  and installs only released PyPI packages: `grip-pyrolyze 0.1.0rc3`,
+  `grip-core-py 0.1.0rc2`, `pyrolyze-qt6 0.1.0rc4`, `pyrolyze 0.1.0rc5`, and
+  `gyldan 0.0.0a13`.
 - **State is grips fed by taps.** Views read named grips from a context and
   never hold a session. A tap owns the Gyldan work behind a grip: the catalog
   inventory, the schema of a target, a live selection, an inspection, the
@@ -131,18 +131,37 @@ a React frontend could follow the same shape.
   between consumers, cancellation, and dropping an overtaken result come from
   those classes. Operator choices and commands live in small state taps that
   change the request key of the async tap behind them.
-- **One asyncio loop, on the Qt thread.** The loop is Qt's own event loop
-  through `PySide6.QtAsyncio`, so tap coroutines run and publish on the Qt
-  thread. Blocking Gyldan calls run in `asyncio.to_thread`. Only the `data`
-  package imports Gyldan. This replaces the queued-signal workers sketched
-  above.
-- **Native Qt where the rc1 releases fall short.** Splitters and tab widgets
-  cannot hold declared children, so the window frame is native and each pane is
-  its own PyRolyze root. Only four widget events are exposed, so row
-  double-click, Enter in the console, and input history are wired natively.
-  Result tables are one native item model, not rows of widgets. The
-  `gyldan-admin` README lists each workaround so it can be removed as PyRolyze
-  releases close the gap.
+- **Taps run on GRIP's engine loop.** The async taps run on the asyncio loop
+  GRIP keeps on its own thread, and blocking Gyldan calls run in
+  `asyncio.to_thread`. Only the `data` package imports Gyldan. This replaces
+  the queued-signal workers sketched above. The first port ran the taps on
+  Qt's event loop through `PySide6.QtAsyncio`, which needed a private asyncio
+  call. That loop was deleted once the thread crossing moved into the
+  libraries.
+- **The libraries cross to the Qt thread.** PyRolyze posts a grip change that
+  arrives off the Qt thread through the root's flush poster, so components read
+  grips with no wrapper. Native code outside a root, such as the watcher that
+  feeds the table's item model, posts through `QtUiPoster` from `pyrolyze-qt6`.
+  Roots are mounted with that package's `mount_root`.
+- **Events and widget lifetime are declared.** Enter in the console and row
+  double-click are declared events (`on_returnPressed`, `on_doubleClicked`).
+  What has no declared form is attached in the widget's `on_mount` and released
+  in its `on_unmount`. Tools have no native hook, and nothing looks a widget up
+  by object name.
+- **Native Qt where no declared form exists.** These pieces stay native:
+  - the result table's item model and header settings. A table is one model,
+    not rows of widgets;
+  - the console's Up and Down input history, an event filter on the input line
+    until PyRolyze declares key events;
+  - scrolling the console output to its end after each change;
+  - the window frame. Each pane is its own PyRolyze root, and reordering a tab
+    or dragging it to another area needs drag events PyRolyze does not have.
+
+  The `gyldan-admin` README lists each one with what would remove it. The rc1
+  releases this prototype started on exposed four widget events and had no
+  lifecycle props, thread-safe poster, or root helper. The requests that
+  closed those gaps are in the PyRolyze repository
+  (`dev-docs/NativeEventsProposal.md` and `NativeEventsImplementationPlan.md`).
 
 ### Plugin architecture
 
