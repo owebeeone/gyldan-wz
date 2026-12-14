@@ -69,10 +69,10 @@ members:
     path: gyldan-core-py
     source_id: src_gyldan_core_py
     source_kind: git
-    commit: 184c2ab854464da1567b2c47648780593370c980
+    commit: cc70c09bdec0b4c557f04d86a9105d693b05f144
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gyldan_cowar:
     path: gyldan-cowar
