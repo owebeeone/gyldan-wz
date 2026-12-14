@@ -15,7 +15,7 @@ members:
     path: gyldan-admin
     source_id: src_gyldan_admin
     source_kind: git
-    commit: c7ccc6508703aa968616dbae43740433d53b3355
+    commit: 0cd1c85222d1c420ae48e88c9d43e12f33b22b76
     branch: main
     detached: false
     dirty: false
