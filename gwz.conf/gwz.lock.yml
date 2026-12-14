@@ -15,7 +15,7 @@ members:
     path: gyldan-admin
     source_id: src_gyldan_admin
     source_kind: git
-    commit: 85ccaf455c51e957c7b9a78ccee664eb624cf03d
+    commit: d3111f3164588a2cc41c60d476c653079cbf297e
     branch: main
     detached: false
     dirty: false
@@ -72,7 +72,7 @@ members:
     commit: 184c2ab854464da1567b2c47648780593370c980
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gyldan_cowar:
     path: gyldan-cowar

@@ -111,9 +111,8 @@ a React frontend could follow the same shape.
 
 - **Declarative views on Qt Widgets.** Tool views are PyRolyze components
   rendered through `pyrolyze-qt6` on PySide6. The prototype runs on Python 3.14
-  and installs only released PyPI packages: `grip-pyrolyze 0.1.0rc3`,
-  `grip-core-py 0.1.0rc2`, `pyrolyze-qt6 0.1.0rc4`, `pyrolyze 0.1.0rc5`, and
-  `gyldan 0.0.0a13`.
+  and installs released PyPI packages pinned in the
+  [`gyldan-admin` package metadata](../gyldan-admin/pyproject.toml).
 - **State is grips fed by taps.** Views read named grips from a context and
   never hold a session. A tap owns the Gyldan work behind a grip: the catalog
   inventory, the schema of a target, a live selection, an inspection, the
