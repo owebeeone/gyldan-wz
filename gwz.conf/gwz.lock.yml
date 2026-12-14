@@ -6,7 +6,7 @@ members:
     path: gyldan
     source_id: src_gyldan
     source_kind: git
-    commit: d8661782bbd4e3dede84f72fee1bc4ca2626fd2b
+    commit: 13171d352e64cd014bed2e3e68a1d89e3a26e023
     branch: main
     detached: false
     dirty: false
@@ -15,7 +15,7 @@ members:
     path: gyldan-admin
     source_id: src_gyldan_admin
     source_kind: git
-    commit: 3a1e36e99b1ad4d62cea8c398645c43697ea0637
+    commit: 4e3e80c19cd0a29d832a83850f56da00ac655dd0
     branch: main
     detached: false
     dirty: false
@@ -60,7 +60,7 @@ members:
     path: gyldan-core
     source_id: src_gyldan_core
     source_kind: git
-    commit: be1e443aeb0976e9dc81189f69e7a68d4a15d7eb
+    commit: 30defc600f67cfe71593523bfd44e66a9c792a63
     branch: main
     detached: false
     dirty: false
