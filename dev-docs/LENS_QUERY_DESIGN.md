@@ -98,11 +98,20 @@ leaves out still shows up as an update, with the same values and new
 depend on writes to it. A client that wants to edit a REF record reads it
 first.
 
-The changes come from the history the handle seam already has, so no new
-seam call is needed. The reference evaluator calls `last_change_number(record,
-layer_uuid=...)` for each layer of the view. The native evaluator walks
-`instance_history` from the newest entry, and stops once every layer of the
-view is seen.
+Native Core groups the newly evaluated SUMMARY and FULL records for one
+captured selection. It requests their local change coordinates once per
+distinct subview in precedence order. Reused projections retain their edit
+preconditions. The default provider uses the current entry of each
+path-qualified instance history.
+
+Engine answers each batch by walking the selected unit's publication metadata
+backwards from that subview's cutoff. Each creation or touched property settles
+the first matching unresolved identity. The walk stops once every requested
+identity present in the subview has a coordinate or it reaches change zero.
+This avoids rebuilding the merged history timeline for each row. The work can
+still span the whole local history for an old or inherited record. No index is
+persisted. The evaluator keeps distinct branch cutoffs and emits a repeated
+handle/change pair only once per record.
 
 `rules` answers the question of how a client marks its focus. It doesn't
 have to: Gyldan knows no focus. The client names its rules, and reads

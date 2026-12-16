@@ -143,13 +143,30 @@ Measured behaviour that affects this design:
 | Windows | Not reported until the handle closes | Reported at once |
 | macOS | Reported only when the handle closes | Reported only when the handle closes |
 
-Journal appends are synced, so Linux and Windows wake promptly. On macOS the
-periodic check is what finds appends from a writer that keeps its journal open.
+Journal appends are synced, so Linux and Windows wake promptly. On macOS,
+FSEvents alone leaves a continuously open journal dependent on the timer.
 Windows does not report a rename or replacement of the watched directory
 itself; the backend checks the path's identity at least every 500 ms while
 waiting. `gyldan-files` has no folder-identity call and no watch fault value,
 so `gyldan-fsmon` currently fills both gaps itself; a small `gyldan-files`
 addition would remove those workarounds.
+
+**macOS commit notifications (main, next alpha).** After the native Shared
+writer publishes the mapped state, it posts a Darwin notification keyed by
+the handle UUID. Rollback bypasses this step. A failed post cannot undo a
+commit. One subscription per notified Shared Python monitor sets the same
+event used for local wakeups and shutdown. It arms before the first version
+read, wakes the existing worker without entering Python from dispatch, and
+is cancelled when the last reader detaches. A queued callback retains only
+the native signal state. A forked child must exec before using the channel.
+
+Darwin notification names are system-wide. The channel carries no payload.
+Any matching hint, including one from another copy of a catalog, only
+requests a version check. Coalesced posts can yield a single delivery of the
+latest state. Older writers, failed registrations and lost notifications
+remain covered by the periodic check. Directory hints remain independent.
+The macOS live selection test disables directory monitoring and checks two
+commits while another process keeps its writer open.
 
 For lenses, a watch is a change handle plus a stored last-delivered version;
 see [Lens query design](LENS_QUERY_DESIGN.md#waking-a-consumer).
@@ -158,11 +175,10 @@ see [Lens query design](LENS_QUERY_DESIGN.md#waking-a-consumer).
 provides `ChangeMonitor` and `ChangeHandle` with the semantics above, and
 `gyldan_shared.Catalog.open_changes` serves them from one read-only observation
 session per catalog, database and handle in the process. This differs from the
-design above in one respect: the monitor is a Python thread polling the live
-version, not a native thread in Shared, so a wait holds no native resources at
-all. A live native session sees another session's commits, which is what makes
-this work. Tests: `gyldan-test-py/tests/test_change_handles.py` (in-memory, 9
-cases) and `gyldan-shared-py/tests/test_changes.py` (native, 2 cases).
+design above. A Python worker checks the live version on wakeup or timeout.
+A live native session sees another session's commits. Coverage includes
+`gyldan-test-py/tests/test_change_handles.py` and
+`gyldan-shared-py/tests/test_changes.py`.
 
 Shared watches the `.gyldan` directory. Journal writes usually provide the
 wakeup. Directory scope also covers newly created or replaced files and avoids
