@@ -21,17 +21,23 @@ native core below is an engineering gate, not permission to ship deletion.
 | [Milestone 2](HANDLE_DELETION_MILESTONE_2.md), `7df6e8c` | Normal open, records 5, dormant publisher settlement and conversion of four prior encodings. See Shared Python `tests/test_journal_upgrade.py:781` for nested births. | Completed tombstones, authorization isolation and conversion after interrupted physical deletion remain. |
 | [Milestone 3](HANDLE_DELETION_MILESTONE_3.md), `003df4f` | Shared `d4abdd1` and Engine `ec712a9` fence cached handles and serialize Main close. Shared `tests/native_process_test.py:99–112` races close and kills before notification. `tests/public_api_test.cpp:554` exercises an admitted writer and inherited cursor. | Native opt-in and a point-in-time drain probe only. No qualified removal, completion, coordinated capture or client rollout. Existing macOS results do not qualify other platforms. |
 
-**First test — possible stale fence after rollback.** Journal
+**Rollback regression reproduced and fixed after milestone 3.** Journal
 `include/gyldan/journal/writer.h:395–415` can truncate a readable commit
-on data-sync failure. Shared `tests/structural_process_test.py:49–53`
-checks both cleanup outcomes. Concurrent observation remains a hypothesis.
-Pause after append and let another session open and an existing session poll.
-Require temporary refusal. Force sync failure with successful cleanup,
-establish absence under writable authority and verify both sessions can
-use the child again. Repeat with cleanup failure and a recoverable marker.
-Require continued refusal, stabilization and one confirmed operation.
-Check the cached positive in Shared `native_open.h:327–347`, polling in
-`database.h:180–201` and permanent drain in Engine `database.h:5740–5753`.
+on data-sync failure. During that window a poll could permanently evict
+a live child. The pre-fix reader reported a closed handle after cleanup.
+Shared `tests/structural_process_test.cpp` now pauses data sync while a
+cached reader polls and another session opens. Both refuse new work and
+both can use the child after rollback. When cleanup fails, writable
+recovery confirms the original operation. Both cases passed on macOS.
+
+Shared `native_open.h` rechecks Main instead of retaining positive markers
+from session open. Admission and polling share `StructuralJournal::inspect`.
+For local eviction only, the poll requires checkpoint evidence covering the
+last observed commit. Journal writes the checkpoint after syncing data.
+An unrelated unresolved suffix can delay eviction until a later poll or
+writable settlement. Preserve that conservative behavior until a narrower
+prefix proof is available. Every destructive decision still requires fresh
+writable stabilization. No format or removal authority changed.
 Headers here and below are under each member's `include/gyldan/<component>/`.
 
 ## Implementation choices
@@ -69,7 +75,7 @@ Headers here and below are under each member's `include/gyldan/<component>/`.
 ## Delivery order and ownership
 
 Step numbers are stable scenario references. Gates cover remaining work
-and regression of landed behavior. Start with 0 and the rollback test.
+and regression of landed behavior. Keep the rollback test green through 0–10.
 Run 1 and 2 in parallel, then 3 and 4 together. After 5, develop 6–9 in
 parallel with fixtures. Integrate 7 and 9 with real purge, then qualify
 8 against a restored capture before 10. Pass each local gate and the
