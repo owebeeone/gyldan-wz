@@ -240,7 +240,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 85b2b36643d185d809bb27d26f66e9e1faf35967
+    commit: 96a0045f070f3a59203c7c45c443b85f59b60a3a
     branch: main
     detached: false
     dirty: false

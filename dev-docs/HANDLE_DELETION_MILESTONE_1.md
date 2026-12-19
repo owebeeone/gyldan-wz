@@ -69,13 +69,17 @@ and refusal of attempt reuse. The separate Engine fixture resolves actual
 Main and nested births and a nested merge, and checks an ordinary write.
 The mapping test keeps Main alive and publishes there during drain. It
 checks same-process and cross-process exclusion after closing the child
-wrapper, then release after the final view or abrupt process exit. The
+wrapper, then release after the final view or abrupt process exit.
+A second test opens two read-only sessions, drains an idle cache and
+a pinned child, reads inherited data from the snapshot, and checks
+exclusive access before and after releasing that last snapshot. The
 executor test pauses a running seal, injects a persistent failure and
 retains a queued ticket while another unit continues.
 
 The four milestone targets passed together. The other 26 Shared runtime
-targets and eight selected native conformance cases passed across the
-development runs. This evidence covers macOS only. A fixture callback
+targets, all 30 native conformance cases, the Shared header build and
+96 Mapped checks passed across the development runs. The conformance
+build kept the signed-conversion diagnostics below as warnings. This evidence covers macOS only. A fixture callback
 stands in for the durable retirement flag. Native provider integration
 uses explicit resolution, and the crash matrix drives the journal protocol
 directly. These tests do not qualify general user-facing deletion.
