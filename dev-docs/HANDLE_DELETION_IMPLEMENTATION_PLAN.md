@@ -1,5 +1,7 @@
 # Online handle deletion implementation plan
 
+**Superseded on 2026-12-26** by the [delivery plan](HANDLE_DELETION_DELIVERY_PLAN.md), which describes what was built.
+
 Remaining work for GyldanDB alpha on `main`. The [verdict](HANDLE_DELETION-ReviewVerdict.md)
 accepts the [design](HANDLE_DELETION_DESIGN.md) at `41e39a8`, including its
 verification table. This revision changes the plan only. Design, code,

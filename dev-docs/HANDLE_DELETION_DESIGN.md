@@ -1,5 +1,7 @@
 # DRAFT — Online handle deletion
 
+**Superseded on 2026-12-26** by the [delivery plan](HANDLE_DELETION_DELIVERY_PLAN.md), which describes what was built.
+
 Target `main` for a GyldanDB alpha. This package covers the design, test strategy, and peer review. Gyldan Core, Engine, Catalog, Shared, Files, Mapped, journal upgrade, Cowar, Admin, and Gadren source are references for this design. The review does not authorize production changes or deletion of catalog data.
 
 ## Requirements
