@@ -150,7 +150,7 @@ members:
     path: gyldan-journal
     source_id: src_gyldan_journal
     source_kind: git
-    commit: 6ba51a0a1eaadd9a6978ad4d959d2fbbf85dcde8
+    commit: 4df8061d35d867304fc4a2128bb3b4741c077839
     branch: main
     detached: false
     dirty: false
@@ -240,7 +240,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 6f20f583276fb380ab8de5daf3498d2d770dd163
+    commit: 2f6de1c6dca6c8b9133f4a6f808dee7405552979
     branch: main
     detached: false
     dirty: false
