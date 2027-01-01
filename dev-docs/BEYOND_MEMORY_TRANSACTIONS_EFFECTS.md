@@ -43,3 +43,64 @@ an injected read failure, candidate abort and retry. Shared tests cross
 window boundaries and include a larger-than-window record. Repeat the
 wide and overwrite controls and verify version, final data and second
 restart before recording memory comparisons.
+
+## Windows Release evidence
+
+The reviewed code is fdf1882. A test-only follow-up names the commit
+document before borrowing its encoded bytes. The first native test build
+rejected a borrow from a temporary. No production code changed.
+See the [review verdict](BEYOND_MEMORY_TRANSACTIONS_EFFECTS-Verdict.md).
+
+Run the [baseline](../gyldan-shared-py/tools/transaction_baseline.py) with
+the installed Shared Python binding and `--rebuild-wide --timeout 900`.
+Both builds advanced the same wide fixture from version 2 to 3, displaced
+20 derived files and verified all 1024 rows of 128 properties on two
+fresh opens. Values are sampled private committed bytes per worker.
+
+| Build | Writer | Reader | Rebuild seconds | Second open seconds |
+| --- | ---: | ---: | ---: | ---: |
+| [Before](BEYOND_MEMORY_TRANSACTIONS_CATCHUP.md) | 647335936 | 792043520 | 65.37 | 0.075 |
+| Journal-backed | 647802880 | 513146880 | 78.83 | 0.078 |
+
+The observed reader peak fell about 35%. Build activity overlapped some
+runs. Treat elapsed times as observations only. An extra read and decode
+for effective records may affect throughput. No writer reduction claimed.
+
+### Reader-only cap
+
+Use this supervisor from gyldan-shared-py/tools on Windows. The common
+limit field in the report is null because only the two readers use a job
+limit. This caps private commit, excluding file-backed resident pages and
+system cache. It does not cap total RSS.
+
+```python
+import transaction_baseline as t
+
+worker = t.worker
+
+def per_phase(mode, folder, case, rows, columns, cap, timeout):
+    limit = 512 * 1024**2 if mode == "read" else None
+    return worker(mode, folder, case, rows, columns, limit, timeout)
+
+t.worker = per_phase
+t.run("wide", 1024, 128, "committed", timeout=900, rebuild=True)
+```
+
+The previous build raised MemoryError on the first open under this cap.
+Both new readers passed. First reader sampled private memory was 512991232
+bytes. The uncapped writer reached 657960960 bytes.
+
+The 16384-write single-property control also passed with the 96 MiB
+worker cap for both `--catch-up` and `--rebuild-wide`. Sampled private
+reader bytes were 23326720 and 23576576 respectively.
+
+### Regression checks
+
+Windows Journal passed 81 checks. Engine merge and replay passed.
+The four Shared Python groups passed 97, 44, 56 and 193 tests with 13
+skips total after the build finished. An earlier run overlapped fixture
+replacement and encountered Windows file-sharing errors.
+Ubuntu WSL passed the new indexed replay test, including failed reads,
+retry, operation order and values spanning multiple windows.
+Windows Shared passed native replay, replay planning, Engine recovery,
+native open, native faults and source rules on the final build.

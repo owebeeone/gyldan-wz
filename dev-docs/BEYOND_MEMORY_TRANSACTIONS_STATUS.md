@@ -2,14 +2,20 @@
 
 Target `main`, next alpha. No backport. The [approved plan](BEYOND_MEMORY_TRANSACTIONS_IMPLEMENTATION_PLAN.md)
 and review decision were published at `916c067` before implementation.
-The workspace and its dependencies through `b6181de` were pushed and
+The workspace and its dependencies through `20fced0` were pushed and
 verified. **Streaming activation remains blocked.** The
 current writer still emits encoding 5. A successful experiment is evidence
 only for the named scope. Review verdicts sit alongside the measurements.
 
 ## What the tests establish
 
-The latest Windows controls use one repeatedly overwritten property.
+[Journal-backed effects](BEYOND_MEMORY_TRANSACTIONS_EFFECTS.md) reduced
+the wide control's sampled private reader memory from 755 to 489 MiB.
+Both readers passed a 512 MiB job limit with an uncapped writer.
+The effective record index, receiver, model and writer still require
+additional work for arbitrary transaction sizes.
+
+The overwrite controls use one repeatedly overwritten property.
 The [live writer](BEYOND_MEMORY_TRANSACTIONS_FINAL_WRITES.md) and
 [ordinary reopen](BEYOND_MEMORY_TRANSACTIONS_SUMMARY.md) both passed
 with 320 MiB of writes under a 96 MiB private process limit.
