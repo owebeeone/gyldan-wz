@@ -96,7 +96,7 @@ members:
     path: gyldan-engine
     source_id: src_gyldan_engine
     source_kind: git
-    commit: 0ee08dc4b0afa040cc3b82dd80392735e8134f4e
+    commit: 3e3609a9f9f8e392e98708b9f010a5c6bf6390be
     branch: main
     detached: false
     dirty: false

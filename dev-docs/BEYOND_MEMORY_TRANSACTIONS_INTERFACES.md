@@ -72,7 +72,11 @@ and rolls back. Record, value, ancestry and descriptor bounds still apply.
    Use typed streams for exchange. The shared provider owns byte ordering,
    point lookup, prefix traversal and generation lifetime.
 3. Append consecutive operations after the accepted prefix. Seal once
-   with the new revision and total operation count. The returned range
+   with the new revision and total operation count. Count every ordinary
+   operation toward logical revision, including superseded writes. A
+   migration materialization advances only physical operation count.
+   Three materialization operations followed by two ordinary operations
+   leave logical revision two and physical count five. The returned range
    contains only this call. No more writes after seal. Stage synchronously,
    then install once without failure. Destruction otherwise discards the
    speculative root. A clean pre-emission refusal preserves the accepted
@@ -80,6 +84,13 @@ and rolls back. Record, value, ancestry and descriptor bounds still apply.
    Stage reports the existing staging JournalError for journal failures.
    Consult poisoned() after any stage exception, including cursor failures.
    An unconfirmed terminal result is never a staging retry.
+   Within make_durable, a metadata append I/O failure proven unable
+   to commit throws staging JournalError with refused/io and poisons
+   the attempt. Apply CORE-149 to the entire transaction, including
+   the existing end-call notification rules. Terminal commit I/O and
+   unknown outcomes return JournalResult and trigger CORE-143 stale
+   retained reads, release of writer authority and no mutation. Never
+   claim definite staging failure without proof of noncommit.
 4. Freeze the accepted snapshot after receipts and final validation.
    Live resolution preserves existing equal-rewrite and placement rules.
    Replay validates the complete capture against recorded decisions,
