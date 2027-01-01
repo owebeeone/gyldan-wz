@@ -204,7 +204,7 @@ members:
     path: gyldan-object-table
     source_id: src_gyldan_object_table
     source_kind: git
-    commit: 1fb4f93a91cc9f954d1b81c07685c877e22b5c9a
+    commit: 62a37fadcada94efa278ab9258c1998ca1f7b130
     branch: main
     detached: false
     dirty: false
@@ -240,7 +240,7 @@ members:
     path: gyldan-shared
     source_id: src_gyldan_shared
     source_kind: git
-    commit: 059df49b2d809c302b415d5f8e76fbe5f73a6cb1
+    commit: 56ad6b10a77a7c68b511b84757e54379bae1ddbf
     branch: main
     detached: false
     dirty: false
