@@ -2,11 +2,29 @@
 
 Target `main`, next alpha. No backport. The [approved plan](BEYOND_MEMORY_TRANSACTIONS_IMPLEMENTATION_PLAN.md)
 and review decision were published at `916c067` before implementation.
-Implementation work is local. **Streaming activation remains blocked.** The
+The workspace and its dependencies through `c1b5244` were pushed and
+verified. **Streaming activation remains blocked.** The
 current writer still emits encoding 5. A successful experiment is evidence
 only for the named scope. Review verdicts sit alongside the measurements.
 
 ## What the tests establish
+
+The latest Windows controls use one repeatedly overwritten property.
+The [live writer](BEYOND_MEMORY_TRANSACTIONS_FINAL_WRITES.md) and
+[ordinary reopen](BEYOND_MEMORY_TRANSACTIONS_SUMMARY.md) both passed
+with 320 MiB of writes under a 96 MiB private process limit.
+Forced journal reconstruction still retains records in memory. It used
+about 281 MiB on 128 MiB of input. Increasing the limit to 300 MiB
+allowed this smaller recovery but failed on 320 MiB before the physical
+inspection change. None of these controls establishes a universal ratio.
+
+The writer passed 389 Shared Python tests with 13 skips in four groups.
+After the physical inspection change, Windows passed 79 Journal checks,
+Shared native open, structural process, source rules and 42 Python
+recovery and upgrade cases. Both independent reviewers approved each
+incremental change. See the [writer](BEYOND_MEMORY_TRANSACTIONS_FINAL_WRITES-Verdict.md),
+[summary](BEYOND_MEMORY_TRANSACTIONS_SUMMARY-Verdict.md) and
+[converter](BEYOND_MEMORY_TRANSACTIONS_SPOOL-Verdict.md) verdicts.
 
 | Question | Evidence | Scope |
 | --- | --- | --- |
@@ -31,7 +49,8 @@ only for the named scope. Review verdicts sit alongside the measurements.
    retains per-segment slots and binding maps. Page the working-set metadata,
    qualify sealed repair and repeat the small-write comparisons on the integrated path.
 3. [Store resolution](BEYOND_MEMORY_TRANSACTIONS_STORES.md) exercises one
-   operation family. Engine still retains the operation vector. Integrate
+   operation family. Engine has removed the ordinary operation vector.
+   Page distinct assignments, creation ordinals and retained epoch data. Integrate
    all writes, baseline collections, references, merges, receipts, retained
    pending views, schema validation and poison semantics.
 4. [Range replay](BEYOND_MEMORY_TRANSACTIONS_RANGES.md) and
@@ -42,9 +61,10 @@ only for the named scope. Review verdicts sit alongside the measurements.
    paged history, indexes, observers, Python lifetimes and concurrency.
    A private ready read under an exclusive lease does not cover these.
 6. The separate Shared Python converter in `native/journal_upgrade.cpp`
-   recognizes encodings 1 through 4 and current 5. Its History still owns
-   vectors of validated changes and converted bodies. Preserve all input
-   formats and replace whole-history retention before switching formats.
+   recognizes encodings 1 through 4 and current 5. The
+   [converter spool](BEYOND_MEMORY_TRANSACTIONS_SPOOL.md) replaces decoded
+   histories with private file ranges. Bound single-change decoding, the
+   replay model, scheduling and the range directory before switching formats.
    On Windows the installed phase-zero Python wheels passed 42 controls
    with `python -B -m pytest -p no:cacheprovider -q tests/test_journal_upgrade.py tests/test_transaction_recovery.py`.
    This covers existing behavior only. Require conversion, second restart,
