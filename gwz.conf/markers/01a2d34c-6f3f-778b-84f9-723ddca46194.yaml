@@ -1,0 +1,313 @@
+schema: gwz.marker/v0
+gwz_commit_id: 01a2d34c-6f3f-778b-84f9-723ddca46194
+workspace_id: ws_default
+origin_url_hash: sha256:e2d7bb21226b4576ee87f6e19eedfc32d84f9c13d8cb5ee1bd7af97e03145687
+created_at: unix-ms:1798841331699
+created_by:
+  actor_id: unknown
+root:
+  path: .
+  before_commit: 6809777e713e74283dafc4f49df069ad1b6d0d98
+  branch: main
+selected_targets:
+- '@root'
+committed_targets:
+- '@root'
+members:
+  mem_gyldan:
+    path: gyldan
+    source_id: src_gyldan
+    source_kind: git
+    commit: 1147e8bc35ad8f5dbde51d2460ede2461f1f94a8
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_admin:
+    path: gyldan-admin
+    source_id: src_gyldan_admin
+    source_kind: git
+    commit: c199364d0e1312d039a62eb751a2895c74d3d7c4
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_base:
+    path: gyldan-base
+    source_id: src_gyldan_base
+    source_kind: git
+    commit: ebfb55018c3ab86eca6f4e0727b8cd3451bd2ccf
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_bigint:
+    path: gyldan-bigint
+    source_id: src_gyldan_bigint
+    source_kind: git
+    commit: 24aa96ee1f7c7046dbdef35d377d179f554b3dc0
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_bplus_tree:
+    path: gyldan-bplus-tree
+    source_id: src_gyldan_bplus_tree
+    source_kind: git
+    commit: 06cf68fc46936d5cf801fa996f1c732ad92f74ab
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_catalog:
+    path: gyldan-catalog
+    source_id: src_gyldan_catalog
+    source_kind: git
+    commit: ab67190a647ac982dc4aa973a2f81451e2c06372
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_core:
+    path: gyldan-core
+    source_id: src_gyldan_core
+    source_kind: git
+    commit: c6974401dd2d9a3692c24fda65aee06ca241730f
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_core_py:
+    path: gyldan-core-py
+    source_id: src_gyldan_core_py
+    source_kind: git
+    commit: 3433af705f6930973583503db618a39725321bca
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_cowar:
+    path: gyldan-cowar
+    source_id: src_gyldan_cowar
+    source_kind: git
+    commit: d5533013e25dc351520934b261e9d7b2cc96bdbc
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_docs:
+    path: gyldan-docs
+    source_id: src_gyldan_docs
+    source_kind: git
+    commit: dfcec8e0d6365e9a6167df41c0fbec20a3980529
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_engine:
+    path: gyldan-engine
+    source_id: src_gyldan_engine
+    source_kind: git
+    commit: e4c8fb45aad9427cd62a0caf0c39f883ed430517
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_files:
+    path: gyldan-files
+    source_id: src_gyldan_files
+    source_kind: git
+    commit: 2133dd1159a587b5c744b99ca1e9d98636aa6858
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_fsmon:
+    path: gyldan-fsmon
+    source_id: src_gyldan_fsmon
+    source_kind: git
+    commit: e3980ab5109b57ca99d44f2b94f3d896f2b59ed4
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_gci:
+    path: gyldan-gci
+    source_id: src_gyldan_gci
+    source_kind: git
+    commit: 191cb26824c76b5cfebdeb2c218812e76da09836
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_generations:
+    path: gyldan-generations
+    source_id: src_gyldan_generations
+    source_kind: git
+    commit: 774294d7d9afa8dcaaa5d006e310e43e850668c2
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_grow_list:
+    path: gyldan-grow-list
+    source_id: src_gyldan_grow_list
+    source_kind: git
+    commit: 4191430ed8ed3f115ebb7393810e1f362752ef8a
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_journal:
+    path: gyldan-journal
+    source_id: src_gyldan_journal
+    source_kind: git
+    commit: 4df8061d35d867304fc4a2128bb3b4741c077839
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_json:
+    path: gyldan-json
+    source_id: src_gyldan_json
+    source_kind: git
+    commit: a8819cded11cf2d0018a97d1300221f630d8276e
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_key_encoding:
+    path: gyldan-key-encoding
+    source_id: src_gyldan_key_encoding
+    source_kind: git
+    commit: cd646cc2c128a7c7579f9d84aa8ecf483dc9b851
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_log:
+    path: gyldan-log
+    source_id: src_gyldan_log
+    source_kind: git
+    commit: 2029b923b3643fc619d207011a98edf04e2bdb0d
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_mapped:
+    path: gyldan-mapped
+    source_id: src_gyldan_mapped
+    source_kind: git
+    commit: fe179d00f9ab2f1b02588faa0d057223817a8ce3
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_memory:
+    path: gyldan-memory
+    source_id: src_gyldan_memory
+    source_kind: git
+    commit: 315c93a2c167ecdf143db279f8448a3131e6d21b
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_object_table:
+    path: gyldan-object-table
+    source_id: src_gyldan_object_table
+    source_kind: git
+    commit: dc5b7c9c3ce225d4bf68191c93efb02430a88bca
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_python:
+    path: gyldan-python
+    source_id: src_gyldan_python
+    source_kind: git
+    commit: 8db12e59b7cba979f50930a94b45e6626653ddf6
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_query:
+    path: gyldan-query
+    source_id: src_gyldan_query
+    source_kind: git
+    commit: 2acc9a6e1a669c3f8dd064178b1037b021b65cc2
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_radix_map:
+    path: gyldan-radix-map
+    source_id: src_gyldan_radix_map
+    source_kind: git
+    commit: 5c0fd3a69e4de4c8cf36de55ed3705ec4a34e097
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_shared:
+    path: gyldan-shared
+    source_id: src_gyldan_shared
+    source_kind: git
+    commit: 55b4e335ee8a698d1529d3d881e30f00f608fbc2
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_shared_py:
+    path: gyldan-shared-py
+    source_id: src_gyldan_shared_py
+    source_kind: git
+    commit: 042fd8c83229a802bc54c7bcd0b014215266389c
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_space_probe:
+    path: gyldan-space-probe
+    source_id: src_gyldan_space_probe
+    source_kind: git
+    commit: 7b4bad0fbcd8c9aa87715a7262fdaef66cd1fdad
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_store:
+    path: gyldan-store
+    source_id: src_gyldan_store
+    source_kind: git
+    commit: 955a6540818ab89589de968464f86e2ce41c99b6
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_test_py:
+    path: gyldan-test-py
+    source_id: src_gyldan_test_py
+    source_kind: git
+    commit: 72a01b92a1c9a33bc0935313915e180c033cb854
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_testing:
+    path: gyldan-testing
+    source_id: src_gyldan_testing
+    source_kind: git
+    commit: 8269484e23f6838888372458a946cfa363d006d0
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gyldan_validator:
+    path: gyldan-validator
+    source_id: src_gyldan_validator
+    source_kind: git
+    commit: fcb898eb8a8f5bf4c2b5f941535e4e0a32e2d56b
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
