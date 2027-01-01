@@ -15,7 +15,7 @@ members:
     path: gyldan-admin
     source_id: src_gyldan_admin
     source_kind: git
-    commit: 9763a74f5bdd5e1e1170970dcefe76131cde9d48
+    commit: c199364d0e1312d039a62eb751a2895c74d3d7c4
     branch: main
     detached: false
     dirty: false
@@ -258,7 +258,7 @@ members:
     path: gyldan-space-probe
     source_id: src_gyldan_space_probe
     source_kind: git
-    commit: e58448ba3a9be6b63ed7e794038c2dd8f7b43a7d
+    commit: 7b4bad0fbcd8c9aa87715a7262fdaef66cd1fdad
     branch: main
     detached: false
     dirty: false
