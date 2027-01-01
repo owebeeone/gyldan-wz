@@ -36,3 +36,34 @@ the first open. This models a stale working set, without injecting a crash.
 This checkpoint still retains effective values, decisions and model state.
 It does not cover history queries, arbitrary working set sizes, structural
 publication scans, outcome lookup, or conversion of a single huge change.
+
+## Results on the reviewed tree
+
+Windows Release, Python 3.13.5, rebuilt with direct plan ownership.
+The overwrite tests cap worker private committed memory at 96 MiB.
+All advanced from version 2 to 3, verified the last value and reopened
+again in a new process. Measurements are sampled private bytes.
+
+| Path | 64 KiB writes | Writer | Reader | First open (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Catch-up | 5120 | 21725184 | 22609920 | 7.83 |
+| Catch-up | 16384 | 22495232 | 23404544 | 23.78 |
+| Full rebuild | 16384 | 22777856 | 23670784 | 23.73 |
+
+For the full rebuild use `--rebuild-wide` in place of `--catch-up`.
+These are synthetic overwrites. They do not measure total system memory.
+
+The uncapped `--rebuild-wide --timeout 900` control also verified
+1,024 records of 128 properties after displacing 20 files. It committed
+once, opened in 65.37 seconds and opened again in 0.08 seconds. Writer
+private memory reached 647335936 bytes and reader private memory reached
+792043520 bytes. The effective set and model remain material. Small
+commit, rollback and precommit crash controls passed.
+
+The installed Windows Shared Python tests plus baseline tools passed
+97, 44, 56 and 193 tests in four disjoint groups, 390 total with 13 skips.
+Windows Journal passed 81 checks. Engine replay passed on Windows and
+Ubuntu WSL. Shared recovery and Engine recovery passed on Ubuntu WSL.
+See the [review decision](BEYOND_MEMORY_TRANSACTIONS_CATCHUP-Verdict.md).
+Windows Shared passed recovery, heap space, Engine recovery, native open,
+native fault and source rules on the final rebuild.
