@@ -2,7 +2,7 @@
 
 Target `main`, next alpha. No backport. The [approved plan](BEYOND_MEMORY_TRANSACTIONS_IMPLEMENTATION_PLAN.md)
 and review decision were published at `916c067` before implementation.
-The workspace and its dependencies through `c1b5244` were pushed and
+The workspace and its dependencies through `b6181de` were pushed and
 verified. **Streaming activation remains blocked.** The
 current writer still emits encoding 5. A successful experiment is evidence
 only for the named scope. Review verdicts sit alongside the measurements.
@@ -13,10 +13,12 @@ The latest Windows controls use one repeatedly overwritten property.
 The [live writer](BEYOND_MEMORY_TRANSACTIONS_FINAL_WRITES.md) and
 [ordinary reopen](BEYOND_MEMORY_TRANSACTIONS_SUMMARY.md) both passed
 with 320 MiB of writes under a 96 MiB private process limit.
-Forced journal reconstruction still retains records in memory. It used
-about 281 MiB on 128 MiB of input. Increasing the limit to 300 MiB
-allowed this smaller recovery but failed on 320 MiB before the physical
-inspection change. None of these controls establishes a universal ratio.
+Before streamed rebuild, forced reconstruction used about 281 MiB for
+128 MiB of overwrites. With [streamed replay](BEYOND_MEMORY_TRANSACTIONS_STREAM.md),
+forced rebuild passed at 128, 320 and 1024 MiB under the same 96 MiB cap.
+These writes all target one property. Effective changes and commit metadata
+still scale with the transaction. See [catch-up](BEYOND_MEMORY_TRANSACTIONS_CATCHUP.md)
+for the separate stale working set path and current ownership contract.
 
 The writer passed 389 Shared Python tests with 13 skips in four groups.
 After the physical inspection change, Windows passed 79 Journal checks,
