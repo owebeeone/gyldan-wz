@@ -1,0 +1,3 @@
+# Capacity experiment decision
+
+Target `main`, next alpha, no backport. [Code](BEYOND_MEMORY_TRANSACTIONS_CAPACITY-ReviewCode.md) and [state](BEYOND_MEMORY_TRANSACTIONS_CAPACITY-ReviewState.md) approved `bf89fd7df6dca1e8654870d1c3c19cb8db1c0885` at lock `3cd2c44b805bcf8a47efa1f52d512416c996081e` in one round with no blockers. Both reported the same P3. The follow-up requires each published lookup to be present and equal to its writer's ID. All six Windows Release candidate tests passed after the change. No open findings on this experiment. Production activation remains gated by the implementation plan.
