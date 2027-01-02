@@ -8,8 +8,9 @@ failure covered by the component's contract can produce the state. Identify
 the responsible component and the violated invariant.
 
 Omit scenarios that require spontaneous bit flips, arbitrary changes to
-private scratch data or pinned immutable inputs, or unsupported external
-file operations. Do not report them even as P3 findings or optional
+private scratch data or pinned immutable inputs, unsupported operator
+actions such as renaming or overwriting files, or physical destruction
+of the storage device. Do not report them even as P3 findings or optional
 hardening, or request production checks, checksums or tests for them.
 If a contract explicitly covers one of these failures, cite it and review
 the component responsible for handling it.
