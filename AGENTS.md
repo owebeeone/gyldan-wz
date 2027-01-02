@@ -1,5 +1,23 @@
 Read and follow `AGENTS_GWZ.md` before doing any work in this workspace.
 
+## Review scope for mutation and corruption
+
+Include this rule in every reviewer brief, including re-reviews. For a
+mutation finding, show how supported use, an implementation defect, or a
+failure covered by the component's contract can produce the state. Identify
+the responsible component and the violated invariant.
+
+Omit scenarios that require spontaneous bit flips, arbitrary changes to
+private scratch data or pinned immutable inputs, or unsupported external
+file operations. Do not report them even as P3 findings or optional
+hardening, or request production checks, checksums or tests for them.
+If a contract explicitly covers one of these failures, cite it and review
+the component responsible for handling it.
+
+Continue to check actual I/O errors, short reads and writes, disk
+exhaustion, crashes, invalid input at trust boundaries, and bugs in code
+that produces, retains or consumes validated data.
+
 ## Release compatibility policy
 
 Until GyldanDB ships its first actual minor release, update APIs, callers,
