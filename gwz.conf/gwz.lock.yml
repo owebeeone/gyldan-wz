@@ -150,7 +150,7 @@ members:
     path: gyldan-journal
     source_id: src_gyldan_journal
     source_kind: git
-    commit: 522d9d76371fc87e76083f2c2f03c4c2ffac4537
+    commit: a0af758268697275831f8744951a51ce8f8f3106
     branch: main
     detached: false
     dirty: false

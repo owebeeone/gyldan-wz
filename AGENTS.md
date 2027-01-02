@@ -19,6 +19,11 @@ Continue to check actual I/O errors, short reads and writes, disk
 exhaustion, crashes, invalid input at trust boundaries, and bugs in code
 that produces, retains or consumes validated data.
 
+Debug-only assertions may check invariants established by Gyldan's own
+code. Keep the expression free of side effects and verify that it compiles
+out of production and performance builds. Keep required error handling
+active in all builds.
+
 ## Release compatibility policy
 
 Until GyldanDB ships its first actual minor release, update APIs, callers,
